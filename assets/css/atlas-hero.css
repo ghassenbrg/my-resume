@@ -203,6 +203,10 @@
   height: 100%;
   max-width: none;
 }
+/* The dawn glow reaches past the drawing's own box; the hero clips it at the page edge instead. */
+.globe__art svg.globe__sky {
+  overflow: visible;
+}
 .s-lit { stop-color: var(--globe-lit); }
 .s-mid { stop-color: var(--globe-mid); }
 .s-dark { stop-color: var(--globe-dark); }
