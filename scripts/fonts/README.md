@@ -63,4 +63,51 @@ repository.
 
 ## Web fonts
 
-The site serves three trimmed files from `assets/fonts` (`*-trim-*.woff2`): Newsreader upright with weights 400 to 700 and optical sizes 18 to 72, Newsreader italic at weight 400 only, and Inter with weights 400 to 700. Together they are about 145 kB instead of 345 kB. The full files they are cut from are in `web-src/`; rebuild with `/usr/local/bin/python3 scripts/fonts/build-web-fonts.py` after changing which weights the styles use. The share image (`og-image.png`) and the static Inter for the PDF read the full files.
+The site (the "Bento Studio" design) serves these files from `assets/fonts`,
+all self-hosted and all under the SIL Open Font License 1.1. No font is
+requested from another host.
+
+| Served file | Face and use | Cut from (`web-src/`) | Licence text |
+| --- | --- | --- | --- |
+| `inter-latin-trim-normal.woff2` | Inter, weights 400 to 700, optical size fixed at 16: all running text | `inter-latin-opsz-normal.woff2` | `OFL-Inter.txt` |
+| `inter-latin-ext-opsz-normal.woff2` | Inter, Latin Extended: loaded only if a page uses those letters | (served whole) | `OFL-Inter.txt` |
+| `open-runde-latin-semibold.woff2`, `open-runde-latin-bold.woff2` | Open Runde: names, headings, numerals, buttons and chips in Latin script | `OpenRunde-Semibold.woff2`, `OpenRunde-Bold.woff2` | `OFL-Open-Runde.txt` |
+| `mplus-rounded-1c-ja-bold.woff2` | M PLUS Rounded 1c Bold: the same display role in Japanese | `MPLUSRounded1c-Bold.ttf` | `OFL-M-PLUS-Rounded-1c.txt` |
+| `rubik-arabic-bold.woff2` | Rubik Bold: the same display role in Arabic | `Rubik-wght.ttf` | `OFL-Rubik.txt` |
+
+Rebuild every trimmed file with
+`/usr/local/bin/python3 scripts/fonts/build-web-fonts.py` (needs fontTools and
+brotli). Run it again after changing the résumé data or the interface
+strings: the Japanese and Arabic display files hold only the characters those
+texts use, and a character that is missing is drawn by the device's own font.
+The script prints what it kept.
+
+The display stack (`--round` in `assets/css/main.css`) lists Open Runde, then
+M PLUS Rounded 1c, then Rubik, each limited by `unicode-range` to its own
+script, so a Japanese or Arabic page downloads only its own display file
+next to the Latin one. If two files are ever declared as one family, Chrome
+joins them only when their `font-style` and `font-weight` descriptors are
+identical.
+
+### Where the source files came from
+
+Fetched in December 2026 with plain unauthenticated requests; nothing about
+the site's owner was sent. SHA-256 of each file kept in `web-src/`:
+
+| File | Source | Licence | SHA-256 |
+| --- | --- | --- | --- |
+| `OpenRunde-Semibold.woff2` | `https://raw.githubusercontent.com/lauridskern/open-runde/main/src/web/OpenRunde-Semibold.woff2` | OFL 1.1 | `51bb1591ab0b4b4c423165ce00b424293e0d87839a3b22027077b03323c097ae` |
+| `OpenRunde-Bold.woff2` | `https://raw.githubusercontent.com/lauridskern/open-runde/main/src/web/OpenRunde-Bold.woff2` | OFL 1.1 | `9a64eabe53890050c4606ca2def75c0f7b78e5bfb1e45b1ee59951f30ceae79a` |
+| `MPLUSRounded1c-Bold.ttf` | `https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Bold.ttf` | OFL 1.1 | `c698330e24aadd0da80cab1f321eee9c052d41b66ef84e7e5379e81fb084a890` |
+| `Rubik-wght.ttf` | `https://raw.githubusercontent.com/google/fonts/main/ofl/rubik/Rubik%5Bwght%5D.ttf` | OFL 1.1 | `1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88` |
+| `inter-latin-opsz-normal.woff2` | already in the repository (Inter, rsms.me/inter) | OFL 1.1 | `2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa` |
+
+Licence texts: Open Runde's is its repository's `LICENSE.txt`; Rubik's is
+`ofl/rubik/OFL.txt` from google/fonts. The google/fonts folder for M PLUS
+Rounded 1c carries no `OFL.txt`, so `OFL-M-PLUS-Rounded-1c.txt` is the
+standard OFL 1.1 text under the copyright line from the font's own name table
+and `METADATA.pb` (which states `license: "OFL"`).
+
+The share image (`og-image.png`) reads the untrimmed Open Runde and Inter
+files in `web-src/`; redraw it alone with
+`node scripts/generate-resume.mjs --share-image`.

@@ -70,7 +70,7 @@
         <span class="t-now__text">
           <span class="t-now__eyebrow"><span class="dot" aria-hidden="true" />{{ uiCopy.hero.currentlyAt }}</span>
           <strong class="t-now__company">{{ current.company }}</strong>
-          <span class="t-now__since"><bdi>{{ current.position }}</bdi> · {{ since }}</span>
+          <span class="t-now__since"><bdi>{{ current.position }}</bdi><span class="sr-only">, </span><span>{{ since }}</span></span>
         </span>
       </a>
       <FukuokaClock />

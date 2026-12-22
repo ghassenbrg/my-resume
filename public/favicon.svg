@@ -1,29 +1,11 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- The mark of the site's bar: the initials in Open Runde Bold (outlined, so no font is needed) on the cobalt tile. -->
   <defs>
-    <linearGradient id="tile" x1="22" y1="18" x2="108" y2="116" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1a1a2e"/>
-      <stop offset="1" stop-color="#09090f"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="34" y1="94" x2="94" y2="94" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#e8a838"/>
-      <stop offset="1" stop-color="#56c4b8"/>
+    <linearGradient id="tile" x1="20" y1="8" x2="108" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3f66ff"/>
+      <stop offset="1" stop-color="#1a35c2"/>
     </linearGradient>
   </defs>
-
-  <!-- <rect width="128" height="128" rx="26" fill="#09090f"/> -->
-  <rect x="12" y="12" width="104" height="104" rx="22" fill="url(#tile)" stroke="#2a2a44" stroke-width="2"/>
-  <path d="M34 94H94" stroke="url(#accent)" stroke-width="6" stroke-linecap="round"/>
-
-  <text
-    x="64"
-    y="78"
-    text-anchor="middle"
-    fill="#f5f0e8"
-    font-family="Space Grotesk, Inter, system-ui, sans-serif"
-    font-size="54"
-    font-weight="700"
-    letter-spacing="-1"
-  >GB</text>
-
-  <circle cx="96" cy="32" r="5" fill="#e8a838"/>
+  <rect x="6" y="6" width="116" height="116" rx="34" fill="url(#tile)"/>
+  <path fill="#fff" d="M57.1 56.5H61.3C63 56.5 64 55.5 63.4 53.8C61.2 46.9 54.5 42.3 46 42.3C34.9 42.3 26.3 50.4 26.3 64C26.3 77.4 34.3 85.7 46.2 85.7C56.8 85.7 64.4 78.9 64.4 67.8V65C64.4 63.4 63.6 62.5 62 62.5H49.3C47.7 62.5 46.8 63.4 46.8 65V66.8C46.8 68.4 47.7 69.2 49.3 69.2H55.9C55.7 74.5 52.2 77.8 46.2 77.8C39.5 77.8 35.3 72.8 35.3 64C35.3 55.2 39.7 50.2 46.2 50.2C49.9 50.2 52.7 51.8 54.2 54.6C54.9 55.9 55.7 56.5 57.1 56.5Z M70 45.4V82.6C70 84.2 70.8 85.1 72.5 85.1H88C97.5 85.1 102.5 80.1 102.5 73.4C102.5 67.2 98.1 63.4 93.3 63.2V62.8C97.6 61.8 100.9 58.7 100.9 53.7C100.9 47.4 96.2 42.9 86.9 42.9H72.5C70.8 42.9 70 43.8 70 45.4ZM78.9 77.8V66.6H86.4C90.7 66.6 93.3 69.1 93.3 72.5C93.3 75.7 91.2 77.8 86.2 77.8ZM78.9 60.6V50.1H85.7C89.6 50.1 91.9 52.2 91.9 55.2C91.9 58.5 89.2 60.6 85.5 60.6Z"/>
 </svg>

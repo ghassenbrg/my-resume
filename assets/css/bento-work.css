@@ -198,21 +198,32 @@
 .prod--pockito {
   --p-ink: #fff;
   --p-ink-2: rgba(255, 255, 255, 0.92);
-  --p-well: rgba(255, 255, 255, 0.14);
-  --p-pill: rgba(255, 255, 255, 0.17);
+  --p-well: rgba(28, 12, 110, 0.3);
+  --p-pill: #fff;
+  --p-pill-ink: #3d22b8;
   --p-btn: #fff;
   --p-btn-ink: #1d1147;
   --p-tick: rgba(255, 255, 255, 0.26);
   --psh: rgba(30, 10, 120, 0.8);
   --glow: rgba(106, 77, 244, 0.65);
+  /* The lighter bloom sits behind the pictures only: white text needs the deeper violet. */
+  --bloom: radial-gradient(46% 80% at 80% 42%, #8a72ff 0%, rgba(138, 114, 255, 0) 72%);
   background:
-    radial-gradient(70% 90% at 78% 40%, #8a72ff 0%, rgba(138, 114, 255, 0) 70%),
-    linear-gradient(150deg, #6a4df4 0%, #5434de 100%);
+    var(--bloom),
+    linear-gradient(150deg, #6446ee 0%, #4f30d6 100%);
 }
 [dir="rtl"] .prod--pockito {
+  --bloom: radial-gradient(46% 80% at 20% 42%, #8a72ff 0%, rgba(138, 114, 255, 0) 72%);
   background:
-    radial-gradient(70% 90% at 22% 40%, #8a72ff 0%, rgba(138, 114, 255, 0) 70%),
-    linear-gradient(210deg, #6a4df4 0%, #5434de 100%);
+    var(--bloom),
+    linear-gradient(210deg, #6446ee 0%, #4f30d6 100%);
+}
+@media (max-width: 1023px) {
+  /* Stacked: the text runs under the pictures, so the tile keeps one even violet. */
+  .prod--pockito,
+  [dir="rtl"] .prod--pockito {
+    --bloom: linear-gradient(transparent, transparent);
+  }
 }
 .prod--wide {
   --p: 48px;
@@ -369,9 +380,28 @@
 .prod--small .prod__cta {
   align-self: end;
 }
-.prod--medium .prod__more {
-  padding: 0 16px;
+/* The button that opens every screenshot: its full name on the wide tile and
+ * on phones, the number alone (the name kept for screen readers) on the two
+ * medium tiles when they sit side by side. */
+.prod__more-n {
+  display: none;
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  .prod--medium .prod__more {
+    padding: 0 16px;
+  }
+  .prod--medium .prod__more-n {
+    display: inline;
+  }
+  .prod--medium .prod__more-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 @media (min-width: 1024px) {
   /* Sidefolk has the room: the pitch on one side, what was built beside it. */
@@ -541,8 +571,9 @@
 .prod--downshelf {
   --p-ink: #fff;
   --p-ink-2: rgba(255, 255, 255, 0.93);
-  --p-well: rgba(255, 255, 255, 0.15);
-  --p-pill: rgba(255, 255, 255, 0.18);
+  --p-well: rgba(20, 20, 104, 0.3);
+  --p-pill: #fff;
+  --p-pill-ink: #2c2a94;
   --p-btn: #fff;
   --p-btn-ink: #23236b;
   --p-tick: rgba(255, 255, 255, 0.26);

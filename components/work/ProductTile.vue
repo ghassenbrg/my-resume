@@ -122,17 +122,11 @@
         <bdi>{{ link.label }}</bdi>
         <AppIcon v-if="link.icon !== 'github'" name="arrow-ur" :size="17" :stroke-width="2.1" />
       </a>
-      <button
-        v-if="size !== 'small' && total > 1"
-        class="btn btn--line prod__more"
-        type="button"
-        :aria-label="size === 'medium' ? shotsLabel : undefined"
-        @click="open(project, 0)"
-      >
+      <!-- Always named in full; where room is short the eye gets the number. -->
+      <button v-if="size !== 'small' && total > 1" class="btn btn--line prod__more" type="button" @click="open(project, 0)">
         <AppIcon name="images" :size="17" />
-        <!-- The medium tiles have less room: the number alone, the words as the name. -->
-        <template v-if="size === 'medium'">{{ total }}</template>
-        <template v-else>{{ shotsLabel }}</template>
+        <span class="prod__more-label">{{ shotsLabel }}</span>
+        <span class="prod__more-n" aria-hidden="true">{{ total }}</span>
       </button>
     </div>
   </article>

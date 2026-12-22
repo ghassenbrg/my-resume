@@ -137,7 +137,7 @@
   --ink-3: #9694ae;
   --hair: rgba(255, 255, 255, 0.11);
   --chip: rgba(255, 255, 255, 0.09);
-  --bar: rgba(30, 28, 46, 0.82);
+  --bar: rgba(30, 28, 46, 0.88);
   --contrast: #efeef6;
   --on-contrast: #17152b;
   --on-contrast-2: rgba(23, 21, 43, 0.78);
@@ -255,7 +255,10 @@ section:focus-visible {
   z-index: 100;
   inset-inline-start: 16px;
   top: 12px;
-  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
   border-radius: 999px;
   background: var(--contrast);
   color: var(--on-contrast);
@@ -536,6 +539,7 @@ section:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 44px;
   min-height: 44px;
   padding-inline-end: 8px;
   font: 700 16.5px/1 var(--round);
@@ -572,7 +576,7 @@ section:focus-visible {
   z-index: 1;
   display: flex;
   align-items: center;
-  height: 40px;
+  height: 44px;
   padding: 0 15px;
   border-radius: 999px;
   color: var(--ink-2);
@@ -601,16 +605,19 @@ section:focus-visible {
 }
 .lang {
   display: flex;
-  padding: 4px;
   border-radius: 999px;
   background: var(--chip);
 }
+/* Each language is a full-height target; the chip of the current one is
+ * drawn inside a clear border, so it sits inset in the track. */
 .lang a {
   display: grid;
   place-items: center;
-  min-width: 38px;
-  height: 32px;
-  padding: 0 11px;
+  min-width: 46px;
+  height: 44px;
+  padding: 0 8px;
+  border: 5px solid transparent;
+  background-clip: padding-box;
   border-radius: 999px;
   color: var(--ink-2);
   font: 600 13px/1 var(--round);
@@ -620,20 +627,22 @@ section:focus-visible {
   color: var(--ink);
 }
 .lang a[aria-current="true"] {
-  background: var(--surface);
+  background-color: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 6px -2px rgba(23, 21, 43, 0.3);
+}
+[data-theme="dark"] .lang a {
+  color: #d6d4e6;
 }
 [data-theme="dark"] .lang a[aria-current="true"] {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: none;
+  background-color: #f1f0f8;
+  color: #17152b;
 }
 .round-btn {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--chip);
   color: var(--ink);
@@ -655,7 +664,7 @@ section:focus-visible {
   display: block;
 }
 .bar .btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 16px;
   font-size: 14.5px;
 }
@@ -780,6 +789,20 @@ section:focus-visible {
   gap: 2px;
   justify-items: end;
   text-align: end;
+}
+
+/* On touch screens every footer link is a full-size target. */
+@media (max-width: 1180px), (pointer: coarse) {
+  .foot a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .foot__side a {
+    justify-content: flex-start;
+  }
 }
 
 /* ---------- Screenshot viewer ---------- */
@@ -949,6 +972,10 @@ section:focus-visible {
 :lang(ja) :is(h2, h3, h4) {
   line-height: 1.25;
 }
+/* Short Japanese lines break between phrases, not inside a word. */
+:lang(ja) :is(h1, h2, h3, h4, .fact__label, .t-years__label, .t-now__since, .t-id__headline, .t-id__tagline, .sec__lead, .pill, .btn) {
+  word-break: auto-phrase;
+}
 
 /* ---------- Arabic and right to left ---------- */
 :lang(ar) *,
@@ -1083,6 +1110,10 @@ section:focus-visible {
   .brand__short {
     display: inline;
   }
+  /* The Japanese word for the CV is long: the mark alone stands for the name. */
+  :lang(ja) .brand__short {
+    display: none;
+  }
   .lang {
     display: none;
   }
@@ -1136,11 +1167,7 @@ section:focus-visible {
     justify-items: start;
     text-align: start;
   }
-  .foot a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
+
   .viewer__stage {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1185,15 +1212,15 @@ section:focus-visible {
   .tabbar {
     inset-inline: auto 14px;
     bottom: max(10px, env(safe-area-inset-bottom));
-    width: 250px;
-    height: 50px;
-    padding: 5px;
+    width: 256px;
+    height: 52px;
+    padding: 4px;
     margin: 0;
   }
   .tabbar__glider {
-    inset-block: 5px;
-    inset-inline-start: 5px;
-    width: calc((100% - 10px) / 5);
+    inset-block: 4px;
+    inset-inline-start: 4px;
+    width: calc((100% - 8px) / 5);
   }
   .tabbar a span {
     position: absolute;

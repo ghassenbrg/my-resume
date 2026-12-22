@@ -181,38 +181,53 @@ const render = (lang, d) => {
   return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.latinName ?? d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.latinName ?? d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
-// The share image uses the site's own type and colours (assets/fonts) and the
-// still picture of the hero globe (scripts/globe/capture-posters.mjs).
+// The share image is the site's first screen in small: the identity tile in
+// the site's cobalt and display face, and the dock of the six product icons.
 const renderShareImage = (d) => {
-  const assets = pathToFileURL(resolve('assets/fonts')).href
   const full = pathToFileURL(resolve('scripts/fonts/web-src')).href // untrimmed web fonts
-  const globe = pathToFileURL(resolve('public/globe/poster-tall-light.webp')).href
-  const products = d.projects.filter(p => p.featured).map(p => escape(p.title)).join(' · ')
+  const file = path => pathToFileURL(resolve(`public${path}`)).href
+  const products = d.projects.filter(p => p.featured)
+  const dock = products.map(p => `<li><img src="${file(p.icon)}" alt=""><span>${escape(p.title)}</span></li>`).join('')
+  const [first, ...rest] = (d.hero.latinName ?? d.hero.name).split(' ')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
-    @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Open Runde'; font-weight: 600; src: url('${full}/OpenRunde-Semibold.woff2') format('woff2'); }
+    @font-face { font-family: 'Open Runde'; font-weight: 700; src: url('${full}/OpenRunde-Bold.woff2') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${full}/inter-latin-opsz-normal.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('${assets}/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
-    * { box-sizing: border-box; margin: 0; }
-    body { width: 1200px; height: 630px; overflow: hidden; background: #f5f3ee; color: #15171c; font-family: 'Inter', Arial, sans-serif; }
-    .glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(15, 106, 93, 0.22), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(160, 106, 16, 0.14), transparent 70%), radial-gradient(40% 50% at 55% 110%, rgba(43, 95, 169, 0.13), transparent 70%), radial-gradient(30% 40% at 100% 100%, rgba(185, 69, 43, 0.12), transparent 70%); }
-    .wrap { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 52px; align-items: center; height: 630px; padding: 0 70px; }
-    .kicker { font-family: 'Plex Mono', monospace; font-size: 19px; letter-spacing: 2.4px; color: #454a54; }
-    h1 { margin: 26px 0 16px; font-family: 'Newsreader', Georgia, serif; font-size: 96px; font-weight: 500; line-height: 0.96; letter-spacing: -2.6px; }
-    h2 { width: fit-content; padding-right: 6px; font-family: 'Newsreader', Georgia, serif; font-size: 37px; font-style: italic; font-weight: 400; letter-spacing: -0.4px; background: linear-gradient(95deg, #0f6a5d 10%, #2b5fa9 62%, #6a4bb0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .products { margin-top: 34px; padding-top: 22px; border-top: 1.5px solid #cbc7bb; font-size: 21px; line-height: 1.5; color: #454a54; }
-    .products b { display: block; margin-bottom: 4px; font-family: 'Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 2px; color: #676c78; }
-    .site { margin-top: 20px; font-size: 22px; font-weight: 600; }
-    .globe { width: 380px; height: 403px; border-radius: 34px; overflow: hidden; background: radial-gradient(90% 70% at 80% 0%, rgba(43, 95, 169, 0.12), transparent 70%), linear-gradient(165deg, #faf9f5, #efece4); box-shadow: 0 0 0 1px rgba(21, 23, 28, 0.08), 0 40px 70px -34px rgba(21, 23, 28, 0.45); }
-    .globe img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-  </style></head><body><div class="glow"></div><div class="wrap"><div>
-    <p class="kicker">${escape(d.hero.title.toUpperCase())} · ${escape(d.hero.location.toUpperCase())}</p>
-    <h1>${escape(d.hero.latinName ?? d.hero.name).replace(' ', '<br>')}</h1>
-    <h2>${escape(d.hero.headline)}</h2>
-    <p class="products"><b>PRODUCTS</b>${products}</p>
-    <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
-  </div><div class="globe"><img src="${globe}" alt=""></div></div></body></html>`
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 1200px; height: 630px; overflow: hidden; background: #eeeef3; color: #17152b; font-family: 'Inter', Arial, sans-serif; }
+    .grid { display: grid; grid-template-columns: 716px 1fr; grid-template-rows: 1fr 150px; gap: 18px; height: 630px; padding: 28px; }
+    .tile { position: relative; overflow: hidden; border-radius: 44px; }
+    .id { grid-row: 1 / 3; display: flex; flex-direction: column; padding: 44px 48px; color: #fff; background: radial-gradient(110% 80% at 100% 0%, #5079ff 0%, transparent 60%), linear-gradient(160deg, #2447e6 0%, #1a35c2 100%); box-shadow: 0 30px 50px -30px rgba(36, 71, 230, 0.7); }
+    .id i { position: absolute; top: -150px; right: -150px; width: 420px; height: 420px; border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 50%; }
+    .id i + i { top: -90px; right: -90px; width: 300px; height: 300px; }
+    .id i + i + i { top: -36px; right: -36px; width: 190px; height: 190px; }
+    .pill { position: relative; align-self: flex-start; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 20px 0 16px; border-radius: 23px; background: rgba(10, 22, 120, 0.34); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); font: 600 19px/1 'Open Runde', sans-serif; }
+    .pill b { width: 11px; height: 11px; border-radius: 50%; background: #34d27b; }
+    .pill em { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+    h1 { position: relative; margin-top: 34px; font: 700 124px/0.92 'Open Runde', sans-serif; letter-spacing: -0.045em; }
+    h1 span { display: block; }
+    h2 { position: relative; margin-top: 26px; color: #ffd24a; font: 700 35px/1.12 'Open Runde', sans-serif; letter-spacing: -0.02em; }
+    .site { position: relative; margin-top: auto; font: 600 23px/1 'Open Runde', sans-serif; color: rgba(255, 255, 255, 0.94); }
+    .work { padding: 30px 30px 26px; background: #fff; box-shadow: 0 20px 40px -28px rgba(23, 21, 43, 0.35); }
+    .work p { display: flex; align-items: center; gap: 14px; font: 700 23px/1.1 'Open Runde', sans-serif; letter-spacing: -0.02em; }
+    .work p b { color: #2447e6; font-size: 74px; line-height: 0.8; letter-spacing: -0.05em; }
+    .work ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; margin-top: 26px; list-style: none; }
+    .work li { display: grid; justify-items: center; gap: 9px; font: 600 16px/1 'Open Runde', sans-serif; color: #3d3b57; }
+    .work img { width: 82px; height: 82px; border-radius: 20px; box-shadow: 0 10px 18px -10px rgba(23, 21, 43, 0.5); }
+    .now { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 32px; background: #ffd24a; font: 600 19px/1.2 'Open Runde', sans-serif; }
+    .now strong { font: 700 37px/1 'Open Runde', sans-serif; letter-spacing: -0.035em; }
+  </style></head><body><div class="grid">
+    <div class="tile id"><i></i><i></i><i></i>
+      <p class="pill"><b></b>${escape(d.hero.title)}<em></em>${escape(d.hero.location)}</p>
+      <h1><span>${escape(first)}</span><span>${escape(rest.join(' '))}</span></h1>
+      <h2>${escape(d.hero.headline)}</h2>
+      <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
+    </div>
+    <div class="tile work"><p><b>${products.length}</b><span>personal products<br>built end to end</span></p><ul>${dock}</ul></div>
+    <div class="tile now"><span>Résumé in four languages</span><strong>EN · FR · JA · AR</strong></div>
+  </div></body></html>`
 }
+
 
 // Playwright's own Chromium when it is installed, otherwise the local Chrome.
 const launch = async () => {
@@ -224,10 +239,12 @@ const launch = async () => {
   }
 }
 
+// `--share-image` redraws only og-image.png and leaves the PDFs as they are.
+const shareOnly = process.argv.includes('--share-image')
 const browser = await launch()
 await mkdir('output/pdf', { recursive: true })
 try {
-  for (const lang of ['en', 'fr', 'jp', 'ar']) {
+  for (const lang of shareOnly ? [] : ['en', 'fr', 'jp', 'ar']) {
     const d = JSON.parse(await readFile(`public/cv-data-${lang}.json`, 'utf8'))
     const html = render(lang, d)
     // Load from a file URL so the bundled font files resolve.
@@ -263,7 +280,7 @@ try {
     await page.close()
     console.log(`Generated ${filename} (${pages} pages, ${pdf.length} bytes)`)
   }
-  await copyFile('public/CV_Ghassen_Bargougui-en.pdf', 'public/CV_Ghassen_Bargougui.pdf')
+  if (!shareOnly) await copyFile('public/CV_Ghassen_Bargougui-en.pdf', 'public/CV_Ghassen_Bargougui.pdf')
 
   // A deterministic share image with current positioning, no availability claims.
   const en = JSON.parse(await readFile('public/cv-data-en.json', 'utf8'))

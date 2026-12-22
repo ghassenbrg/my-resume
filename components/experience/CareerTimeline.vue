@@ -13,16 +13,16 @@
       </ul>
     </div>
     <p class="sr-only">{{ bento.experience.timelineHint }}</p>
-    <!-- One segment per title held, as wide as its months. The row keeps
-         left-to-right time order in every language, like the year axis. -->
-    <ol class="time__track" @mouseleave="hover = ''">
+    <!-- One segment per title held, as wide as its months. Time runs in
+         reading order, so the row and its years mirror in Arabic. -->
+    <ol class="time__track" :style="{ '--t': total }" @mouseleave="hover = ''">
       <li
         v-for="segment in segments"
         :key="segment.key"
         class="seg"
         :class="{ 'is-on': segment.key === selected.key }"
         :data-tone="segment.tone"
-        :style="{ '--w': segment.months }"
+        :style="{ '--w': segment.months, '--s': segment.offset }"
       >
         <a
           :href="`#${segment.anchor}`"
@@ -35,6 +35,8 @@
         >
           <b class="seg__co">{{ segment.company }}</b>
           <span class="seg__role">{{ segment.role }}</span>
+          <!-- Shown where each role has a row of its own (narrow screens). -->
+          <span class="seg__when">{{ rangeOf(segment) }}</span>
         </a>
       </li>
     </ol>
@@ -70,7 +72,9 @@ import type { Experience, ExperienceRole } from '~/types/cv'
 /* The career as one bar, drawn to scale by month and coloured by country.
  * Every title held is a segment and a link to its role below. Pointing at a
  * segment (or tapping it on a touch screen) puts its dates in the line under
- * the bar and lights the matching role tile. */
+ * the bar and lights the matching role tile. On narrow screens the same list
+ * is drawn as rows, one per title, each with its bar on the same scale
+ * (assets/css/bento-experience.css). */
 interface Segment {
   key: string
   company: string
@@ -79,6 +83,8 @@ interface Segment {
   start: string
   end?: string
   months: number
+  /** Months between the start of the first role and the start of this one. */
+  offset: number
   anchor: string
   tone: string
 }
@@ -96,6 +102,8 @@ const segments = computed((): Segment[] => {
   const names = uiCopy.value.hero.cities
   const seen: Record<string, number> = {}
   const experience: Experience[] = [...(cvData.value?.experience ?? [])].reverse()
+  const first = experience[0]?.roles?.length ? experience[0].roles[experience[0].roles.length - 1].startDate : experience[0]?.startDate
+  const from = first ? monthIndex(first) : 0
   return experience.flatMap((entry: Experience) => {
     const city: PlaceCity | 'other' = placeOf(entry.location, names) ?? 'other'
     // An employer with several titles gives one segment per title, oldest first.
@@ -112,6 +120,7 @@ const segments = computed((): Segment[] => {
         start: title.startDate,
         end: title.endDate,
         months: monthsOf(title.startDate, title.endDate),
+        offset: monthIndex(title.startDate) - from,
         anchor: jobAnchor(entry),
         // Two shades per country, so neighbouring segments stay apart.
         tone: `${city}-${seen[city] % 2 ? 'a' : 'b'}`,
@@ -120,15 +129,20 @@ const segments = computed((): Segment[] => {
   })
 })
 
+// Months from the first role to now: the length of the whole bar.
+const total = computed(() => {
+  const first = segments.value[0]
+  return first ? nowIndex.value - monthIndex(first.start) + 1 : 1
+})
+
 /* January of each year, as a share of the whole bar. */
 const ticks = computed(() => {
   const first = segments.value[0]
   if (!first) return []
   const from = monthIndex(first.start)
-  const total = segments.value.reduce((sum: number, segment: Segment) => sum + segment.months, 0)
   const years: { year: number; x: number; alt: boolean }[] = []
   for (let year = Number(first.start.slice(0, 4)) + 1; year * 12 <= nowIndex.value; year += 1) {
-    const x = ((year * 12 - from) / total) * 100
+    const x = ((year * 12 - from) / total.value) * 100
     // The last January sits under the word "now" when the year has just begun.
     if (x < 93) years.push({ year, x: Math.round(x * 100) / 100, alt: years.length % 2 === 1 })
   }
@@ -155,9 +169,10 @@ const durationOf = (segment: Segment) =>
   formatDuration(segment.start, segment.end, uiCopy.value.meta.durationUnits, referenceDate.value, activeLanguage.value)
 
 /* With a mouse, pointing selects and a click goes to the role. On a touch
- * screen the first tap selects; the line under the bar is the way through. */
+ * screen the first tap selects; the line under the bar is the way through.
+ * Where each role has a row of its own, a tap goes straight to the role. */
 const onPick = (event: MouseEvent, segment: Segment) => {
-  if (window.matchMedia('(hover: hover)').matches) return
+  if (window.matchMedia('(hover: hover), (max-width: 900px)').matches) return
   if (picked.value !== segment.key && selected.value.key !== segment.key) {
     event.preventDefault()
   }
