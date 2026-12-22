@@ -59,3 +59,4 @@ repository.
 - Lists of tool names use Latin commas and stay one left-to-right run, and the
   phone number sits on a line without Arabic words: with direction marks or
   mixed lines, extractors split the lists and reverse the digit groups.
+- The name in the Arabic CV is printed without its shadda (`غسان برقوقي`; the site shows `غسّان برقوقي`). With the mark, every font tried (Geeza Pro, Arial, Tahoma, Damascus, Al Nile) gave a broken word when the text was read back from the PDF.

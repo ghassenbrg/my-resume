@@ -40,6 +40,10 @@ const proseSep = lang => ({ jp: '、', ar: '، ' })[lang] ?? ', '
 // Phone and e-mail form one left-to-right run. In the Arabic CV they also get a
 // line of their own: on a line that holds Arabic words, some extractors read
 // the digit groups of the phone number in reverse order.
+// Arabic vowel and doubling marks (the shadda of غسّان) are left out of the PDF:
+// fonts draw letter and mark as one glyph, and text extraction then returns the
+// word broken ("غ ّ ان"). The site keeps the marks.
+const plainName = name => name.replace(/[\u064B-\u0652]/g, '')
 const ltr = html => `<span dir="ltr">${html}</span>`
 // Label punctuation: French takes a (non-breaking) space before the colon.
 const colon = lang => ({ fr: '\u00a0: ', jp: '：' })[lang] ?? ': '
@@ -129,7 +133,7 @@ const render = (lang, d) => {
   const content = selectPdfContent(d)
   const today = new Date()
   const asOf = lang === 'jp' ? `<div class="doc">${l.document}（${today.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}${l.asOf}）</div>` : ''
-  const header = `<header>${asOf}<h1>${escape(d.hero.name)}${d.hero.latinName ? ` <span class="latin" lang="en" dir="ltr">${escape(d.hero.latinName)}</span>` : ''}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
+  const header = `<header>${asOf}<h1>${escape(plainName(d.hero.name))}${d.hero.latinName ? ` <span class="latin" lang="en" dir="ltr">${escape(d.hero.latinName)}</span>` : ''}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
 
   const experience = content.experience.map(e => {
     // Title, employer and dates share one text run per official title: a

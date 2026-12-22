@@ -43,7 +43,7 @@ There is no portrait: the globe took its place.
 - `<bdi>` wraps titles, periods and dates that sit inside translated lines, so mixed Arabic and Latin text keeps its order.
 - Adding a language: add the data file, the interface copy, a label in `languageNativeLabels`, a locale in `LANGUAGE_LOCALES`, the PDF labels in `scripts/generate-resume.mjs`, the sitemap entry, and the language lists in the unit tests.
 
-- The name: `hero.name` is the name in the page's own script (`ガッセン・バルグーギ` on `/ja`, `غسان البرقوقي` on `/ar`) and `hero.latinName` keeps "Ghassen Bargougui". The page heading shows both (Latin small, under it); the page title carries both; structured data uses the Latin one as `name` and the other as `alternateName`; the PDF prints both in its heading and keeps the Latin one in the file's title, author and footer. English and French have no `latinName`.
+- The name: `hero.name` is the name in the page's own script (`ガッセン・バルグーギ` on `/ja`, `غسّان برقوقي` on `/ar`) and `hero.latinName` keeps "Ghassen Bargougui". The page heading shows both (Latin small, under it); the page title carries both; structured data uses the Latin one as `name` and the other as `alternateName`; the PDF prints both in its heading and keeps the Latin one in the file's title, author and footer. English and French have no `latinName`.
 
 ## The idea: day job, night desk
 
