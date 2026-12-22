@@ -36,7 +36,9 @@
   src: url("../fonts/ibm-plex-sans-arabic-light-display.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
 }
-/* Stand-ins sized like the web fonts, so text does not move when they arrive. */
+/* Stand-ins sized like the web fonts, so text does not move when they arrive.
+ * Latin only: Arial also holds Arabic letters and would otherwise draw them
+ * before the Arabic faces later in the stack get a turn. */
 @font-face {
   font-family: "Inter Fallback";
   src: local("Arial");
@@ -44,6 +46,7 @@
   ascent-override: 90%;
   descent-override: 22.4%;
   line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-218F, U+2190-21FF, U+2200-22FF;
 }
 @font-face {
   font-family: "Inter Tight Fallback";
@@ -52,6 +55,7 @@
   ascent-override: 100%;
   descent-override: 25%;
   line-gap-override: 0%;
+  unicode-range: U+0000-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-218F, U+2190-21FF, U+2200-22FF;
 }
 
 /* ---------- Tokens ---------- */
@@ -757,9 +761,9 @@ section:focus {
 }
 :lang(ar) body,
 :lang(ar) {
-  --body: "Inter", "Inter Fallback", "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", "Tahoma", sans-serif;
-  --heading: "Inter Tight", "Inter Tight Fallback", "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
-  --display: "Inter Tight", "Inter Tight Fallback", "Atlas Arabic", "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
+  --body: "Inter", "Inter Fallback", system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", "Tahoma", sans-serif;
+  --heading: "Inter Tight", "Inter Tight Fallback", system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
+  --display: "Inter Tight", "Inter Tight Fallback", "Atlas Arabic", system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
 }
 /* Arabic letters join: tracking would pull them apart, and there is no italic. */
 :lang(ar) * {
@@ -817,7 +821,7 @@ section:focus {
   .bar__in {
     grid-template-columns: 1fr auto;
   }
-  .bar.is-away {
+  .bar.is-away:not(:focus-within) {
     transform: translateY(-110%);
   }
   .bar__route {
@@ -842,10 +846,6 @@ section:focus {
     box-shadow: 0 0 0 1px var(--line-2), 0 20px 50px -10px rgba(0, 0, 0, 0.55);
     transition: transform var(--dur) var(--ease-out), opacity var(--dur);
     overflow: hidden;
-  }
-  .dock.is-away {
-    transform: translateY(calc(100% + 2rem));
-    opacity: 0;
   }
   .dock a {
     flex: 1 1 auto;
