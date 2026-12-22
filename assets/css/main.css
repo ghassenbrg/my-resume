@@ -68,16 +68,16 @@
   --line-2: rgba(26, 34, 52, 0.26);
   --text: #14171d;
   --text-2: #3d4452;
-  --text-3: #5a6271;
+  --text-3: #4f5765;
   --dawn: #ff6a3d;
   --dawn-hot: #ff8a5c;
   --dawn-ink: #1c0a03;
-  --dawn-text: #ad3a10;
+  --dawn-text: #9a3108;
   --dawn-soft: rgba(255, 106, 61, 0.12);
   --dawn-line: rgba(214, 78, 30, 0.42);
   --moon: #5f7392;
   --route-mid: #8c6f6a;
-  --now-text: #ad3a10;
+  --now-text: #9a3108;
   --veil: 243, 241, 236;
   --bar-bg: rgba(243, 241, 236, 0.82);
   --dock-bg: rgba(250, 249, 246, 0.9);
@@ -424,7 +424,12 @@ section:focus {
 }
 .bar__nav a {
   position: relative;
-  padding: 0.75rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
   border-radius: 0.625rem;
   line-height: 1;
   white-space: nowrap;
@@ -434,7 +439,7 @@ section:focus {
   content: "";
   position: absolute;
   inset-inline: 0.8rem;
-  inset-block-end: 0.3rem;
+  inset-block-end: 0.5rem;
   height: 1px;
   background: var(--dawn);
   transform: scaleX(0);
@@ -465,7 +470,12 @@ section:focus {
   color: var(--text-3);
 }
 .lang-menu a {
-  padding: 0.55rem 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
   border-radius: 0.5rem;
   line-height: 1;
   white-space: nowrap;
@@ -476,12 +486,15 @@ section:focus {
 }
 .lang-menu a[aria-current] {
   color: var(--text);
-  background: color-mix(in srgb, var(--moon) 16%, transparent);
+  text-decoration: underline;
+  text-decoration-color: var(--dawn);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
 }
 .icon-btn {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   display: grid;
   place-items: center;
   border-radius: 0.625rem;
@@ -500,7 +513,7 @@ section:focus {
   transform: rotate(40deg);
 }
 .cv-mini {
-  height: 2.5rem;
+  height: 2.75rem;
   padding: 0 0.9rem;
   border-radius: 0.625rem;
   display: inline-flex;
@@ -522,7 +535,7 @@ section:focus {
   display: none;
 }
 .lang-pop__btn {
-  height: 2.5rem;
+  height: 2.75rem;
   min-width: 2.75rem;
   padding: 0 0.75rem;
   border-radius: 0.625rem;
@@ -930,17 +943,6 @@ section:focus {
     min-height: 2.75rem;
   }
 }
-@media (pointer: coarse) {
-  .icon-btn,
-  .lang-pop__btn,
-  .cv-mini {
-    height: 2.75rem;
-  }
-  .icon-btn {
-    width: 2.75rem;
-  }
-}
-
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {

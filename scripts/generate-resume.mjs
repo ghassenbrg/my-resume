@@ -181,38 +181,81 @@ const render = (lang, d) => {
   return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.latinName ?? d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.latinName ?? d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
-// The share image uses the site's own type and colours (assets/fonts) and the
-// still picture of the hero globe (scripts/globe/capture-posters.mjs).
-const renderShareImage = (d) => {
-  const assets = pathToFileURL(resolve('assets/fonts')).href
+// The share image is the site's first screen at night: the name over the
+// engraved globe with the route Tunis, Luxembourg, Fukuoka. It uses the site's
+// own fonts (scripts/fonts/web-src) and the same generated globe data.
+const renderShareImage = async (d) => {
   const full = pathToFileURL(resolve('scripts/fonts/web-src')).href // untrimmed web fonts
-  const globe = pathToFileURL(resolve('public/globe/poster-tall-light.webp')).href
-  const products = d.projects.filter(p => p.featured).map(p => escape(p.title)).join(' · ')
+  const { GLOBE_GEOMETRY } = await import(pathToFileURL(resolve('data/globe/geometry.generated.ts')).href)
+  const { GLOBE_LINES } = await import(pathToFileURL(resolve('data/globe/lines.generated.ts')).href)
+  const { getResumeUiCopy } = await import(pathToFileURL(resolve('data/resume-ui.ts')).href)
+  const g = GLOBE_GEOMETRY.wide
+  const lines = GLOBE_LINES.wide
+  const cities = getResumeUiCopy('en').hero.cities
+  const [tx, ty] = g.cities.tunis
+  const [lx, ly] = g.cities.luxembourg
+  const [fx, fy] = g.cities.fukuoka
+  const pct = (value, of) => `${((value / of) * 100).toFixed(2)}%`
+  const label = (city, [x, y], side) =>
+    `<span class="stop stop--${side}" style="left:${pct(x, g.width)};top:${pct(y, g.height)}">${escape(cities[city])}</span>`
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
-    @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Inter Tight'; font-weight: 100 900; src: url('${full}/inter-tight-latin-wght-normal.woff2') format('woff2-variations'); }
     @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${full}/inter-latin-opsz-normal.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('${assets}/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
     * { box-sizing: border-box; margin: 0; }
-    body { width: 1200px; height: 630px; overflow: hidden; background: #f5f3ee; color: #15171c; font-family: 'Inter', Arial, sans-serif; }
-    .glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(15, 106, 93, 0.22), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(160, 106, 16, 0.14), transparent 70%), radial-gradient(40% 50% at 55% 110%, rgba(43, 95, 169, 0.13), transparent 70%), radial-gradient(30% 40% at 100% 100%, rgba(185, 69, 43, 0.12), transparent 70%); }
-    .wrap { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 52px; align-items: center; height: 630px; padding: 0 70px; }
-    .kicker { font-family: 'Plex Mono', monospace; font-size: 19px; letter-spacing: 2.4px; color: #454a54; }
-    h1 { margin: 26px 0 16px; font-family: 'Newsreader', Georgia, serif; font-size: 96px; font-weight: 500; line-height: 0.96; letter-spacing: -2.6px; }
-    h2 { width: fit-content; padding-right: 6px; font-family: 'Newsreader', Georgia, serif; font-size: 37px; font-style: italic; font-weight: 400; letter-spacing: -0.4px; background: linear-gradient(95deg, #0f6a5d 10%, #2b5fa9 62%, #6a4bb0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .products { margin-top: 34px; padding-top: 22px; border-top: 1.5px solid #cbc7bb; font-size: 21px; line-height: 1.5; color: #454a54; }
-    .products b { display: block; margin-bottom: 4px; font-family: 'Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 2px; color: #676c78; }
-    .site { margin-top: 20px; font-size: 22px; font-weight: 600; }
-    .globe { width: 380px; height: 403px; border-radius: 34px; overflow: hidden; background: radial-gradient(90% 70% at 80% 0%, rgba(43, 95, 169, 0.12), transparent 70%), linear-gradient(165deg, #faf9f5, #efece4); box-shadow: 0 0 0 1px rgba(21, 23, 28, 0.08), 0 40px 70px -34px rgba(21, 23, 28, 0.45); }
-    .globe img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-  </style></head><body><div class="glow"></div><div class="wrap"><div>
-    <p class="kicker">${escape(d.hero.title.toUpperCase())} · ${escape(d.hero.location.toUpperCase())}</p>
-    <h1>${escape(d.hero.latinName ?? d.hero.name).replace(' ', '<br>')}</h1>
-    <h2>${escape(d.hero.headline)}</h2>
-    <p class="products"><b>PRODUCTS</b>${products}</p>
+    body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: linear-gradient(180deg, #06080c, #0a0e16); color: #f4f1ea; font-family: 'Inter', Arial, sans-serif; }
+    .text { position: absolute; left: 64px; top: 54px; }
+    .kicker { display: flex; align-items: center; gap: 12px; font-size: 21px; color: #b9bec9; }
+    .kicker b { font-weight: 500; color: #f4f1ea; }
+    .kicker i { width: 9px; height: 9px; border-radius: 50%; background: #ff6a3d; box-shadow: 0 0 0 5px rgba(255, 106, 61, 0.18), 0 0 16px 2px rgba(255, 106, 61, 0.7); }
+    h1 { width: fit-content; margin: 18px 0 10px -4px; padding: 0 8px 12px 0; font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 104px; font-weight: 300; line-height: 1; letter-spacing: -4px; background: linear-gradient(96deg, #f4f1ea 0%, #f4f1ea 58%, #ffc7a6 82%, #ff8a5c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    h2 { font-family: 'Inter Tight', 'Inter', sans-serif; font-size: 33px; font-weight: 400; letter-spacing: -0.6px; color: #f4f1ea; }
+    h2 span { color: #8d94a3; }
+    .site { position: absolute; right: 64px; top: 54px; font-size: 21px; font-weight: 500; color: #b9bec9; }
+    .globe { position: absolute; left: 0; bottom: -18px; width: 1200px; aspect-ratio: ${g.width} / ${g.height}; }
+    .globe svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lines { fill: none; stroke-width: 1.1;
+      -webkit-mask-image: radial-gradient(circle ${(g.radius * 0.62 / g.width * 1200).toFixed(0)}px at ${pct(g.sun[0], g.width)} ${pct(g.sun[1], g.height)}, #000 0, rgba(0,0,0,0.7) 45%, transparent 100%), radial-gradient(circle ${(g.radius / g.width * 1200).toFixed(0)}px at ${pct(g.centre[0], g.width)} ${pct(g.centre[1], g.height)}, rgba(0,0,0,0.16) 0, rgba(0,0,0,0.16) 76%, rgba(0,0,0,0.62) 93%, rgba(0,0,0,0.8) 100%); }
+    .stop { position: absolute; font-size: 19px; font-weight: 500; color: #f4f1ea; white-space: nowrap; }
+    .stop--after { transform: translate(18px, -50%); }
+    .stop--above { transform: translate(-50%, -44px); color: #ffd2ba; }
+  </style></head><body>
+    <div class="globe">
+      <svg viewBox="0 0 ${g.width} ${g.height}">
+        <defs>
+          <clipPath id="disc"><circle cx="${g.centre[0]}" cy="${g.centre[1]}" r="${g.radius}"/></clipPath>
+          <radialGradient id="body" gradientUnits="userSpaceOnUse" cx="${g.sun[0]}" cy="${g.sun[1]}" r="${g.radius * 1.9}"><stop offset="0" stop-color="#191822"/><stop offset=".28" stop-color="#0c0f16"/><stop offset=".7" stop-color="#080a0f"/></radialGradient>
+          <radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="${g.sun[0]}" cy="${g.sun[1]}" r="${g.radius * 0.62}"><stop offset="0" stop-color="#ff6a3d" stop-opacity=".55"/><stop offset=".35" stop-color="#ff6a3d" stop-opacity=".16"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="${g.sun[0]}" cy="${g.sun[1]}" r="${g.radius * 1.35}"><stop offset="0" stop-color="#ffb58c"/><stop offset=".22" stop-color="#ff6a3d" stop-opacity=".85"/><stop offset=".6" stop-color="#9db4d6" stop-opacity=".2"/><stop offset="1" stop-color="#9db4d6" stop-opacity=".08"/></radialGradient>
+          <linearGradient id="route" gradientUnits="userSpaceOnUse" x1="${lx}" y1="${ly}" x2="${fx}" y2="${fy}"><stop offset="0" stop-color="#9db4d6"/><stop offset=".55" stop-color="#f3c8ae"/><stop offset="1" stop-color="#ffb58c"/></linearGradient>
+          <radialGradient id="now" gradientUnits="userSpaceOnUse" cx="${fx}" cy="${fy}" r="48"><stop offset="0" stop-color="#ffb58c" stop-opacity=".95"/><stop offset=".25" stop-color="#ff6a3d" stop-opacity=".5"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+          <filter id="blur" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${g.width + 100}" height="${g.height + 100}"><feGaussianBlur stdDeviation="${g.radius * 0.012}"/></filter>
+        </defs>
+        <circle cx="${g.sun[0]}" cy="${g.sun[1]}" r="${g.radius * 0.62}" fill="url(#dawn)"/>
+        <circle cx="${g.centre[0]}" cy="${g.centre[1]}" r="${g.radius}" fill="url(#body)"/>
+        <circle clip-path="url(#disc)" cx="${g.sun[0]}" cy="${g.sun[1]}" r="${g.radius * 0.62}" fill="url(#dawn)"/>
+        <circle cx="${g.centre[0]}" cy="${g.centre[1]}" r="${g.radius}" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+      </svg>
+      <svg class="lines" viewBox="0 0 ${g.width} ${g.height}"><path stroke="rgba(157,180,214,0.34)" d="${lines.graticule}"/><path stroke="rgba(157,180,214,0.6)" d="${lines.hatch}"/><path stroke="rgba(214,226,244,0.92)" stroke-linecap="round" stroke-linejoin="round" d="${lines.coast}"/></svg>
+      <svg viewBox="0 0 ${g.width} ${g.height}">
+        <path d="${g.legs.second}" fill="none" stroke="url(#route)" stroke-width="9" opacity=".5" filter="url(#blur)"/>
+        <path d="${g.legs.first}" fill="none" stroke="#9db4d6" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="${g.legs.second}" fill="none" stroke="url(#route)" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${tx}" cy="${ty}" r="4" fill="#e4ebf6"/><circle cx="${lx}" cy="${ly}" r="4" fill="#e4ebf6"/>
+        <circle cx="${fx}" cy="${fy}" r="48" fill="url(#now)"/><circle cx="${fx}" cy="${fy}" r="12" fill="none" stroke="#ff6a3d" stroke-width="1.5"/><circle cx="${fx}" cy="${fy}" r="5" fill="#ffb58c"/>
+      </svg>
+      ${label('tunis', g.cities.tunis, 'after')}${label('luxembourg', g.cities.luxembourg, 'after')}${label('fukuoka', g.cities.fukuoka, 'above')}
+    </div>
+    <div class="text">
+      <p class="kicker"><i></i><b>${escape(d.hero.title)}</b> at ${escape(d.experience[0].company)} · ${escape(d.hero.location)}</p>
+      <h1>${escape(d.hero.latinName ?? d.hero.name)}</h1>
+      <h2>${escape(d.hero.headline).replace(' &amp; ', ' <span>&amp;</span> ')}</h2>
+    </div>
     <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
-  </div><div class="globe"><img src="${globe}" alt=""></div></div></body></html>`
+  </body></html>`
 }
+
+// "--share-image" draws only the share image and leaves the PDFs as they are.
+const shareOnly = process.argv.includes('--share-image')
 
 // Playwright's own Chromium when it is installed, otherwise the local Chrome.
 const launch = async () => {
@@ -227,7 +270,7 @@ const launch = async () => {
 const browser = await launch()
 await mkdir('output/pdf', { recursive: true })
 try {
-  for (const lang of ['en', 'fr', 'jp', 'ar']) {
+  for (const lang of shareOnly ? [] : ['en', 'fr', 'jp', 'ar']) {
     const d = JSON.parse(await readFile(`public/cv-data-${lang}.json`, 'utf8'))
     const html = render(lang, d)
     // Load from a file URL so the bundled font files resolve.
@@ -263,12 +306,12 @@ try {
     await page.close()
     console.log(`Generated ${filename} (${pages} pages, ${pdf.length} bytes)`)
   }
-  await copyFile('public/CV_Ghassen_Bargougui-en.pdf', 'public/CV_Ghassen_Bargougui.pdf')
+  if (!shareOnly) await copyFile('public/CV_Ghassen_Bargougui-en.pdf', 'public/CV_Ghassen_Bargougui.pdf')
 
   // A deterministic share image with current positioning, no availability claims.
   const en = JSON.parse(await readFile('public/cv-data-en.json', 'utf8'))
   const sharePath = resolve('output/pdf/og-image.html')
-  await writeFile(sharePath, renderShareImage(en))
+  await writeFile(sharePath, await renderShareImage(en))
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
   await page.goto(pathToFileURL(sharePath).href)
   await page.evaluate(() => document.fonts.ready)

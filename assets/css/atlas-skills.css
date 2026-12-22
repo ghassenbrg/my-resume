@@ -179,7 +179,23 @@
   border-color: var(--dawn);
 }
 .chip--button {
+  position: relative;
   cursor: pointer;
+}
+/* For a finger the button reaches into the gaps around it: a full-size target. */
+@media (max-width: 1099px), (pointer: coarse) {
+  .sky__list {
+    row-gap: 0.75rem;
+  }
+  .chip--button {
+    min-width: 2.75rem;
+    justify-content: center;
+  }
+  .chip--button::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem -0.15rem;
+  }
 }
 .chip--button:active {
   transform: scale(0.97);
@@ -332,15 +348,7 @@
   }
   .chip {
     padding: 0.2rem 0.6875rem;
-  }
-  /* A finger needs more than the chip's own height: the button reaches into the gaps. */
-  .chip--button {
-    position: relative;
-  }
-  .chip--button::after {
-    content: "";
-    position: absolute;
-    inset: -0.375rem -0.15rem;
+    font-size: 0.8125rem;
   }
   /* Four languages in two columns. */
   .creds__col--langs ul {

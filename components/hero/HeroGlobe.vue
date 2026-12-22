@@ -69,7 +69,7 @@
         @click="trackEvent('navigation_click', { section: place.anchor })"
       >
         <b>{{ cityName(place.city) }}</b>
-        <span class="stop__years num"><bdi>{{ place.years }}</bdi></span>
+        <span class="stop__years num"><bdi><span class="stop__part">{{ rangeOf(place.years)[0] }}</span> <span class="stop__part">{{ rangeOf(place.years)[1] }}</span></bdi></span>
         <span v-if="place.current && clock" class="stop__time num">{{ uiCopy.hero.localTime }} <bdi>{{ clock }}</bdi></span>
       </a>
     </nav>
@@ -98,6 +98,11 @@ const id = `globe-${props.variant}`
 const viewBox = `0 0 ${g.width} ${g.height}`
 const nowRadius = props.variant === 'wide' ? 44 : 34
 const pastCities: GlobeCity[] = ['tunis', 'luxembourg']
+// "2019 – 2024" in two parts, so a narrow label breaks after the dash and nowhere else.
+const rangeOf = (years: string): [string, string] => {
+  const [from = '', to = ''] = years.split(' – ')
+  return [`${from} –`, to]
+}
 // The city's name in the page language.
 const cityName = (city: GlobeCity) => uiCopy.value.hero.cities[city]
 

@@ -63,4 +63,56 @@ repository.
 
 ## Web fonts
 
-The site serves three trimmed files from `assets/fonts` (`*-trim-*.woff2`): Newsreader upright with weights 400 to 700 and optical sizes 18 to 72, Newsreader italic at weight 400 only, and Inter with weights 400 to 700. Together they are about 145 kB instead of 345 kB. The full files they are cut from are in `web-src/`; rebuild with `/usr/local/bin/python3 scripts/fonts/build-web-fonts.py` after changing which weights the styles use. The share image (`og-image.png`) and the static Inter for the PDF read the full files.
+The site serves four files from `assets/fonts`, all under the SIL Open Font
+License 1.1 (the licence texts are beside them). No request goes to a font host.
+
+| Served file | Used for | Cut from (`web-src/`) |
+| --- | --- | --- |
+| `inter-tight-latin-trim.woff2` | Display type: the name, headings, figures (weights 300 to 500) | `inter-tight-latin-wght-normal.woff2` |
+| `inter-latin-trim.woff2` | Text and interface (weights 400 to 600) | `inter-latin-opsz-normal.woff2` |
+| `noto-sans-jp-light-display.woff2` | Japanese name, headings and labels (Light) | `noto-sans-jp-light-jis.woff2` |
+| `ibm-plex-sans-arabic-light-display.woff2` | Arabic name, headings and labels (Light) | `ibm-plex-sans-arabic-light.woff2` |
+
+Long Japanese and Arabic text uses the reader's own system font; only what the
+page sets large comes from the two display files. Each of those two has a
+`unicode-range`, so an English or French page never downloads them.
+
+Where the sources came from:
+
+- Inter Tight: the npm package `@fontsource-variable/inter-tight` 5.3.1 (Latin
+  variable file), copied to `web-src/`. Upstream: https://github.com/rsms/inter-tight
+- Inter: the variable file already used by the site (https://rsms.me/inter/).
+- Noto Sans JP: `NotoSansJP[wght].ttf` from
+  https://github.com/google/fonts/tree/main/ofl/notosansjp (SHA-256
+  `c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f`, the same
+  file as the PDF subsets above).
+- IBM Plex Sans Arabic: `IBMPlexSansArabic-Light.ttf` from
+  https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic (SHA-256
+  `0af9d1effbb36ff74d13c64f752c771ecb9162a451cf151c5425f4d00d4daa7c`).
+
+The two downloaded `.ttf` files are not in the repository.
+`build-display-sources.py` turns them into the `web-src/` files (the Light
+instance of Noto Sans JP with kana and the JIS X 0208 kanji; Plex Arabic Light
+recompressed).
+
+Rebuilding the served files:
+
+```
+node scripts/fonts/display-glyphs.mjs                      # Node 23.6 or newer
+/usr/local/bin/python3 -I scripts/fonts/build-web-fonts.py  # needs fontTools and brotli
+```
+
+`display-glyphs.mjs` lists the Japanese and Arabic characters the page sets in
+the display faces (from the résumé data and the interface strings) and writes
+`display-glyphs.json`. `tests/unit/displayFonts.spec.ts` fails while that list
+is out of date, so a content change that needs a new character cannot ship
+with a fallback face: run the two commands above and commit the result.
+
+In Chrome, faces of one family that are joined by `unicode-range` must have the
+same `font-style` and `font-weight` descriptors, or the second face is never
+used. After a change, check what the page really renders in all four languages
+(DevTools, Computed, "Rendered fonts").
+
+The share image (`og-image.png`) and the static Inter for the PDF read the full
+files in `web-src/`. `node scripts/generate-resume.mjs --share-image` redraws
+only the share image.

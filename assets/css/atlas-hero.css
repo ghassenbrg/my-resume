@@ -397,8 +397,8 @@
 .stop {
   position: absolute;
   display: block;
-  padding: 0.4rem 0.5rem;
-  margin: -0.4rem -0.5rem;
+  padding: 0.75rem 0.5rem;
+  margin: -0.75rem -0.5rem;
   border-radius: 0.625rem;
   line-height: 1.25;
   white-space: nowrap;
@@ -435,6 +435,10 @@
   font-size: 0.78rem;
   color: var(--text-2);
 }
+.stop__part {
+  display: inline-block;
+  white-space: nowrap;
+}
 .stop__time {
   display: block;
   margin-block-start: 0.15rem;
@@ -448,7 +452,7 @@
   content: "";
   position: absolute;
   inset-inline: 0.5rem;
-  inset-block-end: 0.2rem;
+  inset-block-end: 0.55rem;
   height: 1px;
   background: currentColor;
   opacity: 0;
@@ -475,7 +479,11 @@
 .globe--tall .stop--luxembourg {
   transform: translate(-10px, -32px);
 }
+/* Fukuoka sits near the right edge: its label never leaves the picture, and
+ * a long range breaks after the dash. */
 .globe--tall .stop--fukuoka {
+  max-width: calc(30.3cqw - 16px);
+  white-space: normal;
   transform: translate(20px, -22px);
 }
 .globe--tall .stop--fukuoka .stop__years {
@@ -512,6 +520,9 @@
   font: 300 clamp(2.125rem, 9.74cqw, 4rem) / 1 var(--display);
   letter-spacing: -0.04em;
   color: var(--text);
+}
+.fact__value {
+  white-space: nowrap;
 }
 .fact__unit {
   display: block;
@@ -594,6 +605,7 @@
     transform: translate(-6px, -46px);
   }
   .globe--tall .stop--fukuoka {
+    max-width: calc(30.3cqw - 26px);
     transform: translate(30px, -26px);
   }
 }
@@ -646,8 +658,11 @@
     position: absolute;
     z-index: 4;
     left: 50%;
-    top: calc(100% - var(--u) * 19.58);
-    width: min(calc(var(--u) * 44.5), calc(100% - 2 * var(--pad)));
+    /* It stands on the line above the facts and grows upward, so a longer
+     * translation never runs into them. */
+    top: auto;
+    bottom: calc(var(--u) * 12.9);
+    width: min(max(calc(var(--u) * 44.5), 34rem), calc(100% - 2 * var(--pad)));
     margin: 0;
     padding: 0;
     transform: translateX(-50%);
@@ -690,7 +705,11 @@
     pointer-events: none;
   }
   .stop {
-    padding: 0.35rem 0.5rem;
+    padding: 0.5rem;
+    margin: -0.5rem;
+  }
+  .stop::after {
+    inset-block-end: 0.3rem;
   }
   .stop b {
     display: block;
@@ -718,7 +737,7 @@
     top: 67.7%;
     width: calc(var(--u) * 53);
     transform: translateX(-50%);
-    grid-template-columns: 1.06fr 0.9fr 1.04fr 1fr;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.9fr) minmax(0, 1.04fr) minmax(0, 1fr);
     gap: 0;
     border-block-start: 1px solid var(--line-2);
   }
@@ -732,8 +751,9 @@
   }
   .fact__figure {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: calc(var(--u) * 0.55);
+    gap: 0 calc(var(--u) * 0.55);
     font-size: calc(var(--u) * 3.2);
   }
   .fact__unit {
@@ -802,8 +822,8 @@
     font-size: max(2rem, calc(var(--u) * 3.4));
   }
   .hero__tagline {
-    top: calc(100% - var(--u) * 20.2);
-    width: min(calc(var(--u) * 52), calc(100% - 2 * var(--pad)));
+    bottom: calc(var(--u) * 11.3);
+    width: min(max(calc(var(--u) * 52), 34rem), calc(100% - 2 * var(--pad)));
   }
 }
 
