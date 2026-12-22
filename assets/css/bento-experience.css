@@ -106,8 +106,9 @@
   line-height: 1.3;
   opacity: 0.82;
 }
-/* A short role keeps its colour and drops the words that do not fit. */
-@container (max-width: 118px) {
+/* A short role keeps its colour and drops the words that do not fit: the
+   title goes before it would be cut, then the company. */
+@container (max-width: 158px) {
   .seg__role {
     display: none;
   }

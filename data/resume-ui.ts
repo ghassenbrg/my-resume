@@ -58,10 +58,10 @@ export interface ResumeUiCopy {
     workedWith: string
     /** Label above the product shortcuts. */
     products: string
-    /** Globe: hint, link to the role, and the spoken label before a clock time. */
+    /** Link to a role, and the spoken label before a clock time. */
     viewRole: string
     localTime: string
-    /** City labels on the hero globe. */
+    /** City names: the hero's route, the clock and the career timeline. */
     cities: { tunis: string; luxembourg: string; fukuoka: string }
   }
   sections: {

@@ -85,6 +85,8 @@ def display_strings(data: dict) -> list[str]:
 
     hero = data["hero"]
     take(hero.get("name"), hero.get("latinName"), hero.get("title"), hero.get("headline"), hero.get("location"))
+    # The first paragraph of the Profile is set large, in the display face.
+    take(*data["about"].get("paragraphs", [])[:1])
     for focus in data["about"].get("focus", []):
         take(focus.get("title"), *focus.get("keywords", []))
     for group, skills in data["skills"].items():

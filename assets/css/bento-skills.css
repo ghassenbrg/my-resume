@@ -676,10 +676,9 @@
 .cvfile b {
   display: block;
   margin-top: 12px;
-  overflow: hidden;
+  /* A file name is shown whole: on the narrower card it takes a second line. */
+  overflow-wrap: anywhere;
   font: 700 12.5px/1.25 var(--round);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 [dir="rtl"] .cvfile b {
   text-align: end;
@@ -1031,18 +1030,32 @@
   }
   .t-contact__cta {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: 26px;
   }
+  /* The whole address stays readable: the copy button keeps its icon only
+     (its name is still read out), and the letters step down on narrow phones. */
   .mail {
+    display: flex;
     height: 58px;
-    padding-inline: 16px 8px;
+    padding-inline: 18px 7px;
     justify-content: space-between;
   }
   .mail a {
-    font-size: 16px;
+    flex: 1;
+    font-size: clamp(14px, 4.1vw, 16.5px);
     gap: 8px;
   }
   .mail a .icon {
+    display: none;
+  }
+  .mail__copy {
+    width: 44px;
+    margin-inline-start: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .mail__copy span[aria-hidden="true"] {
     display: none;
   }
   .t-contact__cta .btn {

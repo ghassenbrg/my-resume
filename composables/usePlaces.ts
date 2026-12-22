@@ -1,7 +1,7 @@
 import type { Experience } from '~/types/cv'
 
 /* The three places worked in, oldest first. Each has a colour on the page
- * (see `[data-place]` in main.css) and a marker on the hero globe. */
+ * (see `[data-place]` in bento-experience.css) and a stop on the hero's route. */
 export const PLACE_CITIES = ['tunis', 'luxembourg', 'fukuoka'] as const
 export type PlaceCity = (typeof PLACE_CITIES)[number]
 

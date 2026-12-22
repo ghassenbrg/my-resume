@@ -525,7 +525,7 @@ section:focus-visible {
   align-items: center;
   gap: 8px;
   height: var(--bar-h);
-  max-width: 1240px;
+  max-width: var(--page);
   margin: 14px auto 0;
   padding-inline: 12px 10px;
   border-radius: 999px;
@@ -887,6 +887,9 @@ section:focus-visible {
   position: relative;
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) 64px;
+  /* One row exactly as tall as the stage: a tall capture is fitted into it
+     instead of stretching it. */
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   justify-items: center;
   min-height: 0;
@@ -895,6 +898,7 @@ section:focus-visible {
 }
 .viewer__figure {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 100%;
@@ -1190,9 +1194,27 @@ section:focus-visible {
     padding-bottom: 18px;
   }
 }
+@media (max-width: 420px) {
+  /* French has the longest tab names ("Compétences"). */
+  :lang(fr) .tabbar a {
+    font-size: 10px;
+    letter-spacing: -0.015em;
+  }
+}
 @media (max-width: 374px) {
+  /* On the narrowest phones the tab names need every pixel. */
+  .tabbar {
+    width: calc(100% - 16px);
+    padding: 4px;
+  }
+  .tabbar__glider {
+    inset-block: 4px;
+    inset-inline-start: 4px;
+    width: calc((100% - 8px) / 5);
+  }
   .tabbar a {
     font-size: 10px;
+    letter-spacing: -0.015em;
   }
   .lang-compact {
     padding: 0 11px;
