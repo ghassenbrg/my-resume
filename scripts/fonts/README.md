@@ -22,3 +22,18 @@ system font:
 Coverage is Latin, Japanese punctuation, kana, full-width forms and the JIS X
 0208 kanji. The generator fails if a Japanese PDF still contains a Type 3
 font, which would indicate text outside this coverage.
+
+# English and French CV fonts
+
+`Inter-Regular-Latin.woff2`, `Inter-SemiBold-Latin.woff2` and
+`Inter-Bold-Latin.woff2` are static instances (weights 400, 600 and 700,
+optical size 14) of the variable [Inter](https://rsms.me/inter/) files the
+website serves from `assets/fonts`, licensed under the SIL Open Font License
+1.1 ([OFL-Inter.txt](OFL-Inter.txt)). Rebuild them with
+[`build-inter-static.py`](build-inter-static.py).
+
+Why the PDF does not use the variable files directly: Chromium embeds a
+variable font as Type 3 glyph procedures. The static instances embed as CID
+TrueType with a Unicode map, which text extractors read reliably. The
+generator fails if any CV contains a Type 3 font, and it checks that all three
+faces loaded before printing.

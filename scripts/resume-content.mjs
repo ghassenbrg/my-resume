@@ -44,6 +44,7 @@ export const selectProject = (project) => ({
   summary: project.summary ?? '',
   outcomes: project.featured ? pick(project.outcomes, project.pdf?.outcomes) : [],
   technologies: project.featured ? project.technologies : [],
+  platforms: project.platforms ?? null,
   link: project.link ?? null,
   repo: project.repo ?? null,
 })

@@ -6,13 +6,21 @@ import { displayUrl, selectPdfContent } from './resume-content.mjs'
 
 // The web resume JSON is also the source for every downloadable CV. Which
 // bullets each CV prints is decided by the `pdf` selections in that JSON.
+//
+// Layout rules that keep the PDF readable by applicant tracking systems and
+// language models, not only by people:
+// - one column, in reading order, with real headings (tagged PDF + outline);
+// - each role is one text run (title, employer, place, dates), because a
+//   right-aligned date column is extracted out of order by some parsers;
+// - plain text only: no icons, charts, tables, or text inside images;
+// - every font is embedded with a Unicode map (the run fails on Type 3 fonts).
 const config = JSON.parse(await readFile('public/cv-config.json', 'utf8'))
 const MAX_PAGES = 2
 const escape = (value = '') => String(value).replace(/[‐-―]/g, '-').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const labels = {
-  en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education, certification & languages', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', otherCompanyProjects: 'Other company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', page: 'Page' },
-  fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation, certification & langues', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', otherCompanyProjects: 'Autres projets d’entreprise', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', page: 'Page' },
-  jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴・資格・語学', languages: '言語', present: '現在', companyProjects: '主な業務プロジェクト', otherCompanyProjects: 'その他の業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', page: 'ページ', document: '職務経歴書', asOf: '現在' },
+  en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education, certification & languages', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
+  fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation, certification & langues', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', cv: 'CV' },
+  jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴・資格・語学', languages: '言語', present: '現在', companyProjects: '主な業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', cv: '職務経歴書', document: '職務経歴書', asOf: '現在' },
 }
 const locale = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP' }
 const month = (iso, lang) => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -29,14 +37,67 @@ const when = value => `<span class="nowrap">${escape(value)}</span>`
 const lead = (text, lang) => lang === 'fr' ? text.charAt(0).toLocaleLowerCase('fr') + text.slice(1) : text
 // Japanese lines break between any two characters; keep multi-word product
 // names whole without altering the extracted text (no NBSP substitution).
-const JP_KEEP = /\b(?:Spring Boot|Spring Batch|Slide Agent|Prime Video|Cloud Logging|GitHub Actions|Artifact Registry|Angular Material|Translator API|Technology Incubation Team|Rakuten Card|Manifest V3|Redis Streams|Apache POI|Google Cloud Platform|Google Kubernetes Engine|Chrome Extensions)\b/g
+const JP_KEEP = /\b(?:Spring Boot|Spring Batch|Slide Agent|Prime Video|Cloud Logging|GitHub Actions|Artifact Registry|Angular Material|Translator API|Technology Incubation Team|Rakuten Card|Manifest V3|Redis Streams|Apache POI|Google Cloud Platform|Google Kubernetes Engine|Chrome Extensions|Chrome Web Store|App Store|Jetpack Compose|Model Context Protocol|Claude API|Camunda BPM|REST API|Node\.js|Vue\.js)\b/g
 const keep = (html, lang) => lang === 'jp' ? html.replace(JP_KEEP, name => `<span class="nowrap">${name}</span>`) : html
 
-// Japanese uses one bundled font for kana, kanji and Latin text: see scripts/fonts/README.md.
+// Fonts are loaded from the repository, never from the network.
+// English and French: static Inter (scripts/fonts). Japanese: one bundled
+// font for kana, kanji and Latin text. See scripts/fonts/README.md.
 const fontsDir = pathToFileURL(resolve('scripts/fonts')).href
 const fontFaces = `
+  @font-face { font-family: 'CV Inter'; font-weight: 400; src: url('${fontsDir}/Inter-Regular-Latin.woff2') format('woff2'); }
+  @font-face { font-family: 'CV Inter'; font-weight: 600; src: url('${fontsDir}/Inter-SemiBold-Latin.woff2') format('woff2'); }
+  @font-face { font-family: 'CV Inter'; font-weight: 700; src: url('${fontsDir}/Inter-Bold-Latin.woff2') format('woff2'); }
   @font-face { font-family: 'CV Noto Sans JP'; font-weight: 400; src: url('${fontsDir}/NotoSansJP-Regular-JIS.woff2') format('woff2'); }
   @font-face { font-family: 'CV Noto Sans JP'; font-weight: 700; src: url('${fontsDir}/NotoSansJP-Bold-JIS.woff2') format('woff2'); }`
+const requiredFonts = { en: ['CV Inter', 3], fr: ['CV Inter', 3], jp: ['CV Noto Sans JP', 2] }
+
+const styles = `${fontFaces}
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #23272e; font: 9pt/1.34 'CV Inter', Arial, 'Liberation Sans', sans-serif; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: #0f6a5d; text-decoration: none; }
+  .nowrap { white-space: nowrap; }
+
+  header { padding-bottom: 8px; border-bottom: 1.6px solid #15171c; }
+  .doc { font-size: 8.4pt; color: #5c626e; margin-bottom: 2px; }
+  h1 { font-size: 23pt; font-weight: 700; line-height: 1.08; letter-spacing: -0.5px; color: #15171c; }
+  .title { margin-top: 4px; font-size: 11pt; font-weight: 600; color: #0f6a5d; }
+  .contact { margin-top: 5px; font-size: 8.7pt; color: #454a54; }
+  .contact a { color: #454a54; }
+
+  h2 { margin: 10px 0 5px; padding-bottom: 2.5px; border-bottom: 0.6px solid #c9cdd3; font-size: 8.4pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0f6a5d; break-after: avoid; }
+  h3 { font-size: 9.7pt; font-weight: 700; color: #15171c; }
+  h3.role { break-after: avoid; }
+  .org { font-weight: 400; color: #23272e; }
+  .org b { font-weight: 600; }
+  h3 .dates { font-weight: 400; color: #5c626e; white-space: nowrap; }
+
+  article { margin-bottom: 6px; }
+  article:last-child { margin-bottom: 0; }
+  p { margin-top: 2.5px; }
+  article > h3 + p { margin-top: 2px; }
+  ul { margin: 2.5px 0 0; padding-left: 13px; }
+  li { margin-bottom: 1px; break-inside: avoid; }
+  li::marker { color: #0f6a5d; }
+  .sub { margin-top: 4px; font-weight: 600; break-after: avoid; }
+  .sub + ul { break-inside: avoid; }
+  .small { font-size: 8.3pt; color: #454a54; }
+  .small b { font-weight: 600; color: #23272e; }
+  .project { break-inside: avoid; }
+  .skills { break-inside: avoid; }
+  .skills p { margin: 0 0 1.5px; }
+  .skills b { font-weight: 600; color: #15171c; }
+  .facts p { margin: 0 0 3px; }
+  .facts b { font-weight: 600; color: #15171c; }
+
+  /* French runs about a tenth longer than English. */
+  body.fr { font-size: 8.5pt; }
+  body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 8.7pt; line-height: 1.4; }
+  .jp h1 { font-size: 20pt; letter-spacing: 0; }
+  .jp h2 { font-size: 9pt; letter-spacing: 0.6px; }
+  .jp h3 { font-size: 9.3pt; }
+  .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title { font-weight: 700; }`
 
 const render = (lang, d) => {
   const l = labels[lang]
@@ -54,39 +115,81 @@ const render = (lang, d) => {
       ? `<p class="sub">${l.companyProjects}</p><ul>${e.projects.map(p => `<li><b>${escape(p.title)}</b>${p.period ? paren(when(p.period), lang) : ''}${colon(lang)}${escape(lead(p.outcomes.join(lang === 'jp' ? '' : ' '), lang))}</li>`).join('')}</ul>`
       : ''
     // Keep the PDF focused on the selected project evidence. The website
-    // carries the full company-project list and its expandable details.
+    // carries the full company-project list and a technology line per role;
+    // here the bullets already name those technologies.
     return `<article>${roles}<p>${escape(e.description)}</p>${bullets(e.achievements)}${projects}</article>`
   }).join('')
 
   const skills = content.skills.map(s => `<p><b>${escape(s.category)}${colon(lang)}</b>${escape(s.names.join(sep(lang)))}</p>`).join('')
 
-  const projects = content.featuredProjects.map(p => `<article><h3 class="role">${escape(p.title)} <span class="org">· ${escape([p.role, p.status].filter(Boolean).join(' · '))}</span>${p.period ? `<span class="dates"> | ${when(p.period)}</span>` : ''}</h3><p>${escape(p.summary)}</p>${bullets(p.outcomes)}<p class="small">${l.technologies}${colon(lang)}${escape(p.technologies.join(sep(lang)))} · ${[p.link, p.repo].filter(Boolean).map(link).join(' · ')}</p></article>`).join('')
-  const otherProjects = content.otherProjects.map(p => `<li><b>${escape(p.title)}</b>${p.period ? paren(when(p.period), lang) : ''}${colon(lang)}${escape(lead(p.summary, lang))} ${[p.link, p.repo].filter(Boolean).map(link).join(' · ')}</li>`).join('')
+  const projects = content.featuredProjects.map(p => {
+    const links = [p.link, p.repo].filter(Boolean).map(link).join(' · ')
+    const techLine = `<p class="small"><b>${l.technologies}${colon(lang)}</b>${escape(p.technologies.join(sep(lang)))}${links ? ` · ${links}` : ''}</p>`
+    return `<article class="project"><h3 class="role">${escape(p.title)}<span class="org"> - ${escape([p.role, p.status].filter(Boolean).join(' · '))}</span>${p.period ? `<span class="dates"> | ${when(p.period)}</span>` : ''}</h3><p>${escape(p.summary)}</p>${bullets(p.outcomes)}${techLine}</article>`
+  }).join('')
+  // Other personal projects are named with their link only; the website describes them.
+  const otherProjects = content.otherProjects.length
+    ? `<p class="small"><b>${l.more}${colon(lang)}</b>${content.otherProjects.map(p => `${escape(p.title)}${paren([p.link, p.repo].filter(Boolean).map(link).join(' · '), lang)}`).join(sep(lang))}</p>`
+    : ''
 
   const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${sep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
   const certifications = d.certifications.map(c => `<p><b>${escape(c.name)}</b> · ${escape(c.issuer)} · ${when(c.date)}${c.link ? ` · ${l.verify}${colon(lang)}${link(c.link)}` : ''}</p>`).join('')
   const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(sep(lang))
 
-  const body = keep(`${header}<h2>${l.summary}</h2><p>${escape(content.profile)}</p><h2>${l.experience}</h2>${experience}<h2>${l.skills}</h2><div class="skills">${skills}</div><h2>${l.projects}</h2>${projects}${otherProjects ? `<p class="sub">${l.more}</p><ul>${otherProjects}</ul>` : ''}<h2>${l.education}</h2><div class="education">${education}${certifications}<p><b>${l.languages}${colon(lang)}</b>${languages}</p></div>`, lang)
+  // Skills come before the experience: recruiters and keyword screens read
+  // the first third of page one most closely.
+  const body = keep(`${header}
+    <h2>${l.summary}</h2><p>${escape(content.profile)}</p>
+    <h2>${l.skills}</h2><div class="skills">${skills}</div>
+    <h2>${l.experience}</h2>${experience}
+    <h2>${l.projects}</h2>${projects}${otherProjects}
+    <h2>${l.education}</h2><div class="facts">${education}${certifications}<p><b>${l.languages}${colon(lang)}</b>${languages}</p></div>`, lang)
 
-  return `<!doctype html><html lang="${lang === 'jp' ? 'ja' : lang}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} CV</title><style>${fontFaces}
-    * { box-sizing: border-box; } body { margin: 0; color: #1f2937; font: 9.4pt/1.32 Arial, 'Liberation Sans', sans-serif; }
-    h1,h2,h3,p { margin: 0; } h1 { color: #152737; font-size: 22pt; letter-spacing: -.4px; }
-    .doc { font-size: 9pt; color: #435465; margin-bottom: 2px; }
-    .title { font-size: 11.5pt; font-weight: bold; margin-top: 3px; color: #152737; } .contact { font-size: 9pt; margin-top: 5px; color: #435465; }
-    a { color: #12635a; text-decoration: none; }
-    h2 { font-size: 10.5pt; letter-spacing: .3px; color: #12635a; padding-bottom: 3px; margin: 9px 0 5px; border-bottom: 1px solid #cad7d5; break-after: avoid; }
-    h3 { font-size: 10pt; color: #152737; } h3.role { break-after: avoid; } h3 .dates { font-weight: normal; color: #435465; white-space: nowrap; }
-    article { margin-bottom: 7px; } .org { font-weight: normal; color: #1f2937; } article > h3 + p { margin-top: 2px; }
-    .nowrap { white-space: nowrap; }
-    p { margin-top: 3px; } ul { margin: 3px 0 0; padding-left: 14px; } li { margin-bottom: 1px; break-inside: avoid; }
-    .sub { font-weight: bold; margin-top: 4px; break-after: avoid; } .sub + ul { break-inside: avoid; } .small { font-size: 8.8pt; color: #435465; }
-    .skills { break-inside: avoid; } .skills p { margin: 0 0 2px; } .education p { margin: 0 0 4px; }
-    body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 9pt; line-height: 1.38; } .jp h1 { font-size: 20pt; letter-spacing: 0; } .jp h3 { font-size: 9.6pt; }
-    </style></head><body class="${lang}">${body}</body></html>`
+  const keywords = content.skills.flatMap(s => s.names).join(', ')
+  return `<!doctype html><html lang="${lang === 'jp' ? 'ja' : lang}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
-const browser = await chromium.launch({ headless: true })
+// The share image uses the site's own type and colours (assets/fonts).
+const renderShareImage = (d) => {
+  const assets = pathToFileURL(resolve('assets/fonts')).href
+  const photo = pathToFileURL(resolve(`public${config.photo}`)).href
+  const products = d.projects.filter(p => p.featured).map(p => escape(p.title)).join(' · ')
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+    @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${assets}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('${assets}/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${assets}/inter-latin-opsz-normal.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('${assets}/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1200px; height: 630px; overflow: hidden; background: #f5f3ee; color: #15171c; font-family: 'Inter', Arial, sans-serif; }
+    .glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(15, 106, 93, 0.2), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(160, 106, 16, 0.13), transparent 70%); }
+    .wrap { position: relative; display: grid; grid-template-columns: 1fr 330px; gap: 56px; align-items: center; height: 630px; padding: 0 76px; }
+    .kicker { font-family: 'Plex Mono', monospace; font-size: 19px; letter-spacing: 2.4px; color: #454a54; }
+    h1 { margin: 26px 0 16px; font-family: 'Newsreader', Georgia, serif; font-size: 96px; font-weight: 500; line-height: 0.96; letter-spacing: -2.6px; }
+    h2 { font-family: 'Newsreader', Georgia, serif; font-size: 37px; font-style: italic; font-weight: 400; color: #0f6a5d; letter-spacing: -0.4px; text-wrap: balance; }
+    .products { margin-top: 34px; padding-top: 22px; border-top: 1.5px solid #cbc7bb; font-size: 21px; line-height: 1.5; color: #454a54; }
+    .products b { display: block; margin-bottom: 4px; font-family: 'Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 2px; color: #676c78; }
+    .site { margin-top: 20px; font-size: 22px; font-weight: 600; }
+    img { width: 330px; height: 412px; object-fit: cover; border-radius: 30px; box-shadow: 0 0 0 1px rgba(21, 23, 28, 0.08), 0 40px 70px -34px rgba(21, 23, 28, 0.5); }
+  </style></head><body><div class="glow"></div><div class="wrap"><div>
+    <p class="kicker">${escape(d.hero.title.toUpperCase())} · ${escape(d.hero.location.toUpperCase())}</p>
+    <h1>${escape(d.hero.name).replace(' ', '<br>')}</h1>
+    <h2>${escape(d.hero.headline)}</h2>
+    <p class="products"><b>PRODUCTS</b>${products}</p>
+    <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
+  </div><img src="${photo}" alt=""></div></body></html>`
+}
+
+// Playwright's own Chromium when it is installed, otherwise the local Chrome.
+const launch = async () => {
+  try {
+    return await chromium.launch({ headless: true })
+  } catch (error) {
+    if (!/Executable doesn't exist/.test(String(error))) throw error
+    return chromium.launch({ headless: true, channel: 'chrome' })
+  }
+}
+
+const browser = await launch()
 await mkdir('output/pdf', { recursive: true })
 try {
   for (const lang of ['en', 'fr', 'jp']) {
@@ -98,10 +201,9 @@ try {
     const page = await browser.newPage()
     await page.goto(pathToFileURL(htmlPath).href)
     await page.evaluate(() => document.fonts.ready)
-    if (lang === 'jp') {
-      const loaded = await page.evaluate(() => [...document.fonts].filter(f => f.family.includes('CV Noto Sans JP') && f.status === 'loaded').length)
-      if (loaded < 2) throw new Error('Japanese CV fonts did not load (scripts/fonts).')
-    }
+    const [family, expected] = requiredFonts[lang]
+    const loaded = await page.evaluate(name => [...document.fonts].filter(f => f.family.includes(name) && f.status === 'loaded').length, family)
+    if (loaded < expected) throw new Error(`${lang} CV fonts did not load (scripts/fonts): ${loaded} of ${expected} ${family} faces.`)
     const filename = `CV_Ghassen_Bargougui-${lang}.pdf`
     const pdf = await page.pdf({
       path: `public/${filename}`,
@@ -112,22 +214,29 @@ try {
       outline: true,
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
-      footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:8px;color:#6b7280;text-align:center">${escape(d.hero.name)} · ghassen.io · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
-      margin: { top: '12mm', bottom: '14mm', left: '14mm', right: '14mm' },
+      footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:7.5px;color:#676c78;text-align:center">${escape(d.hero.name)} · ${escape(displayUrl(config.meta.siteUrl))} · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
+      margin: { top: '11mm', bottom: '12mm', left: '13mm', right: '13mm' },
     })
     const text = pdf.toString('latin1')
     const pages = (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length
     if (pages > MAX_PAGES) throw new Error(`${lang} CV has ${pages} pages; the limit is ${MAX_PAGES}.`)
-    // A Type 3 font means Japanese text fell back to a system font (see scripts/fonts/README.md).
-    if (/\/Subtype\s*\/Type3/.test(text)) throw new Error(`${lang} CV contains a Type 3 font; some characters are outside the bundled font coverage.`)
+    // A Type 3 font has no reliable text layer: it means a face fell back to a
+    // system font or a variable font was used (see scripts/fonts/README.md).
+    if (/\/Subtype\s*\/Type3/.test(text)) throw new Error(`${lang} CV contains a Type 3 font; some text is outside the bundled font coverage.`)
     await copyFile(`public/${filename}`, `output/pdf/${filename}`)
     await page.close()
     console.log(`Generated ${filename} (${pages} pages, ${pdf.length} bytes)`)
   }
   await copyFile('public/CV_Ghassen_Bargougui-en.pdf', 'public/CV_Ghassen_Bargougui.pdf')
+
   // A deterministic share image with current positioning, no availability claims.
+  const en = JSON.parse(await readFile('public/cv-data-en.json', 'utf8'))
+  const sharePath = resolve('output/pdf/og-image.html')
+  await writeFile(sharePath, renderShareImage(en))
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
-  await page.setContent(`<html><style>body{margin:0;background:#0e0e18;color:#f5f0e8;font-family:Arial,sans-serif}.wrap{padding:82px 90px;height:630px;box-sizing:border-box;border-bottom:12px solid #56c4b8}.kicker{color:#56c4b8;font-size:24px;letter-spacing:3px}h1{font-size:67px;line-height:1.1;margin:45px 0 25px}h2{font-size:34px;color:#e8a838;margin:0 0 28px}p{font-size:24px;color:#c5c1d0;line-height:1.6}.site{margin-top:35px;font-size:23px;color:#f5f0e8}</style><div class="wrap"><div class="kicker">ENGINEERING · JAPAN</div><h1>Ghassen Bargougui</h1><h2>Application Engineer · Rakuten</h2><p>Java applications · Cloud &amp; platform engineering<br>Creator of Slide Agent, Pockito &amp; SubMate</p><div class="site">ghassen.io</div></div></html>`)
+  await page.goto(pathToFileURL(sharePath).href)
+  await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: 'public/og-image.png' })
   await page.close()
+  console.log('Generated og-image.png')
 } finally { await browser.close() }

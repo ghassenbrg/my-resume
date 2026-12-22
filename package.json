@@ -16,6 +16,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "resume:pdf": "node scripts/generate-resume.mjs",
+    "resume:data": "node scripts/build-machine-files.mjs",
     "typecheck": "nuxt typecheck"
   },
   "devDependencies": {
@@ -26,10 +27,5 @@
     "typescript": "^5.0.0",
     "vitest": "^4.1.5",
     "vue-tsc": "^3.3.12"
-  },
-  "dependencies": {
-    "@iconify-icons/devicon": "^1.2.17",
-    "@iconify-icons/logos": "^1.2.36",
-    "@iconify/vue": "^5.0.0"
   }
 }

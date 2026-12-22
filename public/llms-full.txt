@@ -1,0 +1,298 @@
+# Ghassen Bargougui
+
+**Application Engineer** | Java Applications, Cloud & Platform Engineering
+
+> I build and modernize Java applications and the cloud platforms they run on. At Rakuten, I work on financial systems across application development, cloud migration, performance testing, and observability.
+
+- Location: Fukuoka, Japan
+- Email: ghassen.brg16@gmail.com
+- Website: https://ghassen.io/
+- LinkedIn: https://www.linkedin.com/in/ghassenbrg
+- GitHub: https://github.com/ghassenbrg
+- Résumé (PDF): https://ghassen.io/CV_Ghassen_Bargougui-en.pdf
+- Also in French (https://ghassen.io/fr) and Japanese (https://ghassen.io/ja)
+- Last updated: 2026-12-22
+
+## Profile
+
+I am an Application Engineer with seven years of Java and full-stack experience across Tunisia, Luxembourg, and Japan. My work spans banking, insurance, and card payments, from understanding business requirements and designing APIs to deploying applications and investigating performance issues.
+
+At Rakuten, I help lead cloud migration work alongside my manager and project manager, coordinating with development, infrastructure, CI/CD, and security teams. I design application and infrastructure changes, validate deployments, investigate performance bottlenecks, and improve logging. I also automate local builds and deployments so teammates can get their development environments running more easily.
+
+Outside work, I design, build, and ship products end to end: Pockito, a finance app for personal and shared money; Slide Agent, an open-source engine that generates editable PowerPoint presentations; Playtime, an iPhone collection of casual games on the App Store; Sidefolk, a desktop companion for macOS; and the Chrome extensions SubMate and Downshelf.
+
+## Areas of work
+
+- **Application engineering:** Java services and REST APIs for banking, insurance, and card payments, from business requirements and API contracts to persistence, testing, and handover. (Java, Spring Boot, Helidon, MicroProfile, Hibernate, OpenAPI)
+- **Cloud delivery:** Cloud migration and Kubernetes deployments: networking, resource configuration, fallback plans, and CI/CD pipelines, with infrastructure and security teams. (Kubernetes, Google Cloud Platform (GCP), GKE, Docker, GitHub Actions, Jenkins)
+- **Performance & observability:** Load tests with k6 and JMeter, profiling, and bottleneck analysis, plus structured logging that makes production issues easier to trace. (k6, JMeter, JProfiler, Cloud Logging, Log4j2)
+- **Product building:** Products of my own for the web, iPhone, macOS, and the browser, with AI assistants connected through the Model Context Protocol. (TypeScript, Swift, Flutter, Nuxt, Model Context Protocol (MCP))
+
+## Skills
+
+- **Java Application Engineering:** Java, Spring Boot, Helidon, MicroProfile, Hibernate, RESTful API Design, OpenAPI, Maven
+- **Cloud Delivery & CI/CD:** Kubernetes, Google Cloud Platform (GCP), Google Kubernetes Engine (GKE), Docker, GitHub Actions, Jenkins
+- **Performance & Observability:** k6, JMeter, JProfiler, Cloud Logging, Log4j2
+- **Data & Messaging:** PostgreSQL, Oracle (PL/SQL), Redis, Kafka / Confluent, ActiveMQ
+- **Web, Mobile & Desktop Apps:** Angular, TypeScript, Vue.js, Nuxt, Node.js, Flutter, Dart, Swift, SwiftUI, Chrome Extensions (MV3)
+- **AI & Agent Tooling:** Model Context Protocol (MCP), LLM API Integration
+- **Quality & Security:** JUnit, Mockito, SonarQube, Keycloak (OAuth2, OIDC, JWT), Git
+
+Core strengths: Java, Spring Boot, Kubernetes, Google Cloud Platform (GCP), Angular.
+
+## Professional experience
+
+### Application Engineer, Rakuten
+
+- Dates: Dec 2025 – Present
+- Location: Fukuoka, Japan
+
+Develop financial applications and cloud infrastructure. Help lead cloud migration alongside my manager and project manager, coordinating across engineering teams.
+
+- Modernized Java services, resolved dependency and compatibility issues, updated tests, and documented the handover.
+- Design and validate cloud deployments, including networking, resource configuration, and fallback plans, with infrastructure and security teams.
+- Run performance tests with k6 and JMeter, investigate bottlenecks, and improve application design or resource allocation based on the results.
+- Improve structured application logging and trace handling to support monitoring and troubleshooting.
+- Develop Java APIs and service integrations, including session management and communication between application components.
+- Automated local builds and deployments to make development environment setup repeatable and easier for teammates.
+- Build CI/CD pipelines and work with partner teams to resolve deployment and connectivity issues, review designs, and support reliable delivery.
+
+Technologies: Java, REST API, CI/CD, k6, JMeter
+
+### Software Engineer, Sogeti
+
+- Dates: Feb 2025 – Nov 2025
+- Location: Luxembourg
+- Assignment: Client assignment at BGL BNP Paribas
+
+Developed and maintained retail-banking applications on assignment at BGL BNP Paribas.
+
+- Implemented customer mandate workflows, from Spring Batch processing to Angular Material screens, with Spring Boot services.
+- Developed REST APIs and persistence layers with Hibernate, PostgreSQL, and Oracle.
+- Automated builds and deployments with Maven and Jenkins; maintained unit tests, SonarQube checks, and peer code reviews.
+
+Technologies: Java, Spring Boot, Spring Batch, Angular, Hibernate, PostgreSQL, Oracle, Maven, Jenkins, SonarQube
+
+### Java Full-Stack Engineer, CBTW
+
+- Dates: Sep 2024 – Jan 2025
+- Location: Luxembourg
+
+Developed full-stack web applications and modernized Java services using Spring Boot, Angular, and PostgreSQL.
+
+- Refactored monolithic application components into microservices.
+- Built and documented REST APIs for service integration, including API versioning and security requirements.
+- Automated deployments with Jenkins and Docker, reducing manual release steps.
+
+Technologies: Java, Spring Boot, Angular, PostgreSQL, REST API, Docker, Jenkins
+
+### Analyst Developer, VERMEG for Banking and Insurance
+
+- Dates: Oct 2019 – Aug 2024
+- Location: Tunis, Tunisia
+- Titles held: Analyst Developer (Jan 2023 – Aug 2024); Software Developer (Oct 2019 – Dec 2022)
+
+Progressed from Software Developer to Analyst Developer, combining backend development for insurance and financial applications with requirements analysis and solution design.
+
+- Translated business requirements into backend designs and API contracts with business, architecture, and framework teams.
+- Improved API response times through query optimization and caching.
+- Documented solutions with UML and sequence diagrams and coordinated design decisions across teams.
+- Implemented authentication and role-based access control with Keycloak; maintained CI/CD pipelines and rollback procedures.
+
+Technologies: Java, Spring Boot, Camunda BPM, ActiveMQ, Keycloak, Angular, JProfiler, Apache POI, UML
+
+#### Insurance Workflow Modernization
+
+Lead Developer, 2023 – 2024
+
+- Led the migration of insurance workflows to a Camunda BPM-based architecture to reduce manual processing.
+- Conducted functional analysis and client workshops, and implemented multithreaded batch processing.
+- Integrated ActiveMQ to automate bulk-processing workflows.
+
+Technologies: Java, Spring Boot, Camunda, ActiveMQ, REST API, Batch Processing
+
+#### Insurance Product Configuration
+
+Backend Developer, 2022 – 2023
+
+- Built insurance product configuration APIs and refactored legacy code for maintainability.
+- Profiled Java execution and memory usage with JProfiler and optimized the identified bottlenecks.
+
+Technologies: Java, REST API, JProfiler
+
+#### Insurance Broker Portals
+
+Full-Stack Developer
+
+- Developed Angular interfaces and Java backend services for insurance brokers.
+- Integrated Keycloak single sign-on and BPMN-driven user flows.
+
+Technologies: Angular, Java, Keycloak, BPMN
+
+#### Document & Form Processing
+
+Backend Developer
+
+- Built Java services for document processing, using ActiveMQ for bulk event flows.
+- Integrated Keycloak authorization and analyzed Java heap usage with JProfiler.
+
+Technologies: Java, ActiveMQ, Keycloak, JProfiler
+
+#### Insurance Pricing
+
+Full-Stack Developer, 2020 – 2021
+
+- Developed product configuration and premium calculation features with client-side validation.
+- Processed Excel pricing templates with Apache POI to improve data integration.
+
+Technologies: Java, Apache POI, Excel, Spring Boot
+
+## Personal projects
+
+### Pockito
+
+- Role: Creator & Full-Stack Engineer
+- Period: 2025 – 2026
+- Status: In production · private use
+- Platforms: iPhone · Web · AI assistants (MCP)
+- Open app: https://pockito.ghassen.io
+
+Money app for one person or a household: personal and shared spending, bills, and trips on iPhone and the web, with an assistant that answers questions about your own records.
+
+- Built Flutter and Nuxt clients backed by Spring Boot, sharing business logic across REST and MCP interfaces.
+- Integrated Keycloak authentication, OAuth discovery for MCP clients, and event-driven notifications with Redis Streams.
+- Built Kubernetes deployment and rollback automation, with automated tests and end-to-end release checks.
+- Added an in-app assistant that answers plain-language questions about the ledger with charts and tables, and an MCP server so ChatGPT and Claude can work with the same data.
+- Designed shared spaces with recurring bills, settle-ups, and multi-currency trips; localized in English, French, Japanese, and Arabic with right-to-left layout.
+
+Technologies: Java, Spring Boot, Flutter, Nuxt, PostgreSQL, Redis, Keycloak, Kubernetes, MCP, Claude API
+
+### Slide Agent
+
+- Role: Creator & Maintainer
+- Period: 2026
+- Status: Open source (MIT) · v1.0 on npm
+- Platforms: CLI · TypeScript library · MCP server
+- Visit site: https://slide-agent.ghassen.io
+- Source code: https://github.com/ghassenbrg/slide-agent
+- npm package: https://www.npmjs.com/package/@slide-agent/core
+
+Open-source toolkit for generating editable PowerPoint presentations from code and AI tools.
+
+- Built a TypeScript engine that generates native PowerPoint charts, tables, themes, and embedded fonts from structured layouts.
+- Implemented font-based text measurement, layout and contrast checks, and offline OOXML validation.
+- Published @slide-agent/core on npm with a CLI, library API, and MCP server; added CSV-based template filling.
+- Tested on Linux, macOS, and Windows with GitHub Actions; the same input always produces a byte-identical deck.
+
+Technologies: TypeScript, Node.js, MCP, OOXML, LLM APIs, Vitest, GitHub Actions
+
+### Playtime
+
+- Role: Creator & Developer
+- Period: 2026
+- Status: Live on the App Store
+- Platforms: iPhone · Android in development
+- App Store: https://apps.apple.com/app/id6838186344
+- Visit site: https://playtime.ghassen.io
+
+Free iPhone collection of 36 casual games and puzzles, for playing solo, together on one phone, nearby over Wi-Fi, or online with a friend.
+
+- Released 36 games in 10 languages on the App Store, including the Tunisian card games Chkobba and Rami; 19 games support two players on one phone.
+- Wrote the game logic as one shared Swift package for the SwiftUI app and for an Android client in development, where it is compiled natively and bridged through JNI to Jetpack Compose.
+- Implemented nearby play over Bonjour without accounts, and online play through a SwiftNIO WebSocket relay that forwards sealed messages it cannot read.
+
+Technologies: Swift, SwiftUI, SwiftNIO, WebSocket, Kotlin, Jetpack Compose, Docker
+
+### Sidefolk
+
+- Role: Creator & Developer
+- Period: 2026
+- Status: Public test builds · source-available
+- Platforms: macOS (Apple silicon)
+- Visit site: https://getsidefolk.com
+- Source code: https://github.com/ghassenbrg/sidefolk
+
+Desktop companion for macOS that keeps notes, reminders, and watches on your Mac, and gives AI coding agents a safe way to reach you.
+
+- Built a native Swift app with local-first notes, reminders, and watches on web pages, files, and commands, stored in SQLite with no account or telemetry.
+- Added a built-in MCP server so AI agents can leave notes, set reminders, and ask questions, with fixed approval rules, an action history, and undo.
+- Created a signed add-on gallery for companions, extensions, and themes with sandboxed extensions, and a GitHub Actions pipeline that ships signed, notarized builds.
+
+Technologies: Swift, SwiftUI, SQLite, MCP, three.js, GitHub Actions
+
+### SubMate
+
+- Role: Creator & Maintainer
+- Period: 2026
+- Status: Open source (MIT) · Chrome Web Store
+- Platforms: Chrome on desktop
+- Visit site: https://submate.ghassen.io
+- Source code: https://github.com/ghassenbrg/SubMate
+- Chrome Web Store: https://chromewebstore.google.com/detail/submate-subtitle-translat/mlicblenihgiaecmjambacoechbeceje
+
+Chrome extension for subtitle translation on Netflix, TVer, and Prime Video, with on-device and optional cloud translation.
+
+- Implemented on-device translation and local caching with Chrome’s Translator API, without a dedicated backend or user accounts.
+- Designed a shared subtitle-processing core with platform adapters and synchronized fullscreen overlays.
+- Added optional cloud providers using the user’s API key and localized the interface in English, Japanese, French, and Arabic, with right-to-left support.
+
+Technologies: TypeScript, Chrome Extensions (MV3), Translator API, LLM APIs, IndexedDB, Vitest
+
+### Downshelf
+
+- Role: Creator & Maintainer
+- Period: 2026
+- Status: Open source (MIT) · v1.0
+- Platforms: Chrome on desktop
+- Source code: https://github.com/ghassenbrg/downshelf
+
+Chrome extension that files every download into the right folder, using ordered rules you can test before they run.
+
+- Built a rule engine that matches downloads by website, URL path, file name, or file type, with wildcards and folder variables such as {domain} and {year}.
+- Added a download tester that shows which rule matched and why, plus warnings and a one-click fix for rules that can never fire.
+- Kept the extension dependency-free: plain JavaScript modules, three permissions, no network requests or analytics, and a shared rule engine covered by node:test.
+
+Technologies: JavaScript, Chrome Extensions (MV3), HTML, CSS, node:test, GitHub Actions
+
+### Orbit Ways
+
+- Role: Full-Stack Game Developer
+- Status: Playable
+- Play: https://ghassen.io/orbitways
+
+Browser-based multiplayer strategy board game with real-time game state over WebSockets.
+
+- Built Spring Boot session, game-state, and matchmaking services with WebSocket updates and an Angular/Ionic interface.
+- Containerized the application with Docker behind an Nginx reverse proxy.
+
+Technologies: Spring Boot, WebSocket, Angular, Ionic, Docker, Nginx
+
+### Traffic Forward
+
+- Role: Creator
+- Period: 2026
+- Status: Side project
+- Source code: https://github.com/ghassenbrg/traffic-forward
+
+Spring Boot HTTP forwarding tool with configurable routing and request/response diagnostics.
+
+- Implemented HTTP forwarding with YAML routes supporting exact paths, variables, and wildcards while preserving request data.
+- Added request/response logging with timing and body previews, and packaged the service for Docker Compose.
+
+Technologies: Java, Spring Boot, YAML, Docker
+
+## Education
+
+- **Engineering Degree (Diplôme d'ingénieur) in Software Architecture**, ESPRIT (Private Higher School of Engineering and Technology), Tunis, Tunisia (Sep 2019 – Jul 2023)
+- **Bachelor's Degree in Computer Science**, ISIMM (Higher Institute of Computer Science and Mathematics), Monastir, Tunisia (Sep 2015 – Jun 2019)
+
+## Certification
+
+- **Oracle Certified Professional, Java SE 11 Developer**, Oracle, Sep 2022 (verify: https://bit.ly/ocp11gb)
+
+## Languages
+
+- Arabic: Native
+- English: Fluent
+- French: Fluent
+- Japanese: Basic

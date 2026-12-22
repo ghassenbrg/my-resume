@@ -27,7 +27,7 @@ export const DEFAULT_CV_CONFIG: CVConfig = {
   social: { github: '', linkedin: '' },
   cvLink: '',
   meta: { siteUrl: '', ogImage: '/og-image.png' },
-  theme: { default: 'dark' },
+  theme: { default: 'light' },
   display: { languagePercentage: true },
 }
 
@@ -57,14 +57,18 @@ export const normalizeCvConfig = (data: unknown): CVConfig => {
       linkedin:
         typeof social.linkedin === 'string' ? social.linkedin : DEFAULT_CV_CONFIG.social.linkedin,
     },
+    ...(typeof source.photo === 'string' && source.photo.startsWith('/') ? { photo: source.photo } : {}),
     cvLink: typeof source.cvLink === 'string' ? source.cvLink : DEFAULT_CV_CONFIG.cvLink,
     ...(cvLinks ? { cvLinks } : {}),
     meta: {
       siteUrl: typeof meta.siteUrl === 'string' ? meta.siteUrl : DEFAULT_CV_CONFIG.meta.siteUrl,
       ogImage: typeof meta.ogImage === 'string' ? meta.ogImage : DEFAULT_CV_CONFIG.meta.ogImage,
+      ...(typeof meta.lastUpdated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.lastUpdated)
+        ? { lastUpdated: meta.lastUpdated }
+        : {}),
     },
     theme: {
-      default: theme.default === 'light' ? 'light' : 'dark',
+      default: theme.default === 'dark' ? 'dark' : 'light',
     },
     display: {
       // Shown by default; only an explicit `false` hides the value.
@@ -273,10 +277,50 @@ export const validateCvData = (data: unknown): NormalizationIssue[] => {
 
   if (Array.isArray(data.projects)) {
     data.projects.forEach((project, index) => {
-      if (isRecord(project) && isRecord(project.pdf)) {
+      if (!isRecord(project)) {
+        return
+      }
+      if (isRecord(project.pdf)) {
         issues.push(...validateIndexes(project.pdf.outcomes, project.outcomes, `projects.${index}.pdf.outcomes`))
       }
+      issues.push(...validateProjectMedia(project, `projects.${index}`))
     })
+  }
+
+  return issues
+}
+
+const IMAGE_FRAMES = ['browser', 'phone', 'window', 'panel', 'plain']
+
+/* Screenshots are local files with a size and a description; links are absolute URLs. */
+const validateProjectMedia = (project: Record<string, unknown>, path: string): NormalizationIssue[] => {
+  const issues: NormalizationIssue[] = []
+
+  if (project.images !== undefined) {
+    if (!Array.isArray(project.images)) {
+      issues.push({ path: `${path}.images`, message: 'Expected an array.' })
+    } else {
+      project.images.forEach((image, imageIndex) => {
+        const imagePath = `${path}.images.${imageIndex}`
+        const valid = isRecord(image)
+          && typeof image.src === 'string' && image.src.startsWith('/work/')
+          && typeof image.frame === 'string' && IMAGE_FRAMES.includes(image.frame)
+          && Number.isInteger(image.width) && (image.width as number) > 0
+          && Number.isInteger(image.height) && (image.height as number) > 0
+          && isNonEmptyString(image.alt)
+        if (!valid) {
+          issues.push({ path: imagePath, message: 'Expected a /work/ image with a frame, a pixel size and alt text.' })
+        }
+      })
+    }
+  }
+
+  if (project.extraLinks !== undefined) {
+    const valid = Array.isArray(project.extraLinks)
+      && project.extraLinks.every((link) => isRecord(link) && typeof link.url === 'string' && /^https:\/\//.test(link.url) && isNonEmptyString(link.label))
+    if (!valid) {
+      issues.push({ path: `${path}.extraLinks`, message: 'Expected links with an https URL and a label.' })
+    }
   }
 
   return issues

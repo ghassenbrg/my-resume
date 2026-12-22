@@ -44,7 +44,7 @@ export const tileGradient = (
 /* Resume language code → BCP 47 locale for date formatting ('jp' is our alias for Japanese). */
 const DATE_LOCALES: Record<string, string> = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ja: 'ja-JP' }
 
-const formatMonthYear = (iso: string, language = 'en'): string => {
+export const formatMonthYear = (iso: string, language = 'en'): string => {
   const date = new Date(`${iso}T00:00:00`)
 
   return date.toLocaleDateString(DATE_LOCALES[language] ?? 'en-US', { month: 'short', year: 'numeric' })

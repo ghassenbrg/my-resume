@@ -25,8 +25,8 @@ describe('resume UI registry', () => {
       'hero',
       'about',
       'experience',
-      'skills',
       'projects',
+      'skills',
       'education',
       'contact',
     ])
@@ -36,8 +36,8 @@ describe('resume UI registry', () => {
     expect([...NAV_SECTION_IDS]).toEqual([
       'about',
       'experience',
-      'skills',
       'projects',
+      'skills',
       'education',
       'contact',
     ])
@@ -57,7 +57,9 @@ describe('resume UI registry', () => {
 
     expect(copy.actions.downloadCV).toBe('Download CV')
     expect(copy.actions.available).toBe('Open to opportunities')
-    expect(copy.sections.skillsAll).toBe('All')
+    expect(copy.actions.downloadShort).toBe('CV')
+    expect(copy.sections.projectsTitle).toBe('Selected work')
+    expect(copy.gallery.open).toContain('{n}')
     expect(copy.meta.highlighted).toBe('Core strengths')
     expect(copy.sections.contactTitleAccent).toBe('reliable')
   })

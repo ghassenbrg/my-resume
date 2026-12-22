@@ -1,138 +1,75 @@
 <template>
-  <ResumeSection
-    v-if="projects.length"
-    id="projects"
-    :kicker="uiCopy.sections.projectsKicker"
-    :title="uiCopy.sections.projectsTitle"
-  >
-    <div
-      v-for="group in groups"
-      :key="group.kind"
-      class="proj-group"
-      :class="`proj-group--${group.kind}`"
-    >
-      <div class="proj-group-head reveal">
-        <h3 class="proj-group-title">
-          {{ group.title }}
-          <span class="proj-group-count">{{ group.items.length }}</span>
-        </h3>
-        <p class="proj-group-lead">{{ group.lead }}</p>
+  <section v-if="projects.length" id="projects" class="section" tabindex="-1" aria-labelledby="projects-title">
+    <div class="container">
+      <SectionHead
+        id="projects"
+        index="03"
+        :title="uiCopy.sections.projectsTitle"
+        :lead="uiCopy.sections.projectsLead"
+      />
+
+      <div class="works">
+        <ProjectCard v-for="project in featured" :key="project.title" :project="project" />
       </div>
 
-      <div class="proj-grid" :class="{ 'proj-grid--compact': group.compact }">
-        <article
-          v-for="(project, index) in group.items"
-          :key="`${project.title}-${index}`"
-          class="proj-card card reveal"
-          :class="{ 'proj-card--personal': group.kind === 'personal' }"
-          :style="revealDelay(Math.min(index, 5))"
-        >
-          <div class="proj-top">
-            <div class="proj-glyph" :style="{ background: tileGradient(project.title, 0.3, 0.18, 0.08) }">
-              <span>{{ initials(project.title) }}</span>
-            </div>
-            <div class="proj-top-actions">
-              <a
-                v-if="project.repo"
-                class="proj-link-btn"
-                :href="project.repo"
-                target="_blank"
-                rel="noopener"
-                :aria-label="`${project.title} — ${uiCopy.actions.sourceCode}`"
-                @click="onProjectLink(project, project.repo, uiCopy.actions.sourceCode)"
-              >
-                <AppIcon name="github" :size="16" />
-              </a>
+      <div v-if="others.length" class="more-projects">
+        <h3 class="subhead">{{ uiCopy.sections.moreProjectsTitle }}</h3>
+        <ul class="more-projects__grid">
+          <li v-for="project in others" :key="project.title" class="mini reveal">
+            <h4 class="mini__title">{{ project.title }}</h4>
+            <p class="mini__meta">
+              {{ [project.role, project.period, project.status].filter(Boolean).join(' · ') }}
+            </p>
+            <p v-if="project.summary">{{ project.summary }}</p>
+            <ul class="bullets">
+              <li v-for="outcome in project.outcomes" :key="outcome">{{ outcome }}</li>
+            </ul>
+            <ul class="chips" :aria-label="uiCopy.sections.technologies">
+              <li v-for="technology in project.technologies" :key="technology" class="chip">{{ technology }}</li>
+            </ul>
+            <p class="mini__links">
               <a
                 v-if="project.link"
-                class="proj-link-btn"
+                class="text-link"
                 :href="project.link"
                 target="_blank"
-                rel="noopener"
-                :aria-label="`${project.title} — ${project.linkLabel || uiCopy.actions.viewProject}`"
-                @click="onProjectLink(project, project.link, project.linkLabel)"
+                rel="noopener noreferrer"
+                @click="trackFollowUpClick(`${project.title}: ${project.linkLabel}`, project.link)"
               >
-                <AppIcon name="arrow-ur" :size="16" />
+                {{ project.linkLabel ?? uiCopy.actions.viewProject }}
+                <AppIcon name="arrow-ur" :size="14" />
               </a>
-            </div>
-          </div>
-
-          <div v-if="project.status || project.period" class="proj-meta">
-            <span v-if="project.status" class="proj-status">{{ project.status }}</span>
-            <span v-if="project.period" class="proj-period">{{ project.period }}</span>
-          </div>
-
-          <h4 class="proj-title">{{ project.title }}</h4>
-
-          <div v-if="project.role || project.company" class="proj-role">
-            <span class="proj-role-dot"></span>
-            <span>{{ [project.role, project.company].filter(Boolean).join(' · ') }}</span>
-          </div>
-
-          <p v-if="project.summary" class="proj-summary">{{ project.summary }}</p>
-
-          <ul v-if="!group.compact && project.outcomes?.length" class="proj-outcomes">
-            <li v-for="(outcome, outcomeIndex) in project.outcomes" :key="outcomeIndex">
-              <span class="ach-tick"></span>
-              <span>{{ outcome }}</span>
-            </li>
-          </ul>
-
-          <div v-if="!group.compact && project.technologies?.length" class="proj-tech">
-            <span v-for="(tech, techIndex) in project.technologies" :key="techIndex" class="tech-chip">
-              {{ tech }}
-            </span>
-          </div>
-
-          <a
-            v-if="project.link"
-            class="proj-cta"
-            :href="project.link"
-            target="_blank"
-            rel="noopener"
-            @click="onProjectLink(project, project.link, project.linkLabel)"
-          >
-            {{ project.linkLabel || uiCopy.actions.viewProject }}
-            <AppIcon name="arrow" :size="15" />
-          </a>
-        </article>
+              <a
+                v-if="project.repo"
+                class="text-link"
+                :href="project.repo"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="trackFollowUpClick(`${project.title}: ${uiCopy.actions.sourceCode}`, project.repo)"
+              >
+                {{ uiCopy.actions.sourceCode }}
+                <AppIcon name="arrow-ur" :size="14" />
+              </a>
+            </p>
+          </li>
+        </ul>
       </div>
     </div>
-  </ResumeSection>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
-import ResumeSection from '~/components/ui/ResumeSection.vue'
+import SectionHead from '~/components/ui/SectionHead.vue'
+import ProjectCard from '~/components/work/ProjectCard.vue'
 import type { Project } from '~/types/cv'
-import { initials, tileGradient } from '~/utils/cvFormat'
-import { revealDelay } from '~/utils/reveal'
 
-const { cvData, uiCopy, activeLanguage } = useCvData()
+/* Personal products: the featured ones as case-study cards with screenshots,
+ * the rest as compact entries. Company projects sit with their employer. */
+const { cvData, uiCopy } = useCvData()
 const { trackFollowUpClick } = useAnalytics()
 
-const projects = computed(() => cvData.value?.projects ?? [])
-
-/* The main products lead; smaller projects remain easy to find and try. */
-const groups = computed(() => [
-  {
-    kind: 'personal' as const,
-    compact: false,
-    title: uiCopy.value.sections.projectsPersonalTitle,
-    lead: uiCopy.value.sections.projectsPersonalLead,
-    items: projects.value.filter((project) => project.featured),
-  },
-  {
-    kind: 'side' as const,
-    compact: true,
-    title: ({ en: 'More personal projects', fr: 'Autres projets personnels', jp: 'その他の個人プロジェクト' } as Record<string, string>)[activeLanguage.value] ?? 'More personal projects',
-    lead: '',
-    items: projects.value.filter((project) => !project.featured),
-  },
-].filter((group) => group.items.length > 0))
-
-const onProjectLink = (project: Project, url: string, label?: string) => {
-  trackFollowUpClick(label || project.linkLabel || uiCopy.value.actions.viewProject, url)
-}
+const projects = computed((): Project[] => cvData.value?.projects ?? [])
+const featured = computed(() => projects.value.filter((project: Project) => project.featured))
+const others = computed(() => projects.value.filter((project: Project) => !project.featured))
 </script>

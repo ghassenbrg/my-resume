@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import fixture from '../fixtures/cv-data.json'
@@ -54,44 +54,77 @@ describe('section implementation guards', () => {
     expect(source).not.toMatch(/emailjs/i)
   })
 
-  it('renders experience tiles from the company logo asset', () => {
-    const source = readSource('components/sections/ExperienceCard.vue')
+  it('renders experience entries from the company logo asset, with dates as <time>', () => {
+    const source = readSource('components/sections/ExperienceEntry.vue')
 
     expect(source).toContain('exp.logo')
     expect(source).toContain('company-logo')
     expect(source).toContain('/${exp.logo}')
+    expect(source).toContain('<time :datetime="exp.startDate.slice(0, 7)">')
+    expect(source).toContain('exp.technologies')
   })
 
-  it('maps every skill category in every language to a glyph', () => {
-    const source = readSource('components/ui/SkillGlyph.vue')
+  it('renders skills as plain text chips, with the same groups in every language', () => {
+    const source = readSource('components/sections/SkillsSection.vue')
+    expect(source).toContain('{{ skill.name }}')
+    expect(source).toContain('uiCopy.meta.highlighted')
+    // No icon font or icon component stands in for a skill name.
+    expect(source).not.toMatch(/<Icon|SkillGlyph|iconify/)
 
-    for (const lang of ['en', 'fr', 'jp']) {
-      const { skills } = JSON.parse(readSource(`public/cv-data-${lang}.json`)) as CVData
-
-      for (const category of Object.keys(skills)) {
-        expect(source, `${lang}: ${category}`).toMatch(
-          new RegExp(`['"]${category.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]: '`),
-        )
-      }
+    const groupSizes = (lang: string) =>
+      Object.values((JSON.parse(readSource(`public/cv-data-${lang}.json`)) as CVData).skills).map((items) => items.length)
+    for (const lang of ['fr', 'jp']) {
+      expect(groupSizes(lang), lang).toEqual(groupSizes('en'))
     }
   })
 
-  it('features three personal products and associates company projects with their roles', () => {
+  it('features six personal products and associates company projects with their roles', () => {
     for (const lang of ['en', 'fr', 'jp']) {
       const data = JSON.parse(readSource(`public/cv-data-${lang}.json`)) as CVData
-      expect(data.projects.filter(project => project.featured).map(project => project.title)).toEqual(['Slide Agent', 'Pockito', 'SubMate'])
+      expect(data.projects.filter(project => project.featured).map(project => project.title)).toEqual([
+        'Pockito', 'Slide Agent', 'Playtime', 'Sidefolk', 'SubMate', 'Downshelf',
+      ])
       expect(data.projects.every(project => project.kind === 'personal')).toBe(true)
       expect(data.projects.map(project => project.title)).not.toContain('TermLoom')
       expect(data.experience.some(experience => experience.projects?.length)).toBe(true)
     }
   })
 
-  it('drives the hero from the data-driven tagline and animated backdrop', () => {
+  it('ships every screenshot and icon the featured products reference', () => {
+    const data = JSON.parse(readSource('public/cv-data-en.json')) as CVData
+    const featured = data.projects.filter(project => project.featured)
+
+    for (const project of featured) {
+      expect(project.images?.length, project.title).toBeGreaterThanOrEqual(3)
+      expect(project.icon, project.title).toMatch(/^\/work\/[a-z-]+\/icon\.webp$/)
+      for (const path of [project.icon!, ...project.images!.map(image => image.src)]) {
+        expect(existsSync(resolve(process.cwd(), `public${path}`)), path).toBe(true)
+      }
+    }
+  })
+
+  it('shows product screenshots as buttons that open a native dialog viewer', () => {
+    const card = readSource('components/work/ProjectCard.vue')
+    const viewer = readSource('components/work/ScreenshotViewer.vue')
+    const frame = readSource('components/work/ScreenshotFrame.vue')
+
+    expect(card).toContain('<ProjectStage')
+    expect(card).toContain('openViewer(')
+    expect(card).toContain('project.outcomes')
+    expect(viewer).toContain('<dialog')
+    expect(viewer).toContain(':alt="current.alt"')
+    expect(frame).toContain(':alt="image.alt"')
+  })
+
+  it('drives the hero from the data-driven tagline, headline and portrait', () => {
     const source = readSource('components/sections/HeroSection.vue')
 
-    expect(source).toContain('hero-canvas')
-    expect(source).toContain('tagline')
+    expect(source).toContain('hero.tagline')
+    expect(source).toContain('hero.headline')
+    expect(source).toContain('uiCopy.hero.portraitAlt')
     expect(source).toContain('uiCopy.actions.downloadCV')
+    // The page no longer runs a canvas animation behind the name.
+    expect(source).not.toContain('<canvas')
   })
 
   it('composes the page with the combined credentials section in design order', () => {
@@ -101,6 +134,26 @@ describe('section implementation guards', () => {
     expect(source).toContain('CredentialsSection')
     expect(source).not.toContain('LazySectionMount')
     expect(source).not.toContain('LanguagesSection')
+  })
+
+  it('orders the page as profile, experience, work, skills, credentials, contact', () => {
+    const source = readSource('pages/index.vue')
+    const order = ['<HeroSection', '<AboutSection', '<ExperienceSection', '<ProjectsSection', '<SkillsSection', '<CredentialsSection', '<ContactSection']
+      .map((tag) => source.indexOf(tag))
+
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+  })
+
+  it('serves its own fonts and links the machine-readable résumé files', () => {
+    const app = readSource('app.vue')
+    const styles = readSource('assets/css/main.css')
+
+    expect(app).not.toMatch(/fonts\.googleapis|fonts\.gstatic/)
+    expect(styles).not.toMatch(/https?:\/\//)
+    expect(app).toContain("href: '/llms-full.txt'")
+    expect(app).toContain("href: '/resume.json'")
+    expect(readSource('nginx.conf')).not.toMatch(/fonts\.googleapis|fonts\.gstatic/)
   })
 
   it('keeps the navigation theme toggle and language switch wired', () => {

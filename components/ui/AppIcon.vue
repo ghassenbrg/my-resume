@@ -88,6 +88,22 @@ const ICONS: Record<string, IconDef> = {
       ['path', { d: 'M22 8v5' }],
     ],
   },
+  close: {
+    children: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
+  },
+  'chevron-left': {
+    children: [['path', { d: 'm15 6-6 6 6 6' }]],
+  },
+  'chevron-right': {
+    children: [['path', { d: 'm9 6 6 6-6 6' }]],
+  },
+  images: {
+    children: [
+      ['rect', { x: 3, y: 6, width: 15, height: 13, rx: 2.5 }],
+      ['path', { d: 'M7 3.5h11.5A2.5 2.5 0 0 1 21 6v9.5' }],
+      ['path', { d: 'm6 16 3.5-3.5 3 3 2-2 3.5 3.5' }],
+    ],
+  },
   globe: {
     children: [
       ['circle', { cx: 12, cy: 12, r: 9 }],

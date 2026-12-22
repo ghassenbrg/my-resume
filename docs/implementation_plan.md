@@ -1,5 +1,7 @@
 # Resume SPA Full Rework — Vue 3 / Nuxt 3
 
+> Superseded for the visual design and page structure by [resume-rework-2026-12.md](resume-rework-2026-12.md) (December 2026). Kept for history.
+
 ## Goal
 
 Rebuild the ghassen.io personal resume SPA from the ground up using **Vue 3 + Nuxt 3**, with a **radically different design, interaction model, and visual identity** — not a migration, but a completely new product. Visitors who see both versions should not recognize them as the same site.

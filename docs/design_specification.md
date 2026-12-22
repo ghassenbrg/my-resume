@@ -1,5 +1,7 @@
 # Design Specification — "Editorial Engineering" Resume
 
+> Superseded for the visual design and page structure by [resume-rework-2026-12.md](resume-rework-2026-12.md) (December 2026). Kept for history.
+
 ## 1. Design Tokens & System
 
 ### 1.1 Color Palette

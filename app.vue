@@ -55,37 +55,65 @@ const ogImage = computed(() => {
 })
 
 // ProfilePage + Person markup restates only facts visible on the page: the
-// official title, current employer, education, certification and the same
-// verified profile links. No ratings, awards or inferred seniority.
+// official title, current employer, location, languages, education,
+// certification, the same verified profile links, and the personal products
+// with their public links. No ratings, awards or inferred seniority.
 const structuredData = computed(() => {
   const data = cvData.value
   if (!data) return null
+  const absolute = (path: string) => new URL(path, siteUrl.value).href
+  const personId = `${siteUrl.value}/#person`
   const current = data.experience.find((entry) => !entry.endDate)
   const sameAs = [cvConfig.value?.social.linkedin, cvConfig.value?.social.github].filter(Boolean)
   const knowsAbout = Object.values(data.skills).flat().filter((skill) => skill.highlight).map((skill) => skill.name)
+  const lastUpdated = cvConfig.value?.meta.lastUpdated
+  const products = data.projects
+    .filter((project) => project.featured)
+    .map((project) => ({
+      '@type': 'SoftwareApplication',
+      name: project.title,
+      description: project.summary,
+      ...(project.platforms ? { operatingSystem: project.platforms } : {}),
+      ...(project.link || project.repo ? { url: project.link ?? project.repo } : {}),
+      ...(project.link && project.repo ? { sameAs: [project.repo] } : {}),
+      ...(project.images?.[0] ? { image: absolute(project.images[0].src) } : {}),
+      author: { '@id': personId },
+    }))
   return {
     '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
-    '@id': `${canonicalUrl.value}#profile`,
-    url: canonicalUrl.value,
-    name: seoTitle.value,
-    inLanguage: htmlLang.value,
-    mainEntity: {
-      '@type': 'Person',
-      '@id': `${siteUrl.value}/#person`,
-      name: data.hero.name,
-      url: `${siteUrl.value}/`,
-      jobTitle: data.hero.title,
-      ...(current ? { worksFor: { '@type': 'Organization', name: current.company } } : {}),
-      ...(sameAs.length ? { sameAs } : {}),
-      ...(knowsAbout.length ? { knowsAbout } : {}),
-      alumniOf: data.education.map((entry) => ({ '@type': 'EducationalOrganization', name: entry.institution })),
-      hasCredential: data.certifications.map((cert) => ({
-        '@type': 'EducationalOccupationalCredential',
-        name: cert.name,
-        recognizedBy: { '@type': 'Organization', name: cert.issuer },
-      })),
-    },
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${canonicalUrl.value}#profile`,
+        url: canonicalUrl.value,
+        name: seoTitle.value,
+        description: seoDescription.value,
+        inLanguage: htmlLang.value,
+        ...(lastUpdated ? { dateModified: lastUpdated } : {}),
+        mainEntity: { '@id': personId },
+      },
+      {
+        '@type': 'Person',
+        '@id': personId,
+        name: data.hero.name,
+        url: `${siteUrl.value}/`,
+        jobTitle: data.hero.title,
+        description: data.hero.tagline,
+        ...(cvConfig.value?.photo ? { image: absolute(cvConfig.value.photo) } : {}),
+        address: { '@type': 'PostalAddress', addressLocality: data.hero.location },
+        ...(current ? { worksFor: { '@type': 'Organization', name: current.company } } : {}),
+        ...(sameAs.length ? { sameAs } : {}),
+        ...(knowsAbout.length ? { knowsAbout } : {}),
+        knowsLanguage: data.languages.map((entry) => entry.language),
+        alumniOf: data.education.map((entry) => ({ '@type': 'EducationalOrganization', name: entry.institution })),
+        hasCredential: data.certifications.map((cert) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: cert.name,
+          recognizedBy: { '@type': 'Organization', name: cert.issuer },
+        })),
+      },
+      ...products,
+    ],
   }
 })
 
@@ -118,12 +146,9 @@ useHead(() => ({
     { rel: 'alternate', hreflang: 'x-default', href: `${siteUrl.value}/` },
     { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
     { rel: 'shortcut icon', type: 'image/svg+xml', href: '/favicon.svg' },
-    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-    {
-      rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap',
-    },
+    // The same résumé as plain text and as JSON Resume, for assistants and parsers.
+    { rel: 'alternate', type: 'text/plain', title: 'Résumé (plain text)', href: '/llms-full.txt' },
+    { rel: 'alternate', type: 'application/json', title: 'Résumé (JSON Resume)', href: '/resume.json' },
   ],
   script: [
     ...(structuredData.value

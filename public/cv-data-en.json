@@ -15,25 +15,73 @@
     "paragraphs": [
       "I am an Application Engineer with seven years of Java and full-stack experience across Tunisia, Luxembourg, and Japan. My work spans banking, insurance, and card payments, from understanding business requirements and designing APIs to deploying applications and investigating performance issues.",
       "At Rakuten, I help lead cloud migration work alongside my manager and project manager, coordinating with development, infrastructure, CI/CD, and security teams. I design application and infrastructure changes, validate deployments, investigate performance bottlenecks, and improve logging. I also automate local builds and deployments so teammates can get their development environments running more easily.",
-      "Outside work, I build products end to end: Slide Agent, an open-source engine for generating editable PowerPoint presentations; Pockito, an app for personal and shared finances; and SubMate, a Chrome extension for subtitle translation."
+      "Outside work, I design, build, and ship products end to end: Pockito, a finance app for personal and shared money; Slide Agent, an open-source engine that generates editable PowerPoint presentations; Playtime, an iPhone collection of casual games on the App Store; Sidefolk, a desktop companion for macOS; and the Chrome extensions SubMate and Downshelf."
     ],
-    "profile": "Application Engineer with seven years of Java and full-stack experience in banking, insurance, and card payments across Tunisia, Luxembourg, and Japan. Build and modernize services, design APIs, and deliver cloud deployments. Combine hands-on development with performance analysis, delivery automation, and coordination across engineering teams.",
+    "profile": "Application Engineer with seven years of Java and full-stack experience in banking, insurance, and card payments across Tunisia, Luxembourg, and Japan. Build and modernize services, design APIs, and deliver cloud deployments. Combine hands-on development with performance analysis, delivery automation, and coordination across engineering teams. Design, build, and ship personal products end to end, including an open-source PowerPoint engine on npm and an iPhone app on the App Store.",
     "highlights": [
       {
         "value": "7",
-        "label": "Years of experience"
+        "label": "Years in financial software"
       },
       {
         "value": "3",
-        "label": "Countries worked across"
+        "label": "Countries: Tunisia, Luxembourg, Japan"
       },
       {
-        "value": "Java",
-        "label": "Application modernization"
+        "value": "6",
+        "label": "Personal products built end to end"
       },
       {
         "value": "OCP",
-        "label": "Oracle Certified Java SE 11 Developer"
+        "label": "Oracle Certified Professional, Java SE 11"
+      }
+    ],
+    "focus": [
+      {
+        "title": "Application engineering",
+        "text": "Java services and REST APIs for banking, insurance, and card payments, from business requirements and API contracts to persistence, testing, and handover.",
+        "keywords": [
+          "Java",
+          "Spring Boot",
+          "Helidon",
+          "MicroProfile",
+          "Hibernate",
+          "OpenAPI"
+        ]
+      },
+      {
+        "title": "Cloud delivery",
+        "text": "Cloud migration and Kubernetes deployments: networking, resource configuration, fallback plans, and CI/CD pipelines, with infrastructure and security teams.",
+        "keywords": [
+          "Kubernetes",
+          "Google Cloud Platform (GCP)",
+          "GKE",
+          "Docker",
+          "GitHub Actions",
+          "Jenkins"
+        ]
+      },
+      {
+        "title": "Performance & observability",
+        "text": "Load tests with k6 and JMeter, profiling, and bottleneck analysis, plus structured logging that makes production issues easier to trace.",
+        "keywords": [
+          "k6",
+          "JMeter",
+          "JProfiler",
+          "Cloud Logging",
+          "Log4j2"
+        ]
+      },
+      {
+        "title": "Product building",
+        "text": "Products of my own for the web, iPhone, macOS, and the browser, with AI assistants connected through the Model Context Protocol.",
+        "keywords": [
+          "TypeScript",
+          "Swift",
+          "Flutter",
+          "Nuxt",
+          "Model Context Protocol (MCP)"
+        ]
       }
     ]
   },
@@ -146,7 +194,7 @@
         "icon": "activemq"
       }
     ],
-    "Frontend, Mobile & Browser": [
+    "Web, Mobile & Desktop Apps": [
       {
         "name": "Angular",
         "icon": "angular",
@@ -175,6 +223,14 @@
       {
         "name": "Dart",
         "icon": "dart"
+      },
+      {
+        "name": "Swift",
+        "icon": "swift"
+      },
+      {
+        "name": "SwiftUI",
+        "icon": "swift"
       },
       {
         "name": "Chrome Extensions (MV3)",
@@ -231,6 +287,13 @@
         "Automated local builds and deployments to make development environment setup repeatable and easier for teammates.",
         "Build CI/CD pipelines and work with partner teams to resolve deployment and connectivity issues, review designs, and support reliable delivery."
       ],
+      "technologies": [
+        "Java",
+        "REST API",
+        "CI/CD",
+        "k6",
+        "JMeter"
+      ],
       "pdf": {
         "achievements": [
           0,
@@ -257,6 +320,18 @@
         "Developed REST APIs and persistence layers with Hibernate, PostgreSQL, and Oracle.",
         "Automated builds and deployments with Maven and Jenkins; maintained unit tests, SonarQube checks, and peer code reviews."
       ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Spring Batch",
+        "Angular",
+        "Hibernate",
+        "PostgreSQL",
+        "Oracle",
+        "Maven",
+        "Jenkins",
+        "SonarQube"
+      ],
       "pdf": {
         "achievements": [
           0,
@@ -277,6 +352,15 @@
         "Refactored monolithic application components into microservices.",
         "Built and documented REST APIs for service integration, including API versioning and security requirements.",
         "Automated deployments with Jenkins and Docker, reducing manual release steps."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "PostgreSQL",
+        "REST API",
+        "Docker",
+        "Jenkins"
       ],
       "pdf": {
         "achievements": [
@@ -311,6 +395,17 @@
         "Improved API response times through query optimization and caching.",
         "Documented solutions with UML and sequence diagrams and coordinated design decisions across teams.",
         "Implemented authentication and role-based access control with Keycloak; maintained CI/CD pipelines and rollback procedures."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Camunda BPM",
+        "ActiveMQ",
+        "Keycloak",
+        "Angular",
+        "JProfiler",
+        "Apache POI",
+        "UML"
       ],
       "projects": [
         {
@@ -431,20 +526,113 @@
   ],
   "projects": [
     {
-      "title": "Slide Agent",
+      "title": "Pockito",
+      "slug": "pockito",
       "kind": "personal",
-      "role": "Creator & Maintainer",
+      "period": "2025 – 2026",
+      "featured": true,
+      "icon": "/work/pockito/icon.webp",
+      "accent": "#6a4df4",
+      "link": "https://pockito.ghassen.io",
+      "linkLabel": "Open app",
+      "role": "Creator & Full-Stack Engineer",
+      "status": "In production · private use",
+      "platforms": "iPhone · Web · AI assistants (MCP)",
+      "summary": "Money app for one person or a household: personal and shared spending, bills, and trips on iPhone and the web, with an assistant that answers questions about your own records.",
+      "outcomes": [
+        "Built Flutter and Nuxt clients backed by Spring Boot, sharing business logic across REST and MCP interfaces.",
+        "Integrated Keycloak authentication, OAuth discovery for MCP clients, and event-driven notifications with Redis Streams.",
+        "Built Kubernetes deployment and rollback automation, with automated tests and end-to-end release checks.",
+        "Added an in-app assistant that answers plain-language questions about the ledger with charts and tables, and an MCP server so ChatGPT and Claude can work with the same data.",
+        "Designed shared spaces with recurring bills, settle-ups, and multi-currency trips; localized in English, French, Japanese, and Arabic with right-to-left layout."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Flutter",
+        "Nuxt",
+        "PostgreSQL",
+        "Redis",
+        "Keycloak",
+        "Kubernetes",
+        "MCP",
+        "Claude API"
+      ],
+      "pdf": {
+        "outcomes": [
+          0,
+          2
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/pockito/web-today.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1174,
+          "alt": "Pockito web dashboard showing the money left to spend, a trip budget, and upcoming bills",
+          "caption": "Web dashboard"
+        },
+        {
+          "src": "/work/pockito/phone-today.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "Pockito Today screen on iPhone with the amount left until payday and a bill to pay",
+          "caption": "Today on iPhone"
+        },
+        {
+          "src": "/work/pockito/phone-ask.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "Pockito assistant answering “Where did the money go?” with a donut chart by category",
+          "caption": "Ask Pockito"
+        },
+        {
+          "src": "/work/pockito/phone-shared.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "Pockito shared space with the balance between two people and a settle-up button",
+          "caption": "Shared space"
+        },
+        {
+          "src": "/work/pockito/web-trip.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1392,
+          "alt": "Pockito trip page on the web with the budget, who paid what, and spending by day",
+          "caption": "Trip on the web"
+        }
+      ]
+    },
+    {
+      "title": "Slide Agent",
+      "slug": "slide-agent",
+      "kind": "personal",
       "period": "2026",
-      "status": "Open source · npm package",
-      "summary": "Open-source toolkit for generating editable PowerPoint presentations from code and AI tools.",
+      "featured": true,
+      "icon": "/work/slide-agent/icon.webp",
+      "accent": "#2f6bff",
       "link": "https://slide-agent.ghassen.io",
       "linkLabel": "Visit site",
       "repo": "https://github.com/ghassenbrg/slide-agent",
-      "featured": true,
+      "extraLinks": [
+        {
+          "url": "https://www.npmjs.com/package/@slide-agent/core",
+          "label": "npm package"
+        }
+      ],
+      "role": "Creator & Maintainer",
+      "status": "Open source (MIT) · v1.0 on npm",
+      "platforms": "CLI · TypeScript library · MCP server",
+      "summary": "Open-source toolkit for generating editable PowerPoint presentations from code and AI tools.",
       "outcomes": [
         "Built a TypeScript engine that generates native PowerPoint charts, tables, themes, and embedded fonts from structured layouts.",
         "Implemented font-based text measurement, layout and contrast checks, and offline OOXML validation.",
-        "Published @slide-agent/core on npm with a CLI, library API, and MCP server; added CSV-based template filling."
+        "Published @slide-agent/core on npm with a CLI, library API, and MCP server; added CSV-based template filling.",
+        "Tested on Linux, macOS, and Windows with GitHub Actions; the same input always produces a byte-identical deck."
       ],
       "technologies": [
         "TypeScript",
@@ -460,52 +648,229 @@
           0,
           2
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/slide-agent/powerpoint.webp",
+          "frame": "window",
+          "width": 1800,
+          "height": 1071,
+          "alt": "A five-slide deck generated by Slide Agent, open and editable in PowerPoint",
+          "caption": "Generated deck in PowerPoint"
+        },
+        {
+          "src": "/work/slide-agent/slide-architecture.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "Generated architecture slide with a dark diagram of services and data stores",
+          "caption": "Sample data"
+        },
+        {
+          "src": "/work/slide-agent/slide-dashboard.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "Generated executive status slide with progress rings, milestones, and a key risk",
+          "caption": "Sample data"
+        },
+        {
+          "src": "/work/slide-agent/slide-data-story.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "Generated data story slide with native bar, line, and funnel charts",
+          "caption": "Sample data"
+        },
+        {
+          "src": "/work/slide-agent/slide-keynote.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "Generated product keynote slide with a headline and a product mock-up",
+          "caption": "Sample data"
+        }
+      ]
     },
     {
-      "title": "Pockito",
+      "title": "Playtime",
+      "slug": "playtime",
       "kind": "personal",
-      "role": "Creator & Full-Stack Engineer",
-      "period": "2025 – 2026",
-      "status": "Personal project",
-      "summary": "Personal and shared finance app with mobile and web clients.",
-      "link": "https://pockito.ghassen.io",
-      "linkLabel": "Open app",
+      "period": "2026",
       "featured": true,
+      "icon": "/work/playtime/icon.webp",
+      "accent": "#f08a5d",
+      "link": "https://apps.apple.com/app/id6838186344",
+      "linkLabel": "App Store",
+      "extraLinks": [
+        {
+          "url": "https://playtime.ghassen.io",
+          "label": "Visit site"
+        }
+      ],
+      "role": "Creator & Developer",
+      "status": "Live on the App Store",
+      "platforms": "iPhone · Android in development",
+      "summary": "Free iPhone collection of 36 casual games and puzzles, for playing solo, together on one phone, nearby over Wi-Fi, or online with a friend.",
       "outcomes": [
-        "Built Flutter and Nuxt clients backed by Spring Boot, sharing business logic across REST and MCP interfaces.",
-        "Integrated Keycloak authentication, OAuth discovery for MCP clients, and event-driven notifications with Redis Streams.",
-        "Built Kubernetes deployment and rollback automation, with automated tests and end-to-end release checks."
+        "Released 36 games in 10 languages on the App Store, including the Tunisian card games Chkobba and Rami; 19 games support two players on one phone.",
+        "Wrote the game logic as one shared Swift package for the SwiftUI app and for an Android client in development, where it is compiled natively and bridged through JNI to Jetpack Compose.",
+        "Implemented nearby play over Bonjour without accounts, and online play through a SwiftNIO WebSocket relay that forwards sealed messages it cannot read."
       ],
       "technologies": [
-        "Java",
-        "Spring Boot",
-        "Flutter",
-        "Nuxt",
-        "PostgreSQL",
-        "Redis",
-        "Keycloak",
-        "Kubernetes",
-        "MCP"
+        "Swift",
+        "SwiftUI",
+        "SwiftNIO",
+        "WebSocket",
+        "Kotlin",
+        "Jetpack Compose",
+        "Docker"
       ],
       "pdf": {
         "outcomes": [
-          0,
-          2
+          0
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/playtime/phone-home.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Playtime home screen with the mascot Mochi and a game picked for you",
+          "caption": "Home"
+        },
+        {
+          "src": "/work/playtime/phone-chkobba.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Chkobba, a Tunisian card game, played against Mochi in a courtyard setting",
+          "caption": "Chkobba"
+        },
+        {
+          "src": "/work/playtime/phone-daily-word.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Daily Word puzzle with a letter grid and an on-screen keyboard",
+          "caption": "Daily Word"
+        },
+        {
+          "src": "/work/playtime/phone-kakuro.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Kakuro number puzzle with a grid and a number pad",
+          "caption": "Kakuro"
+        },
+        {
+          "src": "/work/playtime/phone-memory.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Memory Pairs game against Mochi with a four-by-four board",
+          "caption": "Memory Pairs"
+        },
+        {
+          "src": "/work/playtime/phone-together.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Two-player screen for choosing a game to play together on one phone",
+          "caption": "Two players"
+        }
+      ]
+    },
+    {
+      "title": "Sidefolk",
+      "slug": "sidefolk",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/sidefolk/icon.webp",
+      "accent": "#2aa7a1",
+      "link": "https://getsidefolk.com",
+      "linkLabel": "Visit site",
+      "repo": "https://github.com/ghassenbrg/sidefolk",
+      "role": "Creator & Developer",
+      "status": "Public test builds · source-available",
+      "platforms": "macOS (Apple silicon)",
+      "summary": "Desktop companion for macOS that keeps notes, reminders, and watches on your Mac, and gives AI coding agents a safe way to reach you.",
+      "outcomes": [
+        "Built a native Swift app with local-first notes, reminders, and watches on web pages, files, and commands, stored in SQLite with no account or telemetry.",
+        "Added a built-in MCP server so AI agents can leave notes, set reminders, and ask questions, with fixed approval rules, an action history, and undo.",
+        "Created a signed add-on gallery for companions, extensions, and themes with sandboxed extensions, and a GitHub Actions pipeline that ships signed, notarized builds."
+      ],
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "SQLite",
+        "MCP",
+        "three.js",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/sidefolk/today.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Sidefolk Today view with an approval request from an AI agent, the day’s agenda, and live watches",
+          "caption": "Today"
+        },
+        {
+          "src": "/work/sidefolk/desktop.webp",
+          "frame": "plain",
+          "width": 1000,
+          "height": 1040,
+          "alt": "The companion Mochi on the desktop with stacked notifications, including a question from a coding agent",
+          "caption": "On the desktop"
+        },
+        {
+          "src": "/work/sidefolk/on-duty.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Sidefolk On duty view listing watches, repeating reminders, running agents, and live values",
+          "caption": "On duty"
+        },
+        {
+          "src": "/work/sidefolk/today-dark.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Sidefolk Today view in the dark theme",
+          "caption": "Dark theme"
+        }
+      ]
     },
     {
       "title": "SubMate",
+      "slug": "submate",
       "kind": "personal",
-      "role": "Creator & Maintainer",
       "period": "2026",
-      "status": "Open source · Chrome extension",
-      "summary": "Chrome extension for subtitle translation on Netflix, TVer, and Prime Video, with on-device and optional cloud translation.",
+      "featured": true,
+      "icon": "/work/submate/icon.webp",
+      "accent": "#2d7ff9",
       "link": "https://submate.ghassen.io",
       "linkLabel": "Visit site",
       "repo": "https://github.com/ghassenbrg/SubMate",
-      "featured": true,
+      "extraLinks": [
+        {
+          "url": "https://chromewebstore.google.com/detail/submate-subtitle-translat/mlicblenihgiaecmjambacoechbeceje",
+          "label": "Chrome Web Store"
+        }
+      ],
+      "role": "Creator & Maintainer",
+      "status": "Open source (MIT) · Chrome Web Store",
+      "platforms": "Chrome on desktop",
+      "summary": "Chrome extension for subtitle translation on Netflix, TVer, and Prime Video, with on-device and optional cloud translation.",
       "outcomes": [
         "Implemented on-device translation and local caching with Chrome’s Translator API, without a dedicated backend or user accounts.",
         "Designed a shared subtitle-processing core with platform adapters and synchronized fullscreen overlays.",
@@ -521,10 +886,93 @@
       ],
       "pdf": {
         "outcomes": [
-          0,
-          2
+          0
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/submate/settings-dark.webp",
+          "frame": "browser",
+          "width": 1600,
+          "height": 1000,
+          "alt": "SubMate settings page with a live preview of bilingual subtitles over a sunset scene",
+          "caption": "Subtitle appearance"
+        },
+        {
+          "src": "/work/submate/popup.webp",
+          "frame": "panel",
+          "width": 792,
+          "height": 1300,
+          "alt": "SubMate popup translating Japanese subtitles to English, with display and engine options",
+          "caption": "Popup"
+        },
+        {
+          "src": "/work/submate/settings-light.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "SubMate general settings in the light theme with target and source languages",
+          "caption": "General settings"
+        }
+      ]
+    },
+    {
+      "title": "Downshelf",
+      "slug": "downshelf",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/downshelf/icon.webp",
+      "accent": "#5b5bd6",
+      "repo": "https://github.com/ghassenbrg/downshelf",
+      "role": "Creator & Maintainer",
+      "status": "Open source (MIT) · v1.0",
+      "platforms": "Chrome on desktop",
+      "summary": "Chrome extension that files every download into the right folder, using ordered rules you can test before they run.",
+      "outcomes": [
+        "Built a rule engine that matches downloads by website, URL path, file name, or file type, with wildcards and folder variables such as {domain} and {year}.",
+        "Added a download tester that shows which rule matched and why, plus warnings and a one-click fix for rules that can never fire.",
+        "Kept the extension dependency-free: plain JavaScript modules, three permissions, no network requests or analytics, and a shared rule engine covered by node:test."
+      ],
+      "technologies": [
+        "JavaScript",
+        "Chrome Extensions (MV3)",
+        "HTML",
+        "CSS",
+        "node:test",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/downshelf/rules.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "Downshelf rules page with ordered rules and a tester showing which rule a download matches",
+          "caption": "Rules and tester"
+        },
+        {
+          "src": "/work/downshelf/editor.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "Downshelf rule editor combining a URL condition and a file type, with a folder template",
+          "caption": "Rule editor"
+        },
+        {
+          "src": "/work/downshelf/rules-dark.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "Downshelf in the dark theme with a warning on a rule that is never used",
+          "caption": "Dark theme"
+        }
+      ]
     },
     {
       "title": "Orbit Ways",

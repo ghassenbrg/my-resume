@@ -15,25 +15,73 @@
     "paragraphs": [
       "Application Engineerとして、チュニジア、ルクセンブルク、日本で通算7年間、Javaおよびフルスタック開発に携わってきました。銀行・保険・カード決済分野で、業務要件の分析やAPI設計から、アプリケーションのデプロイ、性能問題の調査まで担当しています。",
       "楽天では、上司およびプロジェクトマネージャーとともにクラウド移行の推進に携わり、開発、インフラ、CI/CD、セキュリティの各チームと調整しています。アプリケーションとインフラの設計変更、デプロイの検証、性能問題の調査、ログ出力の改善を担当しています。また、チームメンバーが開発環境を整えやすいよう、ローカルでのビルドとデプロイを自動化しています。",
-      "個人開発では、設計からリリースまで一貫して手がけています。編集可能なPowerPoint資料を生成するオープンソースのエンジンSlide Agent、個人のお金や共同の支出を管理するアプリPockito、字幕を翻訳するChrome拡張機能SubMateを開発しています。"
+      "個人開発では、設計からリリースまで一貫して手がけています。個人のお金や共同の支出を管理するアプリPockito、編集可能なPowerPoint資料を生成するオープンソースのエンジンSlide Agent、App Storeで公開中のiPhone向けカジュアルゲーム集Playtime、macOS向けデスクトップコンパニオンSidefolk、Chrome拡張機能のSubMateとDownshelfを開発しています。"
     ],
-    "profile": "チュニジア、ルクセンブルク、日本で通算7年間、銀行・保険・カード決済分野のJavaおよびフルスタック開発に携わってきました。サービスの開発・刷新、API設計、クラウドへのデプロイを担当しています。開発に加え、性能分析、リリース作業の自動化、開発チーム間の調整にも取り組んでいます。",
+    "profile": "チュニジア、ルクセンブルク、日本で通算7年間、銀行・保険・カード決済分野のJavaおよびフルスタック開発に携わってきました。サービスの開発・刷新、API設計、クラウドへのデプロイを担当しています。開発に加え、性能分析、リリース作業の自動化、開発チーム間の調整にも取り組んでいます。個人でも設計からリリースまで一貫して製品を開発しており、npmで公開中のオープンソースのPowerPoint生成エンジンや、App Storeで配信中のiPhoneアプリがあります。",
     "highlights": [
       {
         "value": "7",
-        "label": "実務経験（年）"
+        "label": "金融ソフトウェア開発の経験（年）"
       },
       {
         "value": "3",
-        "label": "勤務経験のある国"
+        "label": "勤務した国（チュニジア・ルクセンブルク・日本）"
       },
       {
-        "value": "Java",
-        "label": "アプリケーション刷新"
+        "value": "6",
+        "label": "個人で設計から開発まで手がけた製品"
       },
       {
         "value": "OCP",
-        "label": "Oracle Java SE 11 Developer認定"
+        "label": "Oracle Certified Professional, Java SE 11"
+      }
+    ],
+    "focus": [
+      {
+        "title": "アプリケーション開発",
+        "text": "銀行・保険・カード決済向けのJavaサービスとREST APIを、業務要件やAPI仕様の整理から、永続化、テスト、引き継ぎまで担当します。",
+        "keywords": [
+          "Java",
+          "Spring Boot",
+          "Helidon",
+          "MicroProfile",
+          "Hibernate",
+          "OpenAPI"
+        ]
+      },
+      {
+        "title": "クラウド移行・デプロイ",
+        "text": "クラウド移行とKubernetesへのデプロイを担当します。ネットワーク、リソース設定、代替手段、CI/CDパイプラインを、インフラ・セキュリティチームと連携して整えます。",
+        "keywords": [
+          "Kubernetes",
+          "Google Cloud Platform (GCP)",
+          "GKE",
+          "Docker",
+          "GitHub Actions",
+          "Jenkins"
+        ]
+      },
+      {
+        "title": "性能・可観測性",
+        "text": "k6とJMeterによる負荷テスト、プロファイリング、ボトルネックの分析を行い、本番環境の問題を追いやすくするためにログを構造化します。",
+        "keywords": [
+          "k6",
+          "JMeter",
+          "JProfiler",
+          "Cloud Logging",
+          "Log4j2"
+        ]
+      },
+      {
+        "title": "プロダクト開発",
+        "text": "Web、iPhone、macOS、ブラウザ向けの製品を個人で開発しています。Model Context Protocolを通じてAIアシスタントとも連携させています。",
+        "keywords": [
+          "TypeScript",
+          "Swift",
+          "Flutter",
+          "Nuxt",
+          "Model Context Protocol (MCP)"
+        ]
       }
     ]
   },
@@ -146,7 +194,7 @@
         "icon": "activemq"
       }
     ],
-    "フロントエンド・モバイル・ブラウザ": [
+    "Web・モバイル・デスクトップアプリ": [
       {
         "name": "Angular",
         "icon": "angular",
@@ -175,6 +223,14 @@
       {
         "name": "Dart",
         "icon": "dart"
+      },
+      {
+        "name": "Swift",
+        "icon": "swift"
+      },
+      {
+        "name": "SwiftUI",
+        "icon": "swift"
       },
       {
         "name": "Chrome Extensions (MV3)",
@@ -231,6 +287,13 @@
         "ローカルでのビルドとデプロイを自動化し、チームメンバーが開発環境を再現しやすいようにしました。",
         "CI/CDパイプラインを構築し、関連チームと連携してデプロイや接続の問題解決、設計レビュー、安定したリリースに取り組んでいます。"
       ],
+      "technologies": [
+        "Java",
+        "REST API",
+        "CI/CD",
+        "k6",
+        "JMeter"
+      ],
       "pdf": {
         "achievements": [
           0,
@@ -257,6 +320,18 @@
         "Hibernate、PostgreSQL、Oracleを用いて、REST APIとデータ永続化層を開発しました。",
         "MavenとJenkinsでビルド・デプロイを自動化し、単体テスト、SonarQubeのチェック、コードレビューを実施しました。"
       ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Spring Batch",
+        "Angular",
+        "Hibernate",
+        "PostgreSQL",
+        "Oracle",
+        "Maven",
+        "Jenkins",
+        "SonarQube"
+      ],
       "pdf": {
         "achievements": [
           0,
@@ -277,6 +352,15 @@
         "モノリシックなアプリケーションの構成要素をマイクロサービスへ分割・改修しました。",
         "バージョニングとセキュリティ要件を踏まえ、サービス連携用のREST APIを開発・文書化しました。",
         "JenkinsとDockerでデプロイを自動化し、リリース時の手作業を削減しました。"
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "PostgreSQL",
+        "REST API",
+        "Docker",
+        "Jenkins"
       ],
       "pdf": {
         "achievements": [
@@ -311,6 +395,17 @@
         "クエリの最適化とキャッシュの導入により、APIの応答時間を改善しました。",
         "UML図とシーケンス図でソリューションを文書化し、チーム間の設計方針を調整しました。",
         "Keycloakによる認証とロールベースのアクセス制御を実装し、CI/CDパイプラインとロールバック手順を管理しました。"
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Camunda BPM",
+        "ActiveMQ",
+        "Keycloak",
+        "Angular",
+        "JProfiler",
+        "Apache POI",
+        "UML"
       ],
       "projects": [
         {
@@ -431,20 +526,113 @@
   ],
   "projects": [
     {
-      "title": "Slide Agent",
+      "title": "Pockito",
+      "slug": "pockito",
       "kind": "personal",
-      "role": "作成者・メンテナー",
+      "period": "2025 – 2026",
+      "featured": true,
+      "icon": "/work/pockito/icon.webp",
+      "accent": "#6a4df4",
+      "link": "https://pockito.ghassen.io",
+      "linkLabel": "アプリを開く",
+      "role": "作成者・フルスタックエンジニア",
+      "status": "本番稼働中・非公開利用",
+      "platforms": "iPhone・Web・AIアシスタント（MCP）",
+      "summary": "個人や家庭のお金を管理するアプリです。個人と共同の支出、請求、旅行の費用をiPhoneとWebで管理でき、自分の記録について質問できるアシスタントも備えています。",
+      "outcomes": [
+        "Flutter・NuxtクライアントとSpring Bootバックエンドを開発し、REST・MCPインターフェースで業務ロジックを共通化しました。",
+        "Keycloak認証、MCPクライアント向けのOAuthディスカバリー、Redis Streamsを用いたイベント駆動の通知を実装しました。",
+        "Kubernetesのデプロイとロールバックを自動化し、自動テストとE2Eリリース検証を整備しました。",
+        "家計の記録に関する質問に、グラフや表を使って答えるアプリ内アシスタントを追加しました。あわせてMCPサーバーを実装し、ChatGPTやClaudeから同じデータを扱えるようにしました。",
+        "定期的な請求、精算、複数通貨の旅行に対応した共有スペースを設計しました。英語、フランス語、日本語、アラビア語に対応し、右から左への表示にも対応しています。"
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Flutter",
+        "Nuxt",
+        "PostgreSQL",
+        "Redis",
+        "Keycloak",
+        "Kubernetes",
+        "MCP",
+        "Claude API"
+      ],
+      "pdf": {
+        "outcomes": [
+          0,
+          2
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/pockito/web-today.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1174,
+          "alt": "PockitoのWebダッシュボード。使える残額、旅行の予算、今後の請求を表示",
+          "caption": "Webダッシュボード"
+        },
+        {
+          "src": "/work/pockito/phone-today.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "iPhone版Pockitoの「今日」画面。給料日までの残額と支払い予定の請求を表示",
+          "caption": "iPhoneの「今日」画面"
+        },
+        {
+          "src": "/work/pockito/phone-ask.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "Pockitoのアシスタントが「お金はどこへ？」という質問にカテゴリ別のドーナツグラフで回答",
+          "caption": "Ask Pockito"
+        },
+        {
+          "src": "/work/pockito/phone-shared.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "Pockitoの共有スペース。2人の間の残高と精算ボタンを表示",
+          "caption": "共有スペース"
+        },
+        {
+          "src": "/work/pockito/web-trip.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1392,
+          "alt": "PockitoのWeb版の旅行ページ。予算、支払いの内訳、日ごとの支出を表示",
+          "caption": "Web版の旅行ページ"
+        }
+      ]
+    },
+    {
+      "title": "Slide Agent",
+      "slug": "slide-agent",
+      "kind": "personal",
       "period": "2026",
-      "status": "オープンソース・npmパッケージ",
-      "summary": "コードやAIツールから編集可能なPowerPoint資料を生成するオープンソースのツールです。",
+      "featured": true,
+      "icon": "/work/slide-agent/icon.webp",
+      "accent": "#2f6bff",
       "link": "https://slide-agent.ghassen.io",
       "linkLabel": "サイトを見る",
       "repo": "https://github.com/ghassenbrg/slide-agent",
-      "featured": true,
+      "extraLinks": [
+        {
+          "url": "https://www.npmjs.com/package/@slide-agent/core",
+          "label": "npmパッケージ"
+        }
+      ],
+      "role": "作成者・メンテナー",
+      "status": "オープンソース（MIT）・npmでv1.0を公開",
+      "platforms": "CLI・TypeScriptライブラリ・MCPサーバー",
+      "summary": "コードやAIツールから編集可能なPowerPoint資料を生成するオープンソースのツールです。",
       "outcomes": [
         "構造化されたレイアウトから、PowerPoint標準のグラフ、表、テーマ、埋め込みフォントを生成するTypeScriptエンジンを開発しました。",
         "フォントに基づく文字の計測、レイアウトとコントラストの検査、OOXMLのオフライン検証を実装しました。",
-        "@slide-agent/coreをnpmで公開し、CLI、ライブラリAPI、MCPサーバーを提供しています。CSVからテンプレートへデータを差し込む機能も実装しました。"
+        "@slide-agent/coreをnpmで公開し、CLI、ライブラリAPI、MCPサーバーを提供しています。CSVからテンプレートへデータを差し込む機能も実装しました。",
+        "GitHub ActionsでLinux、macOS、Windowsでのテストを実行しています。同じ入力からは、バイト単位で同一の資料が生成されます。"
       ],
       "technologies": [
         "TypeScript",
@@ -460,52 +648,229 @@
           0,
           2
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/slide-agent/powerpoint.webp",
+          "frame": "window",
+          "width": 1800,
+          "height": 1071,
+          "alt": "Slide Agentが生成した5枚のスライド資料。PowerPointで開いて編集できる状態",
+          "caption": "PowerPointで開いた生成資料"
+        },
+        {
+          "src": "/work/slide-agent/slide-architecture.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "生成されたアーキテクチャのスライド。サービスとデータストアを示す暗色の図",
+          "caption": "サンプルデータ"
+        },
+        {
+          "src": "/work/slide-agent/slide-dashboard.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "生成された進捗報告のスライド。進捗リング、マイルストーン、主要リスクを表示",
+          "caption": "サンプルデータ"
+        },
+        {
+          "src": "/work/slide-agent/slide-data-story.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "生成されたデータ分析のスライド。棒グラフ、折れ線グラフ、ファネルを表示",
+          "caption": "サンプルデータ"
+        },
+        {
+          "src": "/work/slide-agent/slide-keynote.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "生成された製品紹介のスライド。見出しと製品のモックアップを表示",
+          "caption": "サンプルデータ"
+        }
+      ]
     },
     {
-      "title": "Pockito",
+      "title": "Playtime",
+      "slug": "playtime",
       "kind": "personal",
-      "role": "作成者・フルスタックエンジニア",
-      "period": "2025 – 2026",
-      "status": "個人開発",
-      "summary": "個人のお金や共同の支出を管理する、モバイル・Web対応のアプリです。",
-      "link": "https://pockito.ghassen.io",
-      "linkLabel": "アプリを開く",
+      "period": "2026",
       "featured": true,
+      "icon": "/work/playtime/icon.webp",
+      "accent": "#f08a5d",
+      "link": "https://apps.apple.com/app/id6838186344",
+      "linkLabel": "App Store",
+      "extraLinks": [
+        {
+          "url": "https://playtime.ghassen.io",
+          "label": "サイトを見る"
+        }
+      ],
+      "role": "作成者・開発者",
+      "status": "App Storeで公開中",
+      "platforms": "iPhone・Android版は開発中",
+      "summary": "36種類のカジュアルゲームとパズルを収録した無料のiPhoneアプリです。1人でも、1台のiPhoneで2人でも、近くの相手とWi-Fiで、または友だちとオンラインでも遊べます。",
       "outcomes": [
-        "Flutter・NuxtクライアントとSpring Bootバックエンドを開発し、REST・MCPインターフェースで業務ロジックを共通化しました。",
-        "Keycloak認証、MCPクライアント向けのOAuthディスカバリー、Redis Streamsを用いたイベント駆動の通知を実装しました。",
-        "Kubernetesのデプロイとロールバックを自動化し、自動テストとE2Eリリース検証を整備しました。"
+        "App Storeで36種類のゲームを10言語で公開しました。チュニジアのカードゲームであるChkobbaとRamiも収録し、19種類は1台での2人対戦に対応しています。",
+        "ゲームロジックを共通のSwiftパッケージとして実装し、SwiftUIアプリと開発中のAndroid版で共用しています。Android版ではネイティブにコンパイルし、JNI経由でJetpack Composeの画面と連携させています。",
+        "Bonjourを使ったアカウント不要の近距離対戦と、SwiftNIO製のWebSocketリレーによるオンライン対戦を実装しました。リレーは暗号化されたメッセージを中継するだけで、内容を読み取れません。"
       ],
       "technologies": [
-        "Java",
-        "Spring Boot",
-        "Flutter",
-        "Nuxt",
-        "PostgreSQL",
-        "Redis",
-        "Keycloak",
-        "Kubernetes",
-        "MCP"
+        "Swift",
+        "SwiftUI",
+        "SwiftNIO",
+        "WebSocket",
+        "Kotlin",
+        "Jetpack Compose",
+        "Docker"
       ],
       "pdf": {
         "outcomes": [
-          0,
-          2
+          0
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/playtime/phone-home.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Playtimeのホーム画面。マスコットのMochiとおすすめのゲームを表示",
+          "caption": "ホーム"
+        },
+        {
+          "src": "/work/playtime/phone-chkobba.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "チュニジアのカードゲームChkobba。中庭を背景にMochiと対戦する画面",
+          "caption": "Chkobba"
+        },
+        {
+          "src": "/work/playtime/phone-daily-word.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Daily Wordのパズル画面。文字のマス目と画面上のキーボードを表示",
+          "caption": "Daily Word"
+        },
+        {
+          "src": "/work/playtime/phone-kakuro.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Kakuro（カックロ）のパズル画面。マス目と数字パッドを表示",
+          "caption": "Kakuro"
+        },
+        {
+          "src": "/work/playtime/phone-memory.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "Memory Pairsのゲーム画面。4×4の盤面でMochiと対戦",
+          "caption": "Memory Pairs"
+        },
+        {
+          "src": "/work/playtime/phone-together.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "2人プレイの画面。1台で一緒に遊ぶゲームを選択",
+          "caption": "2人プレイ"
+        }
+      ]
+    },
+    {
+      "title": "Sidefolk",
+      "slug": "sidefolk",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/sidefolk/icon.webp",
+      "accent": "#2aa7a1",
+      "link": "https://getsidefolk.com",
+      "linkLabel": "サイトを見る",
+      "repo": "https://github.com/ghassenbrg/sidefolk",
+      "role": "作成者・開発者",
+      "status": "テスト版を公開中・ソースコード閲覧可",
+      "platforms": "macOS（Appleシリコン）",
+      "summary": "macOS向けのデスクトップコンパニオンです。メモ、リマインダー、監視をMac上に保存し、AIコーディングエージェントが安全に利用者へ連絡できる仕組みを備えています。",
+      "outcomes": [
+        "Swiftでネイティブアプリを開発しました。メモ、リマインダー、Webページ・ファイル・コマンドの監視をSQLiteにローカル保存し、アカウントやテレメトリーは不要です。",
+        "MCPサーバーを内蔵し、AIエージェントがメモの保存、リマインダーの設定、利用者への質問を行えるようにしました。固定の承認ルール、操作履歴、取り消しにも対応しています。",
+        "コンパニオン、拡張機能、テーマを配布する署名付きアドオンギャラリーを構築し、拡張機能はサンドボックス内で実行されます。GitHub Actionsで署名・公証済みのビルドを配布しています。"
+      ],
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "SQLite",
+        "MCP",
+        "three.js",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/sidefolk/today.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Sidefolkの「今日」画面。AIエージェントからの承認依頼、1日の予定、実行中の監視を表示",
+          "caption": "今日"
+        },
+        {
+          "src": "/work/sidefolk/desktop.webp",
+          "frame": "plain",
+          "width": 1000,
+          "height": 1040,
+          "alt": "デスクトップ上のコンパニオンMochi。コーディングエージェントからの質問を含む通知が重なって表示",
+          "caption": "デスクトップ上の表示"
+        },
+        {
+          "src": "/work/sidefolk/on-duty.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "Sidefolkの「稼働中」画面。監視、繰り返しのリマインダー、実行中のエージェント、ライブ値の一覧",
+          "caption": "稼働中"
+        },
+        {
+          "src": "/work/sidefolk/today-dark.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "ダークテーマのSidefolk「今日」画面",
+          "caption": "ダークテーマ"
+        }
+      ]
     },
     {
       "title": "SubMate",
+      "slug": "submate",
       "kind": "personal",
-      "role": "作成者・メンテナー",
       "period": "2026",
-      "status": "オープンソース・Chrome拡張機能",
-      "summary": "Netflix、TVer、Prime Videoの字幕を翻訳するChrome拡張機能です。端末内の翻訳と、任意のクラウド翻訳に対応しています。",
+      "featured": true,
+      "icon": "/work/submate/icon.webp",
+      "accent": "#2d7ff9",
       "link": "https://submate.ghassen.io",
       "linkLabel": "サイトを見る",
       "repo": "https://github.com/ghassenbrg/SubMate",
-      "featured": true,
+      "extraLinks": [
+        {
+          "url": "https://chromewebstore.google.com/detail/submate-subtitle-translat/mlicblenihgiaecmjambacoechbeceje",
+          "label": "Chromeウェブストア"
+        }
+      ],
+      "role": "作成者・メンテナー",
+      "status": "オープンソース（MIT）・Chromeウェブストアで公開中",
+      "platforms": "デスクトップ版Chrome",
+      "summary": "Netflix、TVer、Prime Videoの字幕を翻訳するChrome拡張機能です。端末内の翻訳と、任意のクラウド翻訳に対応しています。",
       "outcomes": [
         "ChromeのTranslator APIによる端末内翻訳とローカルキャッシュを実装しました。専用サーバーやユーザーアカウントは不要です。",
         "共通の字幕処理基盤とサービス別アダプターを設計し、全画面対応の同期字幕表示を実装しました。",
@@ -521,10 +886,93 @@
       ],
       "pdf": {
         "outcomes": [
-          0,
-          2
+          0
         ]
-      }
+      },
+      "images": [
+        {
+          "src": "/work/submate/settings-dark.webp",
+          "frame": "browser",
+          "width": 1600,
+          "height": 1000,
+          "alt": "SubMateの設定画面。夕日の映像に2言語の字幕を重ねたプレビューを表示",
+          "caption": "字幕の表示設定"
+        },
+        {
+          "src": "/work/submate/popup.webp",
+          "frame": "panel",
+          "width": 792,
+          "height": 1300,
+          "alt": "SubMateのポップアップ。日本語の字幕を英語に翻訳中で、表示方法とエンジンの設定を表示",
+          "caption": "ポップアップ"
+        },
+        {
+          "src": "/work/submate/settings-light.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "ライトテーマのSubMate一般設定。翻訳先と翻訳元の言語を表示",
+          "caption": "一般設定"
+        }
+      ]
+    },
+    {
+      "title": "Downshelf",
+      "slug": "downshelf",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/downshelf/icon.webp",
+      "accent": "#5b5bd6",
+      "repo": "https://github.com/ghassenbrg/downshelf",
+      "role": "作成者・メンテナー",
+      "status": "オープンソース（MIT）・v1.0",
+      "platforms": "デスクトップ版Chrome",
+      "summary": "ダウンロードしたファイルを、順序付きのルールに従って適切なフォルダへ振り分けるChrome拡張機能です。ルールは適用前にテストできます。",
+      "outcomes": [
+        "Webサイト、URLのパス、ファイル名、ファイル種別でダウンロードを判定するルールエンジンを開発しました。ワイルドカードと、{domain}や{year}などのフォルダ変数に対応しています。",
+        "どのルールがなぜ適用されたかを示すテスト機能を追加しました。決して適用されないルールには警告を表示し、ワンクリックで修正できます。",
+        "依存ライブラリなしで実装しました。素のJavaScriptモジュールと3つの権限のみで動作し、通信や利用状況の収集は行いません。共通のルールエンジンはnode:testでテストしています。"
+      ],
+      "technologies": [
+        "JavaScript",
+        "Chrome Extensions (MV3)",
+        "HTML",
+        "CSS",
+        "node:test",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/downshelf/rules.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "Downshelfのルール画面。順序付きのルールと、ダウンロードに適用されるルールを示すテスト機能を表示",
+          "caption": "ルールとテスト機能"
+        },
+        {
+          "src": "/work/downshelf/editor.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "Downshelfのルール編集画面。URLの条件とファイル種別を組み合わせ、フォルダのテンプレートを指定",
+          "caption": "ルール編集"
+        },
+        {
+          "src": "/work/downshelf/rules-dark.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "ダークテーマのDownshelf。使われないルールへの警告を表示",
+          "caption": "ダークテーマ"
+        }
+      ]
     },
     {
       "title": "Orbit Ways",

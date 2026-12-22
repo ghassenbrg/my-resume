@@ -19,6 +19,7 @@ export interface PdfProject {
   summary: string
   outcomes: string[]
   technologies: string[]
+  platforms: string | null
   link: string | null
   repo: string | null
 }

@@ -40,10 +40,7 @@ export default defineNuxtConfig({
       ],
     },
   },
-  css: [
-    '~/assets/css/theme.css',
-    '~/assets/css/components.css',
-  ],
+  css: ['~/assets/css/main.css'],
   typescript: {
     strict: true,
   },

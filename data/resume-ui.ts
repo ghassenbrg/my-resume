@@ -1,9 +1,13 @@
+/* Interface copy for the résumé site: section order, navigation and every
+ * label that is not résumé content. Résumé content lives in
+ * public/cv-data-{lang}.json. */
+
 export const SECTION_IDS = [
   'hero',
   'about',
   'experience',
-  'skills',
   'projects',
+  'skills',
   'education',
   'contact',
 ] as const
@@ -14,8 +18,8 @@ export type ResumeSectionId = (typeof SECTION_IDS)[number]
 export const NAV_SECTION_IDS = [
   'about',
   'experience',
-  'skills',
   'projects',
+  'skills',
   'education',
   'contact',
 ] as const
@@ -24,16 +28,6 @@ export type NavSectionId = (typeof NAV_SECTION_IDS)[number]
 
 export interface ResumeUiCopy {
   languageLabel: string
-  hero: {
-    scroll: string
-    terminal: {
-      role: string
-      stack: string
-      focus: string
-      focusValue: string
-      base: string
-    }
-  }
   a11y: {
     skipToContent: string
     openMenu: string
@@ -44,46 +38,61 @@ export interface ResumeUiCopy {
   nav: Record<NavSectionId, string>
   actions: {
     downloadCV: string
-    contactMe: string
+    /** Short form for tight spaces (navigation bar). */
+    downloadShort: string
     github: string
     linkedin: string
     email: string
     backToTop: string
     viewProject: string
     sourceCode: string
-    showMore: string
-    showLess: string
     viewCredential: string
     available: string
   }
+  hero: {
+    /** Lead-in before the current employer, e.g. "Currently at". */
+    currentlyAt: string
+    /** Label above the row of employer logos. */
+    workedWith: string
+    portraitAlt: string
+  }
   sections: {
-    aboutKicker: string
     aboutTitle: string
-    skillsKicker: string
-    skillsTitle: string
-    skillsAll: string
-    experienceKicker: string
+    focusTitle: string
     experienceTitle: string
-    projectsKicker: string
+    experienceLead: string
+    companyProjects: string
+    technologies: string
     projectsTitle: string
-    projectsPersonalTitle: string
-    projectsPersonalLead: string
-    projectsProfessionalTitle: string
-    projectsProfessionalLead: string
-    educationKicker: string
+    projectsLead: string
+    moreProjectsTitle: string
+    skillsTitle: string
+    skillsLead: string
     educationTitle: string
+    educationHeading: string
     certificationsTitle: string
     languagesTitle: string
-    contactKicker: string
     contactTitlePre: string
     contactTitleAccent: string
     contactTitlePost: string
     contactLead: string
   }
+  gallery: {
+    /** "{n}" is replaced with the number of screenshots. */
+    open: string
+    /** "{title}" is replaced with the project name. */
+    label: string
+    close: string
+    previous: string
+    next: string
+    /** "{i}" and "{n}" are replaced with the position and the total. */
+    position: string
+  }
   meta: {
     present: string
     highlighted: string
     role: string
+    platforms: string
     durationUnits: {
       year: string
       years: string
@@ -92,20 +101,20 @@ export interface ResumeUiCopy {
     }
   }
   footer: {
-    builtWith: string
     rights: string
     /** Accessible name and visible lead for the plain language links. */
     languages: string
+    updated: string
+    /** Lead for the plain-text and JSON versions of the résumé. */
+    machineReadable: string
+    plainText: string
+    jsonResume: string
   }
 }
 
 const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
   en: {
     languageLabel: 'Language',
-    hero: {
-      scroll: 'Scroll',
-      terminal: { role: 'role', stack: 'stack', focus: 'focus', focusValue: 'Java apps & cloud delivery', base: 'base' },
-    },
     a11y: {
       skipToContent: 'Skip to main content',
       openMenu: 'Open menu',
@@ -114,72 +123,77 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       primaryNav: 'Primary',
     },
     nav: {
-      about: 'About',
-      skills: 'Skills',
+      about: 'Profile',
       experience: 'Experience',
-      projects: 'Projects',
+      projects: 'Work',
+      skills: 'Skills',
       education: 'Education',
       contact: 'Contact',
     },
     actions: {
       downloadCV: 'Download CV',
-      contactMe: 'Contact me',
+      downloadShort: 'CV',
       github: 'GitHub',
       linkedin: 'LinkedIn',
       email: 'Email',
       backToTop: 'Back to top',
       viewProject: 'View project',
       sourceCode: 'Source code',
-      showMore: 'Show all achievements',
-      showLess: 'Show less',
       viewCredential: 'View credential',
       available: 'Open to opportunities',
     },
+    hero: {
+      currentlyAt: 'Currently at',
+      workedWith: 'Experience with',
+      portraitAlt: 'Portrait of Ghassen Bargougui',
+    },
     sections: {
-      aboutKicker: 'Who I am',
-      aboutTitle: 'About',
-      skillsKicker: 'What I work with',
-      skillsTitle: 'Skills & Toolbox',
-      skillsAll: 'All',
-      experienceKicker: "Where I've worked",
+      aboutTitle: 'Profile',
+      focusTitle: 'What I do',
       experienceTitle: 'Experience',
-      projectsKicker: 'Selected work',
-      projectsTitle: 'Projects',
-      projectsPersonalTitle: 'Selected personal projects',
-      projectsPersonalLead:
-        'Products I design and build end to end on my own time. Open-source projects are labelled.',
-      projectsProfessionalTitle: 'Client & company projects',
-      projectsProfessionalLead:
-        'Delivered for banks and insurers as part of my professional roles.',
-      educationKicker: 'Background',
-      educationTitle: 'Education',
-      certificationsTitle: 'Certifications',
+      experienceLead: 'Banking, insurance, and card payments, across Tunisia, Luxembourg, and Japan.',
+      companyProjects: 'Selected projects',
+      technologies: 'Technologies',
+      projectsTitle: 'Selected work',
+      projectsLead: 'Products I design, build, and ship on my own time, from the backend to the release.',
+      moreProjectsTitle: 'More projects',
+      skillsTitle: 'Skills',
+      skillsLead: 'Grouped by area. Core strengths are marked.',
+      educationTitle: 'Education & credentials',
+      educationHeading: 'Education',
+      certificationsTitle: 'Certification',
       languagesTitle: 'Languages',
-      contactKicker: 'Get in touch',
       contactTitlePre: "Let's build something ",
       contactTitleAccent: 'reliable',
       contactTitlePost: '.',
-      contactLead:
-        "Have a role, a project, or just want to talk systems? I'm always happy to connect.",
+      contactLead: 'For a role, a project, or a conversation about systems, email is the fastest way to reach me.',
+    },
+    gallery: {
+      open: 'View {n} screenshots',
+      label: 'Screenshots of {title}',
+      close: 'Close',
+      previous: 'Previous screenshot',
+      next: 'Next screenshot',
+      position: '{i} of {n}',
     },
     meta: {
       present: 'Present',
       highlighted: 'Core strengths',
       role: 'Role',
+      platforms: 'Platforms',
       durationUnits: { year: 'yr', years: 'yrs', month: 'mo', months: 'mos' },
     },
     footer: {
-      builtWith: 'Built with Nuxt 3 & Vue 3.',
       rights: 'All rights reserved.',
       languages: 'Read this resume in',
+      updated: 'Last updated',
+      machineReadable: 'For AI assistants and parsers',
+      plainText: 'Plain text',
+      jsonResume: 'JSON Resume',
     },
   },
   fr: {
     languageLabel: 'Langue',
-    hero: {
-      scroll: 'Défiler',
-      terminal: { role: 'poste', stack: 'technologies', focus: 'priorité', focusValue: 'Applications Java & cloud', base: 'lieu' },
-    },
     a11y: {
       skipToContent: 'Aller au contenu principal',
       openMenu: 'Ouvrir le menu',
@@ -189,71 +203,76 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
     },
     nav: {
       about: 'Profil',
-      skills: 'Compétences',
       experience: 'Expérience',
-      projects: 'Projets',
+      projects: 'Réalisations',
+      skills: 'Compétences',
       education: 'Formation',
       contact: 'Contact',
     },
     actions: {
       downloadCV: 'Télécharger le CV',
-      contactMe: 'Me contacter',
+      downloadShort: 'CV',
       github: 'GitHub',
       linkedin: 'LinkedIn',
       email: 'E-mail',
       backToTop: 'Haut de page',
       viewProject: 'Voir le projet',
       sourceCode: 'Code source',
-      showMore: 'Voir toutes les réalisations',
-      showLess: 'Voir moins',
       viewCredential: 'Voir la certification',
       available: 'Je suis ouvert aux opportunités',
     },
+    hero: {
+      currentlyAt: 'Actuellement chez',
+      workedWith: 'Expérience chez',
+      portraitAlt: 'Portrait de Ghassen Bargougui',
+    },
     sections: {
-      aboutKicker: 'Qui je suis',
-      aboutTitle: 'À propos',
-      skillsKicker: 'Mes outils',
-      skillsTitle: 'Compétences & outils',
-      skillsAll: 'Tout',
-      experienceKicker: 'Mon parcours',
+      aboutTitle: 'Profil',
+      focusTitle: 'Ce que je fais',
       experienceTitle: 'Expérience',
-      projectsKicker: 'Travaux sélectionnés',
-      projectsTitle: 'Projets',
-      projectsPersonalTitle: 'Projets personnels sélectionnés',
-      projectsPersonalLead:
-        'Des produits que je conçois et développe de bout en bout sur mon temps libre. Les projets open source sont signalés.',
-      projectsProfessionalTitle: 'Projets clients & entreprise',
-      projectsProfessionalLead:
-        'Je contribue à ces projets pour des banques et des assureurs dans le cadre de mes fonctions.',
-      educationKicker: 'Parcours',
-      educationTitle: 'Formation',
-      certificationsTitle: 'Certifications',
+      experienceLead: 'Banque, assurance et paiements par carte, en Tunisie, au Luxembourg et au Japon.',
+      companyProjects: 'Projets sélectionnés',
+      technologies: 'Technologies',
+      projectsTitle: 'Réalisations',
+      projectsLead: 'Des produits que je conçois, développe et publie sur mon temps libre, du backend à la mise en production.',
+      moreProjectsTitle: 'Autres projets',
+      skillsTitle: 'Compétences',
+      skillsLead: 'Classées par domaine. Les atouts principaux sont signalés.',
+      educationTitle: 'Formation & certifications',
+      educationHeading: 'Formation',
+      certificationsTitle: 'Certification',
       languagesTitle: 'Langues',
-      contactKicker: 'Contact',
       contactTitlePre: 'Construisons quelque chose de ',
       contactTitleAccent: 'fiable',
       contactTitlePost: '.',
-      contactLead:
-        "Un poste, un projet, ou simplement envie de parler d'architecture ? Je suis toujours ravi d'échanger.",
+      contactLead: 'Pour un poste, un projet ou un échange sur l’architecture, l’e-mail est le moyen le plus rapide de me joindre.',
+    },
+    gallery: {
+      open: 'Voir les {n} captures d’écran',
+      label: 'Captures d’écran de {title}',
+      close: 'Fermer',
+      previous: 'Capture précédente',
+      next: 'Capture suivante',
+      position: '{i} sur {n}',
     },
     meta: {
       present: 'À ce jour',
       highlighted: 'Atouts principaux',
-      role: 'Poste',
+      role: 'Rôle',
+      platforms: 'Plateformes',
       durationUnits: { year: 'an', years: 'ans', month: 'mois', months: 'mois' },
     },
     footer: {
-      builtWith: 'Site réalisé avec Nuxt 3 et Vue 3.',
       rights: 'Tous droits réservés.',
       languages: 'Lire ce CV en',
+      updated: 'Dernière mise à jour',
+      machineReadable: 'Pour les assistants IA et les outils d’analyse',
+      plainText: 'Texte brut',
+      jsonResume: 'JSON Resume',
     },
   },
   jp: {
     languageLabel: '言語',
-    hero: {
-      scroll: 'スクロール',
-      terminal: { role: '職種', stack: '技術', focus: '注力分野', focusValue: 'Javaアプリ・クラウド基盤', base: '拠点' },
-    },
     a11y: {
       skipToContent: '本文へスキップ',
       openMenu: 'メニューを開く',
@@ -263,63 +282,72 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
     },
     nav: {
       about: 'プロフィール',
+      experience: '職務経歴',
+      projects: '制作物',
       skills: 'スキル',
-      experience: '経験',
-      projects: 'プロジェクト',
       education: '学歴',
       contact: '連絡先',
     },
     actions: {
       downloadCV: '職務経歴書をダウンロード',
-      contactMe: 'お問い合わせ',
+      downloadShort: '職務経歴書',
       github: 'GitHub',
       linkedin: 'LinkedIn',
       email: 'メール',
       backToTop: 'トップへ戻る',
       viewProject: 'プロジェクトを見る',
       sourceCode: 'ソースコード',
-      showMore: 'すべての実績を表示',
-      showLess: '閉じる',
       viewCredential: '認定を確認',
       available: '新しい機会を歓迎',
     },
+    hero: {
+      currentlyAt: '現在の勤務先',
+      workedWith: 'これまでの勤務先',
+      portraitAlt: 'Ghassen Bargouguiの写真',
+    },
     sections: {
-      aboutKicker: '私について',
-      aboutTitle: '概要',
-      skillsKicker: '使用技術',
-      skillsTitle: 'スキル & ツールボックス',
-      skillsAll: 'すべて',
-      experienceKicker: '職歴',
-      experienceTitle: '経験',
-      projectsKicker: '代表的な実績',
-      projectsTitle: 'プロジェクト',
-      projectsPersonalTitle: '主な個人プロジェクト',
-      projectsPersonalLead:
-        '業務外の時間に、設計から開発まで一貫して手がけているプロダクトです。オープンソースのものはその旨を記載しています。',
-      projectsProfessionalTitle: '顧客・業務プロジェクト',
-      projectsProfessionalLead:
-        '銀行・保険会社向けに、業務の一環として担当したプロジェクト。',
-      educationKicker: '経歴',
-      educationTitle: '学歴',
-      certificationsTitle: '認定資格',
+      aboutTitle: 'プロフィール',
+      focusTitle: '担当領域',
+      experienceTitle: '職務経歴',
+      experienceLead: 'チュニジア、ルクセンブルク、日本で、銀行・保険・カード決済分野の開発に携わってきました。',
+      companyProjects: '主なプロジェクト',
+      technologies: '使用技術',
+      projectsTitle: '制作物',
+      projectsLead: '業務外の時間に、バックエンドからリリースまで一貫して設計・開発している製品です。',
+      moreProjectsTitle: 'その他のプロジェクト',
+      skillsTitle: 'スキル',
+      skillsLead: '分野ごとにまとめています。主要な強みには印を付けています。',
+      educationTitle: '学歴・資格',
+      educationHeading: '学歴',
+      certificationsTitle: '資格',
       languagesTitle: '言語',
-      contactKicker: 'お問い合わせ',
       contactTitlePre: '',
       contactTitleAccent: '信頼できるもの',
       contactTitlePost: 'を一緒に作りましょう。',
-      contactLead:
-        'ポジション、プロジェクト、あるいは技術の話でも —— お気軽にご連絡ください。',
+      contactLead: '採用やプロジェクトのご相談、技術についてのお話は、メールでご連絡いただくのが確実です。',
+    },
+    gallery: {
+      open: 'スクリーンショットを見る（{n}枚）',
+      label: '{title}のスクリーンショット',
+      close: '閉じる',
+      previous: '前のスクリーンショット',
+      next: '次のスクリーンショット',
+      position: '{i} / {n}',
     },
     meta: {
       present: '現在',
       highlighted: '主要な強み',
-      role: '職務',
+      role: '役割',
+      platforms: '対応環境',
       durationUnits: { year: '年', years: '年', month: 'ヶ月', months: 'ヶ月' },
     },
     footer: {
-      builtWith: 'Nuxt 3 と Vue 3 で構築。',
       rights: '無断転載を禁じます。',
       languages: '表示言語',
+      updated: '最終更新',
+      machineReadable: 'AIアシスタント・解析ツール向け',
+      plainText: 'テキスト版',
+      jsonResume: 'JSON Resume',
     },
   },
 }
@@ -351,3 +379,7 @@ export const getResumeUiCopy = (languageCode?: string | null) => {
 
   return resumeUiByLanguage[normalized] ?? resumeUiByLanguage.en
 }
+
+/* Site path for a résumé language: English is the root, Japanese uses the
+ * standard "ja" tag even though its data file is cv-data-jp.json. */
+export const languagePath = (code: string) => (code === 'en' ? '/' : `/${code === 'jp' ? 'ja' : code}`)

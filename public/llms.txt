@@ -1,0 +1,34 @@
+# Ghassen Bargougui
+
+> Application Engineer in Japan with seven years in financial software. Java APIs, cloud delivery, performance engineering, and personal software projects.
+
+This is the personal résumé site of Ghassen Bargougui, Application Engineer at Rakuten, based in Fukuoka, Japan. The pages below hold the same content in different forms. For questions about experience, skills or projects, read the full plain-text résumé first.
+
+## Résumé
+
+- [Full résumé as plain text](https://ghassen.io/llms-full.txt): every section in Markdown, in reading order
+- [Résumé as JSON](https://ghassen.io/resume.json): the same facts in the JSON Resume schema
+- [Résumé as PDF, English](https://ghassen.io/CV_Ghassen_Bargougui-en.pdf): two pages, selectable text
+- [Web résumé, English](https://ghassen.io/): with screenshots of the personal projects
+- [Web résumé, French](https://ghassen.io/fr)
+- [Web résumé, Japanese](https://ghassen.io/ja)
+
+## Personal projects
+
+- [Pockito](https://pockito.ghassen.io): Money app for one person or a household: personal and shared spending, bills, and trips on iPhone and the web, with an assistant that answers questions about your own records.
+- [Slide Agent](https://slide-agent.ghassen.io): Open-source toolkit for generating editable PowerPoint presentations from code and AI tools.
+- [Playtime](https://apps.apple.com/app/id6838186344): Free iPhone collection of 36 casual games and puzzles, for playing solo, together on one phone, nearby over Wi-Fi, or online with a friend.
+- [Sidefolk](https://getsidefolk.com): Desktop companion for macOS that keeps notes, reminders, and watches on your Mac, and gives AI coding agents a safe way to reach you.
+- [SubMate](https://submate.ghassen.io): Chrome extension for subtitle translation on Netflix, TVer, and Prime Video, with on-device and optional cloud translation.
+- [Downshelf](https://github.com/ghassenbrg/downshelf): Chrome extension that files every download into the right folder, using ordered rules you can test before they run.
+
+## Contact
+
+- [Email](mailto:ghassen.brg16@gmail.com)
+- [LinkedIn](https://www.linkedin.com/in/ghassenbrg)
+- [GitHub](https://github.com/ghassenbrg)
+
+## Optional
+
+- [Résumé as PDF, French](https://ghassen.io/CV_Ghassen_Bargougui-fr.pdf)
+- [Résumé as PDF, Japanese](https://ghassen.io/CV_Ghassen_Bargougui-jp.pdf)

@@ -11,10 +11,11 @@
   "cvLink": "/CV_Ghassen_Bargougui-en.pdf",
   "meta": {
     "siteUrl": "https://ghassen.io",
-    "ogImage": "/og-image.png"
+    "ogImage": "/og-image.png",
+    "lastUpdated": "2026-12-22"
   },
   "theme": {
-    "default": "dark"
+    "default": "light"
   },
   "display": {
     "languagePercentage": false
@@ -23,5 +24,6 @@
     "en": "/CV_Ghassen_Bargougui-en.pdf",
     "fr": "/CV_Ghassen_Bargougui-fr.pdf",
     "jp": "/CV_Ghassen_Bargougui-jp.pdf"
-  }
+  },
+  "photo": "/ghassen.webp"
 }

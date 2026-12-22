@@ -1,17 +1,11 @@
 <template>
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <BrandMonogram :size="44" :radius="12" :glow="false" />
-        <div>
-          <div class="footer-name">{{ name }}</div>
-          <div class="footer-role">{{ role }}</div>
-        </div>
-      </div>
-      <p class="footer-note">{{ uiCopy.footer.builtWith }}</p>
+  <footer class="footer">
+    <div class="container footer__grid">
+      <p>© {{ year }} {{ name }}. {{ uiCopy.footer.rights }}</p>
+
       <!-- Ordinary links to each translated resume, in addition to the
-           interactive switcher: reachable without JavaScript and by crawlers. -->
-      <nav v-if="languageLinks.length > 1" class="footer-langs" :aria-label="uiCopy.footer.languages">
+           switcher in the top bar: reachable without JavaScript and by crawlers. -->
+      <nav v-if="languageLinks.length > 1" class="footer__group" :aria-label="uiCopy.footer.languages">
         <span>{{ uiCopy.footer.languages }}</span>
         <a
           v-for="language in languageLinks"
@@ -22,23 +16,50 @@
           :aria-current="language.code === activeLanguage ? 'page' : undefined"
         >{{ language.label }}</a>
       </nav>
-      <div class="footer-bottom">© {{ year }} {{ name }}. {{ uiCopy.footer.rights }}</div>
+
+      <!-- The same résumé as plain text and as structured data. -->
+      <p class="footer__group no-print">
+        <span>{{ uiCopy.footer.machineReadable }}</span>
+        <a href="/llms-full.txt">{{ uiCopy.footer.plainText }}</a>
+        <a href="/resume.json">{{ uiCopy.footer.jsonResume }}</a>
+        <a href="/llms.txt">llms.txt</a>
+      </p>
+
+      <p v-if="updated">
+        {{ uiCopy.footer.updated }}
+        <time :datetime="updated.iso">{{ updated.label }}</time>
+      </p>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
-import BrandMonogram from '~/components/ui/BrandMonogram.vue'
+import { languagePath } from '~/data/resume-ui'
 
-const { cvData, uiCopy, referenceDate, availableLanguages, activeLanguage } = useCvData()
+const { cvData, cvConfig, uiCopy, referenceDate, availableLanguages, activeLanguage } = useCvData()
 
 const name = computed(() => cvData.value?.hero.name ?? 'Ghassen Bargougui')
-const role = computed(() => cvData.value?.hero.title ?? '')
 const year = computed(() => referenceDate.value.getUTCFullYear())
 const languageLinks = computed(() =>
-  availableLanguages.value.map(({ code, label }) => {
-    const tag = code === 'jp' ? 'ja' : code
-    return { code, label, tag, href: code === 'en' ? '/' : `/${tag}` }
-  }),
+  availableLanguages.value.map(({ code, label }) => ({
+    code,
+    label,
+    tag: code === 'jp' ? 'ja' : code,
+    href: languagePath(code),
+  })),
 )
+const updated = computed(() => {
+  const iso = cvConfig.value?.meta.lastUpdated
+  if (!iso) {
+    return null
+  }
+  const locale = ({ en: 'en-US', fr: 'fr-FR', jp: 'ja-JP' } as Record<string, string>)[activeLanguage.value] ?? 'en-US'
+  const label = new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
+  return { iso, label }
+})
 </script>

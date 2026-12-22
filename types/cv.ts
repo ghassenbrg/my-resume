@@ -65,6 +65,8 @@ export interface CVConfig {
     email: string
     phone?: string
   }
+  /** Portrait shown in the hero, site-relative. */
+  photo?: string
   social: {
     github: string
     linkedin: string
@@ -75,6 +77,8 @@ export interface CVConfig {
   meta: {
     siteUrl: string
     ogImage: string
+    /** ISO date of the last content update, shown in the footer and machine-readable files. */
+    lastUpdated?: string
   }
   theme: {
     default: 'dark' | 'light'
@@ -90,11 +94,20 @@ export interface AboutHighlight {
   label: string
 }
 
+/** One area of work, with the keywords a reader (or parser) would search for. */
+export interface AboutFocus {
+  title: string
+  text: string
+  keywords: string[]
+}
+
 export interface About {
   paragraphs: string[]
   /** Short, third-person-free profile used by the downloadable CV. */
   profile?: string
   highlights?: AboutHighlight[]
+  /** Areas of work shown as cards under the profile. */
+  focus?: AboutFocus[]
   stats?: CVStats
 }
 
@@ -147,6 +160,8 @@ export interface Experience {
   logo?: string
   description: string
   achievements: string[]
+  /** Tools named in this role's own bullets, repeated as one scannable line. */
+  technologies?: string[]
   accentColor?: string
   projects?: Project[]
   pdf?: ExperiencePdfSelection
@@ -159,8 +174,35 @@ export interface Experience {
  */
 export type ProjectKind = 'personal' | 'professional'
 
+/**
+ * How a screenshot is presented: inside a browser bar, a phone bezel, as an
+ * app window that already has its own title bar, as a tall extension panel,
+ * or as a plain image (a slide, an illustration).
+ */
+export type ProjectImageFrame = 'browser' | 'phone' | 'window' | 'panel' | 'plain'
+
+export interface ProjectImage {
+  /** Site-relative path under /work/. */
+  src: string
+  frame: ProjectImageFrame
+  /** Intrinsic pixel size, so the page reserves the space before the image loads. */
+  width: number
+  height: number
+  /** Localized description of what the screenshot shows. */
+  alt: string
+  /** Short localized label under the image. */
+  caption?: string
+}
+
+export interface ProjectLink {
+  url: string
+  label: string
+}
+
 export interface Project {
   title: string
+  /** Stable identifier used for anchors and image folders. */
+  slug?: string
   role: string
   kind?: ProjectKind
   /** Employer/client the project was delivered for (professional projects). */
@@ -175,6 +217,16 @@ export interface Project {
   linkLabel?: string
   /** Source repository URL. */
   repo?: string
+  /** Further destinations: a store listing, a package registry. */
+  extraLinks?: ProjectLink[]
+  /** Where it runs, e.g. "iPhone · Web". */
+  platforms?: string
+  /** Square app icon, site-relative. */
+  icon?: string
+  /** Brand colour that tints the screenshot backdrop. */
+  accent?: string
+  /** Screenshots, first one is the lead image. */
+  images?: ProjectImage[]
   outcomes: string[]
   technologies: string[]
   featured?: boolean

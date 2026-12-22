@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { validateCvData } from '~/composables/useCvData'
-import type { CVData } from '~/types/cv'
+import type { CVConfig, CVData } from '~/types/cv'
 import { displayUrl, selectExperience, selectPdfContent } from '~/scripts/resume-content.mjs'
+import { isoPeriod, renderJsonResume, renderMachineFiles } from '~/scripts/machine-files.mjs'
 
 const LANGUAGES = ['en', 'fr', 'jp'] as const
 const load = (lang: string) =>
@@ -19,11 +20,22 @@ const factsOf = (data: CVData) => ({
     startDate: entry.startDate,
     endDate: entry.endDate,
     achievements: entry.achievements.length,
+    technologies: entry.technologies,
     // Company project titles are localized descriptions, not product identifiers.
     projects: entry.projects?.map((project) => [project.kind, project.company, project.period, project.outcomes.length, project.technologies]),
     pdf: entry.pdf,
   })),
   projects: data.projects.map((project) => [project.title, project.period, project.link, project.repo, project.featured, project.outcomes.length, project.technologies, project.pdf]),
+  // Screenshots, icons and extra links are shared files and addresses; only their text is translated.
+  media: data.projects.map((project) => ({
+    slug: project.slug,
+    icon: project.icon,
+    accent: project.accent,
+    images: project.images?.map((image) => [image.src, image.frame, image.width, image.height]),
+    extraLinks: project.extraLinks?.map((link) => link.url),
+    hasPlatforms: Boolean(project.platforms),
+  })),
+  focus: data.about.focus?.map((item) => item.keywords),
   skills: Object.values(data.skills).map((items) => items.map((skill) => [skill.icon, Boolean(skill.highlight)])),
   education: data.education.length,
   certifications: data.certifications.map((cert) => [cert.name, cert.link]),
@@ -116,10 +128,10 @@ describe('PDF evidence selection', () => {
     const content = selectPdfContent(datasets.en)
     const text = JSON.stringify(content)
 
-    for (const evidence of ['k6', 'JMeter', 'Cloud Logging', 'Keycloak', 'rollback', 'JProfiler', 'Camunda', 'session management', 'Automated local builds and deployments', 'fallback plans', '@slide-agent/core', 'MCP server', 'right-to-left', 'Kubernetes deployment and rollback']) {
+    for (const evidence of ['k6', 'JMeter', 'Cloud Logging', 'Keycloak', 'rollback', 'JProfiler', 'Camunda', 'session management', 'Automated local builds and deployments', 'fallback plans', '@slide-agent/core', 'MCP server', 'Kubernetes deployment and rollback', 'App Store', 'SQLite', 'Translator API', 'rule engine']) {
       expect(text, evidence).toContain(evidence)
     }
-    expect(content.featuredProjects.map((project) => project.title)).toEqual(['Slide Agent', 'Pockito', 'SubMate'])
+    expect(content.featuredProjects.map((project) => project.title)).toEqual(['Pockito', 'Slide Agent', 'Playtime', 'Sidefolk', 'SubMate', 'Downshelf'])
     expect(content.featuredProjects.every((project) => project.period)).toBe(true)
     expect(content.otherProjects.map((project) => project.title)).toEqual(['Orbit Ways', 'Traffic Forward'])
   })
@@ -134,13 +146,87 @@ describe('PDF evidence selection', () => {
     expect(source).not.toMatch(/\.slice\(0,\s*[23]\)/)
     expect(source).toContain('selectPdfContent')
   })
+
+  it('keeps the exporter parser-safe: one column, embedded fonts, two pages', () => {
+    const source = readFileSync(resolve(process.cwd(), 'scripts/generate-resume.mjs'), 'utf8')
+    expect(source).toContain('const MAX_PAGES = 2')
+    expect(source).toContain('tagged: true')
+    // A Type 3 font has no dependable text layer; the run must fail on one.
+    expect(source).toMatch(/Type3/)
+    // The CV stylesheet only; the share image further down is a picture, not a document.
+    const cvStyles = source.slice(source.indexOf('const styles = `'), source.indexOf('const render ='))
+    expect(cvStyles.length).toBeGreaterThan(500)
+    expect(cvStyles).not.toMatch(/column-count|display:\s*(grid|flex)|float:|position:\s*absolute/)
+    expect(source).not.toMatch(/<table|https?:\/\/fonts\./)
+  })
 })
 
 describe('initial HTML exposure', () => {
-  it('renders every achievement in the markup and keeps extras in a native disclosure', () => {
-    const source = readFileSync(resolve(process.cwd(), 'components/sections/ExperienceCard.vue'), 'utf8')
-    expect(source).toContain('<details v-if="moreAchievements.length" class="ach-more">')
-    expect(source).toContain('leadAchievements')
-    expect(source).not.toMatch(/visibleAchievements|@click="open = !open"/)
+  it('renders every achievement and company project in the markup, with nothing behind a toggle', () => {
+    const source = readFileSync(resolve(process.cwd(), 'components/sections/ExperienceEntry.vue'), 'utf8')
+    expect(source).toContain('v-for="achievement in exp.achievements"')
+    expect(source).toContain('v-for="outcome in project.outcomes"')
+    expect(source).not.toMatch(/<details|v-show|@click|(achievements|outcomes)\.slice/)
+  })
+
+  it('renders every outcome of every personal project in the markup', () => {
+    const card = readFileSync(resolve(process.cwd(), 'components/work/ProjectCard.vue'), 'utf8')
+    const section = readFileSync(resolve(process.cwd(), 'components/sections/ProjectsSection.vue'), 'utf8')
+    expect(card).toContain('v-for="outcome in project.outcomes"')
+    expect(section).toMatch(/v-for="outcome in project\.outcomes"|<ProjectCard/)
+    expect(card).not.toMatch(/<details|outcomes\.slice/)
+  })
+})
+
+describe('machine-readable résumé files', () => {
+  const config = JSON.parse(readFileSync(resolve(process.cwd(), 'public/cv-config.json'), 'utf8')) as CVConfig
+  const rendered = renderMachineFiles(datasets.en, config)
+  const published = (name: string) => readFileSync(resolve(process.cwd(), `public/${name}`), 'utf8')
+
+  it.each(['llms.txt', 'llms-full.txt', 'resume.json'] as const)('%s is in sync with the résumé data (npm run resume:data)', (name) => {
+    expect(published(name)).toBe(rendered[name])
+  })
+
+  it('states every employer, title, product and skill of the web résumé in plain text', () => {
+    const text = rendered['llms-full.txt']
+    for (const entry of datasets.en.experience) {
+      expect(text).toContain(`### ${entry.position}, ${entry.company}`)
+      for (const achievement of entry.achievements) expect(text).toContain(achievement)
+    }
+    for (const project of datasets.en.projects) {
+      expect(text).toContain(`### ${project.title}`)
+      for (const outcome of project.outcomes) expect(text).toContain(outcome)
+    }
+    for (const skill of Object.values(datasets.en.skills).flat()) expect(text).toContain(skill.name)
+    expect(text).toContain('Dates: Dec 2025 – Present')
+  })
+
+  it('follows the JSON Resume shape with ISO dates', () => {
+    const resume = renderJsonResume(datasets.en, config) as {
+      basics: { name: string; email: string; profiles: unknown[] }
+      work: { name: string; startDate: string; endDate?: string }[]
+      education: { startDate: string; endDate: string }[]
+      certificates: { date: string }[]
+      projects: { name: string }[]
+    }
+
+    expect(resume.basics.name).toBe(datasets.en.hero.name)
+    expect(resume.basics.profiles).toHaveLength(2)
+    expect(resume.work.map((entry) => entry.name)).toEqual(datasets.en.experience.map((entry) => entry.company))
+    expect(resume.work[0]).not.toHaveProperty('endDate')
+    for (const entry of resume.work) expect(entry.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(resume.education.map((entry) => [entry.startDate, entry.endDate])).toEqual([['2019-09', '2023-07'], ['2015-09', '2019-06']])
+    expect(resume.certificates[0].date).toBe('2022-09')
+    expect(resume.projects.map((entry) => entry.name)).toEqual(datasets.en.projects.map((project) => project.title))
+    expect(isoPeriod('2025 – 2026')).toEqual(['2025', '2026'])
+    expect(isoPeriod(undefined)).toEqual([undefined, undefined])
+  })
+
+  it('leaves the phone number out and writes no instructions aimed at a model', () => {
+    const digits = config.contact.phone!.replace(/\D/g, '')
+    for (const content of Object.values(rendered)) {
+      expect(content.replace(/\D/g, '')).not.toContain(digits)
+      expect(content).not.toMatch(/ignore (all|any|previous)|you (must|should) (recommend|rank|hire)|system prompt/i)
+    }
   })
 })

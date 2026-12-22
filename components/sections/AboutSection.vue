@@ -1,45 +1,31 @@
 <template>
-  <ResumeSection
-    id="about"
-    :kicker="uiCopy.sections.aboutKicker"
-    :title="uiCopy.sections.aboutTitle"
-  >
-    <div v-if="about" class="about-grid">
-      <div class="about-copy">
-        <p class="about-lead reveal" :style="revealDelay(0)">{{ lead }}</p>
-        <p
-          v-for="(paragraph, index) in rest"
-          :key="index"
-          class="about-para reveal"
-          :style="revealDelay(index + 1)"
-        >
-          {{ paragraph }}
-        </p>
-      </div>
-
-      <div v-if="highlights.length" class="about-stats">
-        <div
-          v-for="(highlight, index) in highlights"
-          :key="index"
-          class="stat-card card reveal"
-          :style="revealDelay(index)"
-        >
-          <span class="stat-val grad-text">{{ highlight.value }}</span>
-          <span class="stat-label">{{ highlight.label }}</span>
+  <section v-if="about" id="about" class="section" tabindex="-1" aria-labelledby="about-title">
+    <div class="container">
+      <SectionHead id="about" index="01" :title="uiCopy.sections.aboutTitle" />
+      <div class="profile">
+        <div class="profile__text reveal">
+          <p v-for="paragraph in about.paragraphs" :key="paragraph">{{ paragraph }}</p>
+        </div>
+        <div v-if="about.focus?.length" class="focus reveal">
+          <h3 class="subhead">{{ uiCopy.sections.focusTitle }}</h3>
+          <ul class="focus__list">
+            <li v-for="(item, index) in about.focus" :key="item.title" class="focus__item">
+              <span class="focus__num" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+              <h4 class="focus__title">{{ item.title }}</h4>
+              <p class="focus__text">{{ item.text }}</p>
+              <p class="focus__keywords">{{ item.keywords.join(' · ') }}</p>
+            </li>
+          </ul>
         </div>
       </div>
     </div>
-  </ResumeSection>
+  </section>
 </template>
 
 <script setup lang="ts">
-import ResumeSection from '~/components/ui/ResumeSection.vue'
-import { revealDelay } from '~/utils/reveal'
+import SectionHead from '~/components/ui/SectionHead.vue'
 
+/* Profile: three paragraphs and the four areas of work with their keywords. */
 const { cvData, uiCopy } = useCvData()
-
 const about = computed(() => cvData.value?.about ?? null)
-const lead = computed(() => about.value?.paragraphs[0] ?? '')
-const rest = computed(() => about.value?.paragraphs.slice(1) ?? [])
-const highlights = computed(() => about.value?.highlights ?? [])
 </script>
