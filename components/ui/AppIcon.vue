@@ -91,6 +91,26 @@ const ICONS: Record<string, IconDef> = {
   close: {
     children: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
   },
+  'arrow-down': {
+    children: [['path', { d: 'M12 5v14M6 13l6 6 6-6' }]],
+  },
+  rotate: {
+    children: [
+      ['path', { d: 'M4 12a8 8 0 0 1 13.7-5.6L20 8.5' }],
+      ['path', { d: 'M20 4v4.5h-4.5' }],
+      ['path', { d: 'M20 12a8 8 0 0 1-13.7 5.6L4 15.5' }],
+      ['path', { d: 'M4 20v-4.5h4.5' }],
+    ],
+  },
+  check: {
+    children: [['path', { d: 'm5 12.5 4.5 4.5L19 7.5' }]],
+  },
+  copy: {
+    children: [
+      ['rect', { x: 9, y: 9, width: 11, height: 11, rx: 2.5 }],
+      ['path', { d: 'M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15' }],
+    ],
+  },
   'chevron-left': {
     children: [['path', { d: 'm15 6-6 6 6 6' }]],
   },

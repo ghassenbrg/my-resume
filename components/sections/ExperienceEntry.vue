@@ -1,5 +1,5 @@
 <template>
-  <li class="job reveal">
+  <li :id="anchor" class="job reveal" :data-place="place ?? undefined">
     <article class="job__article">
       <header class="job__head">
         <span v-if="exp.logo" class="logo-tile company-logo">
@@ -46,7 +46,7 @@
         <div v-if="exp.projects?.length" class="company-projects">
           <h4 class="subhead">{{ uiCopy.sections.companyProjects }}</h4>
           <ul class="company-projects__grid">
-            <li v-for="project in exp.projects" :key="project.title" class="mini">
+            <li v-for="project in exp.projects" :key="project.title" class="mini" data-fx="spot">
               <h5 class="mini__title">{{ project.title }}</h5>
               <p class="mini__meta">
                 {{ project.role }}<template v-if="project.period"> · {{ project.period }}</template>
@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 import type { Experience } from '~/types/cv'
+import { jobAnchor, placeOf } from '~/composables/usePlaces'
 import { formatDateRange, formatDuration, formatMonthYear } from '~/utils/cvFormat'
 
 /* One employer: title, company, dates, what the role covered, every
@@ -75,6 +76,10 @@ import { formatDateRange, formatDuration, formatMonthYear } from '~/utils/cvForm
 const props = defineProps<{ exp: Experience }>()
 
 const { uiCopy, activeLanguage, referenceDate } = useCvData()
+
+// The id is what the globe and the place pictures link to; the place picks the colour.
+const anchor = computed(() => jobAnchor(props.exp))
+const place = computed(() => placeOf(props.exp.location, uiCopy.value.hero.cities))
 
 const startLabel = computed(() => formatMonthYear(props.exp.startDate, activeLanguage.value))
 const endLabel = computed(() => (props.exp.endDate ? formatMonthYear(props.exp.endDate, activeLanguage.value) : ''))

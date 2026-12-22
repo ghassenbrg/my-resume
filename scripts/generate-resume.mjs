@@ -18,9 +18,9 @@ const config = JSON.parse(await readFile('public/cv-config.json', 'utf8'))
 const MAX_PAGES = 2
 const escape = (value = '') => String(value).replace(/[‐-―]/g, '-').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const labels = {
-  en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education, certification & languages', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
-  fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation, certification & langues', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', cv: 'CV' },
-  jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴・資格・語学', languages: '言語', present: '現在', companyProjects: '主な業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', cv: '職務経歴書', document: '職務経歴書', asOf: '現在' },
+  en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education', certifications: 'Certifications', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
+  fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation', certifications: 'Certifications', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', cv: 'CV' },
+  jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴', certifications: '資格', languages: '語学', present: '現在', companyProjects: '主な業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', cv: '職務経歴書', document: '職務経歴書', asOf: '現在' },
 }
 const locale = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP' }
 const month = (iso, lang) => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' })
@@ -59,21 +59,21 @@ const styles = `${fontFaces}
   a { color: #0f6a5d; text-decoration: none; }
   .nowrap { white-space: nowrap; }
 
-  header { padding-bottom: 8px; border-bottom: 1.6px solid #15171c; }
+  header { padding-bottom: 7px; border-bottom: 1.6px solid #15171c; }
   .doc { font-size: 8.4pt; color: #5c626e; margin-bottom: 2px; }
   h1 { font-size: 23pt; font-weight: 700; line-height: 1.08; letter-spacing: -0.5px; color: #15171c; }
   .title { margin-top: 4px; font-size: 11pt; font-weight: 600; color: #0f6a5d; }
   .contact { margin-top: 5px; font-size: 8.7pt; color: #454a54; }
   .contact a { color: #454a54; }
 
-  h2 { margin: 10px 0 5px; padding-bottom: 2.5px; border-bottom: 0.6px solid #c9cdd3; font-size: 8.4pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0f6a5d; break-after: avoid; }
+  h2 { margin: 8px 0 4px; padding-bottom: 2px; border-bottom: 0.6px solid #c9cdd3; font-size: 8.4pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0f6a5d; break-after: avoid; }
   h3 { font-size: 9.7pt; font-weight: 700; color: #15171c; }
   h3.role { break-after: avoid; }
   .org { font-weight: 400; color: #23272e; }
   .org b { font-weight: 600; }
   h3 .dates { font-weight: 400; color: #5c626e; white-space: nowrap; }
 
-  article { margin-bottom: 6px; }
+  article { margin-bottom: 5px; }
   article:last-child { margin-bottom: 0; }
   p { margin-top: 2.5px; }
   article > h3 + p { margin-top: 2px; }
@@ -88,12 +88,12 @@ const styles = `${fontFaces}
   .skills { break-inside: avoid; }
   .skills p { margin: 0 0 1.5px; }
   .skills b { font-weight: 600; color: #15171c; }
-  .facts p { margin: 0 0 3px; }
+  .facts p { margin: 0 0 2px; }
   .facts b { font-weight: 600; color: #15171c; }
 
   /* French runs about a tenth longer than English. */
   body.fr { font-size: 8.5pt; }
-  body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 8.7pt; line-height: 1.4; }
+  body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 8.6pt; line-height: 1.37; }
   .jp h1 { font-size: 20pt; letter-spacing: 0; }
   .jp h2 { font-size: 9pt; letter-spacing: 0.6px; }
   .jp h3 { font-size: 9.3pt; }
@@ -127,9 +127,9 @@ const render = (lang, d) => {
     const techLine = `<p class="small"><b>${l.technologies}${colon(lang)}</b>${escape(p.technologies.join(sep(lang)))}${links ? ` · ${links}` : ''}</p>`
     return `<article class="project"><h3 class="role">${escape(p.title)}<span class="org"> - ${escape([p.role, p.status].filter(Boolean).join(' · '))}</span>${p.period ? `<span class="dates"> | ${when(p.period)}</span>` : ''}</h3><p>${escape(p.summary)}</p>${bullets(p.outcomes)}${techLine}</article>`
   }).join('')
-  // Other personal projects are named with their link only; the website describes them.
+  // Other personal projects get one line: name, main tools and link. The website describes them.
   const otherProjects = content.otherProjects.length
-    ? `<p class="small"><b>${l.more}${colon(lang)}</b>${content.otherProjects.map(p => `${escape(p.title)}${paren([p.link, p.repo].filter(Boolean).map(link).join(' · '), lang)}`).join(sep(lang))}</p>`
+    ? `<p class="small"><b>${l.more}${colon(lang)}</b>${content.otherProjects.map(p => `${escape(p.title)}${paren([escape((p.technologies ?? []).join(sep(lang))), ...[p.link, p.repo].filter(Boolean).map(link)].filter(Boolean).join(' · '), lang)}`).join(sep(lang))}</p>`
     : ''
 
   const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${sep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
@@ -137,22 +137,26 @@ const render = (lang, d) => {
   const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(sep(lang))
 
   // Skills come before the experience: recruiters and keyword screens read
-  // the first third of page one most closely.
+  // the first third of page one most closely. Education, certifications and
+  // languages each get their own standard heading, which parsers look for.
   const body = keep(`${header}
     <h2>${l.summary}</h2><p>${escape(content.profile)}</p>
     <h2>${l.skills}</h2><div class="skills">${skills}</div>
     <h2>${l.experience}</h2>${experience}
     <h2>${l.projects}</h2>${projects}${otherProjects}
-    <h2>${l.education}</h2><div class="facts">${education}${certifications}<p><b>${l.languages}${colon(lang)}</b>${languages}</p></div>`, lang)
+    <h2>${l.education}</h2><div class="facts">${education}</div>
+    <h2>${l.certifications}</h2><div class="facts">${certifications}</div>
+    <h2>${l.languages}</h2><div class="facts"><p>${languages}</p></div>`, lang)
 
   const keywords = content.skills.flatMap(s => s.names).join(', ')
   return `<!doctype html><html lang="${lang === 'jp' ? 'ja' : lang}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
-// The share image uses the site's own type and colours (assets/fonts).
+// The share image uses the site's own type and colours (assets/fonts) and the
+// still picture of the hero globe (scripts/globe/capture-posters.mjs).
 const renderShareImage = (d) => {
   const assets = pathToFileURL(resolve('assets/fonts')).href
-  const photo = pathToFileURL(resolve(`public${config.photo}`)).href
+  const globe = pathToFileURL(resolve('public/globe/poster-tall-light.webp')).href
   const products = d.projects.filter(p => p.featured).map(p => escape(p.title)).join(' · ')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
     @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${assets}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
@@ -161,22 +165,23 @@ const renderShareImage = (d) => {
     @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('${assets}/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
     * { box-sizing: border-box; margin: 0; }
     body { width: 1200px; height: 630px; overflow: hidden; background: #f5f3ee; color: #15171c; font-family: 'Inter', Arial, sans-serif; }
-    .glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(15, 106, 93, 0.2), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(160, 106, 16, 0.13), transparent 70%); }
-    .wrap { position: relative; display: grid; grid-template-columns: 1fr 330px; gap: 56px; align-items: center; height: 630px; padding: 0 76px; }
+    .glow { position: absolute; inset: 0; background: radial-gradient(60% 80% at 100% 0%, rgba(15, 106, 93, 0.22), transparent 70%), radial-gradient(40% 60% at 0% 0%, rgba(160, 106, 16, 0.14), transparent 70%), radial-gradient(40% 50% at 55% 110%, rgba(43, 95, 169, 0.13), transparent 70%), radial-gradient(30% 40% at 100% 100%, rgba(185, 69, 43, 0.12), transparent 70%); }
+    .wrap { position: relative; display: grid; grid-template-columns: 1fr 380px; gap: 52px; align-items: center; height: 630px; padding: 0 70px; }
     .kicker { font-family: 'Plex Mono', monospace; font-size: 19px; letter-spacing: 2.4px; color: #454a54; }
     h1 { margin: 26px 0 16px; font-family: 'Newsreader', Georgia, serif; font-size: 96px; font-weight: 500; line-height: 0.96; letter-spacing: -2.6px; }
-    h2 { font-family: 'Newsreader', Georgia, serif; font-size: 37px; font-style: italic; font-weight: 400; color: #0f6a5d; letter-spacing: -0.4px; text-wrap: balance; }
+    h2 { width: fit-content; padding-right: 6px; font-family: 'Newsreader', Georgia, serif; font-size: 37px; font-style: italic; font-weight: 400; letter-spacing: -0.4px; background: linear-gradient(95deg, #0f6a5d 10%, #2b5fa9 62%, #6a4bb0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .products { margin-top: 34px; padding-top: 22px; border-top: 1.5px solid #cbc7bb; font-size: 21px; line-height: 1.5; color: #454a54; }
     .products b { display: block; margin-bottom: 4px; font-family: 'Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 2px; color: #676c78; }
     .site { margin-top: 20px; font-size: 22px; font-weight: 600; }
-    img { width: 330px; height: 412px; object-fit: cover; border-radius: 30px; box-shadow: 0 0 0 1px rgba(21, 23, 28, 0.08), 0 40px 70px -34px rgba(21, 23, 28, 0.5); }
+    .globe { width: 380px; height: 403px; border-radius: 34px; overflow: hidden; background: radial-gradient(90% 70% at 80% 0%, rgba(43, 95, 169, 0.12), transparent 70%), linear-gradient(165deg, #faf9f5, #efece4); box-shadow: 0 0 0 1px rgba(21, 23, 28, 0.08), 0 40px 70px -34px rgba(21, 23, 28, 0.45); }
+    .globe img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
   </style></head><body><div class="glow"></div><div class="wrap"><div>
     <p class="kicker">${escape(d.hero.title.toUpperCase())} · ${escape(d.hero.location.toUpperCase())}</p>
     <h1>${escape(d.hero.name).replace(' ', '<br>')}</h1>
     <h2>${escape(d.hero.headline)}</h2>
     <p class="products"><b>PRODUCTS</b>${products}</p>
     <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
-  </div><img src="${photo}" alt=""></div></body></html>`
+  </div><div class="globe"><img src="${globe}" alt=""></div></div></body></html>`
 }
 
 // Playwright's own Chromium when it is installed, otherwise the local Chrome.

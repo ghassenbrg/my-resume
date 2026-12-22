@@ -17,8 +17,14 @@ import AppIcon from '~/components/ui/AppIcon.vue'
 const { uiCopy } = useCvData()
 const show = ref(false)
 
+// Shown only while scrolling back up, so it never sits on the text being read.
+let lastY = 0
 const onScroll = () => {
-  show.value = window.scrollY > 700
+  const y = window.scrollY
+  if (y < 700) show.value = false
+  else if (y < lastY - 4) show.value = true
+  else if (y > lastY + 4) show.value = false
+  lastY = y
 }
 
 const scrollToTop = () => {

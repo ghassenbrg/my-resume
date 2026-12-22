@@ -99,7 +99,6 @@ const structuredData = computed(() => {
         url: `${siteUrl.value}/`,
         jobTitle: data.hero.title,
         description: data.hero.tagline,
-        ...(cvConfig.value?.photo ? { image: absolute(cvConfig.value.photo) } : {}),
         address: { '@type': 'PostalAddress', addressLocality: data.hero.location },
         ...(current ? { worksFor: { '@type': 'Organization', name: current.company } } : {}),
         ...(sameAs.length ? { sameAs } : {}),
@@ -132,10 +131,14 @@ useSeoMeta({
   twitterImage: () => ogImage.value,
 })
 
+const { theme } = useTheme()
+
 useHead(() => ({
   htmlAttrs: {
     lang: htmlLang.value,
   },
+  // Colours the browser's own bars to match the page.
+  meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#0d0f13' : '#f5f3ee' }],
   link: [
     { rel: 'canonical', href: canonicalUrl.value },
     ...availableLanguages.value.map(({ code }) => ({
@@ -163,7 +166,7 @@ useHead(() => ({
       // Apply the saved theme before paint to avoid a flash of the wrong theme.
       key: 'theme-init',
       innerHTML:
-        "(function(){try{var t=localStorage.getItem('cv-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();",
+        "(function(){var t=null;try{t=localStorage.getItem('cv-theme');}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':null;}if(t){document.documentElement.setAttribute('data-theme',t);}})();",
       tagPosition: 'head',
     },
   ],

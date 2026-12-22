@@ -1,39 +1,39 @@
 {
   "meta": {
-    "title": "Ghassen Bargougui | Application Engineer — Java et plateformes cloud",
-    "description": "Application Engineer au Japon, avec sept ans d’expérience dans les logiciels financiers. API Java, déploiement cloud, performance et projets personnels."
+    "title": "Ghassen Bargougui | Application Engineer — Backend Java et plateformes cloud",
+    "description": "Application Engineer chez Rakuten à Fukuoka, au Japon. Sept ans de développement backend Java dans la banque, l’assurance et les paiements par carte : API, migration cloud et tests de performance."
   },
   "hero": {
     "name": "Ghassen Bargougui",
     "title": "Application Engineer",
-    "headline": "Ingénierie applicative Java et plateformes cloud",
+    "headline": "Ingénierie backend Java et plateformes cloud",
     "location": "Fukuoka, Japon",
-    "tagline": "Je développe et modernise des applications Java et les plateformes cloud sur lesquelles elles s’exécutent. Chez Rakuten, je travaille sur des systèmes financiers, avec des activités de développement applicatif, de migration cloud, de tests de performance et d’observabilité.",
+    "tagline": "Je développe et modernise des services backend Java pour la banque, l’assurance et les paiements par carte. Chez Rakuten, je contribue à la migration de systèmes financiers vers le cloud : je conçois les déploiements, je les teste en charge et je rends les problèmes de production plus faciles à tracer.",
     "phone": "+81 70 8502 9039"
   },
   "about": {
     "paragraphs": [
-      "Je suis Application Engineer, avec sept ans d’expérience Java et full-stack en Tunisie, au Luxembourg et au Japon. J’ai travaillé dans la banque, l’assurance et les paiements par carte, de l’analyse des besoins métier et la conception d’API au déploiement et à la résolution des problèmes de performance.",
+      "Je suis Application Engineer, avec sept ans d’expérience backend Java et full-stack en Tunisie, au Luxembourg et au Japon. J’ai travaillé dans la banque, l’assurance et les paiements par carte, de l’analyse des besoins métier et la conception d’API au déploiement et à la résolution des problèmes de performance.",
       "Chez Rakuten, je contribue au pilotage de travaux de migration cloud aux côtés de mon responsable et du chef de projet, en coordination avec les équipes de développement, d’infrastructure, CI/CD et sécurité. Je conçois des évolutions applicatives et d’infrastructure, je valide des déploiements, j’analyse les problèmes de performance et j’améliore la journalisation. J’automatise aussi les builds et les déploiements locaux pour faciliter la mise en place des environnements de développement de l’équipe.",
       "En dehors du travail, je conçois, développe et publie des produits de bout en bout : Pockito, une application de gestion des finances personnelles et partagées ; Slide Agent, un moteur open source de génération de présentations PowerPoint éditables ; Playtime, une collection de jeux pour iPhone disponible sur l’App Store ; Sidefolk, un compagnon de bureau pour macOS ; et les extensions Chrome SubMate et Downshelf."
     ],
-    "profile": "Application Engineer avec sept ans d’expérience Java et full-stack dans la banque, l’assurance et les paiements par carte, en Tunisie, au Luxembourg et au Japon. Développement et modernisation de services, conception d’API et déploiement cloud. Une pratique qui associe développement, analyse des performances, automatisation des livraisons et coordination entre équipes. Conception, développement et publication de produits personnels de bout en bout, dont un moteur PowerPoint open source sur npm et une application iPhone sur l’App Store.",
+    "profile": "Application Engineer avec sept ans d’expérience backend Java et full-stack dans la banque, l’assurance et les paiements par carte (Tunisie, Luxembourg, Japon). Chez Rakuten, je développe des services Java et je contribue au pilotage d’une migration cloud aux côtés de mon responsable et du chef de projet : conception des déploiements, tests de performance et observabilité. Je livre aussi mes propres produits de bout en bout, d’une application de gestion des finances reposant sur Spring Boot et Kubernetes à une application iPhone sur l’App Store.",
     "highlights": [
       {
         "value": "7",
-        "label": "Ans dans les logiciels financiers"
+        "label": "Ans d’ingénierie Java dans la banque, l’assurance et les paiements par carte"
       },
       {
         "value": "3",
-        "label": "Pays : Tunisie, Luxembourg, Japon"
+        "label": "Pays d’exercice : Tunisie, Luxembourg, Japon"
       },
       {
         "value": "6",
-        "label": "Produits personnels développés de bout en bout"
+        "label": "Produits personnels développés de bout en bout, sur l’App Store, npm et le Chrome Web Store"
       },
       {
         "value": "OCP",
-        "label": "Oracle Certified Professional, Java SE 11"
+        "label": "Oracle Certified Professional, Java SE 11 Developer"
       }
     ],
     "focus": [
@@ -43,10 +43,10 @@
         "keywords": [
           "Java",
           "Spring Boot",
-          "Helidon",
-          "MicroProfile",
+          "Spring Batch",
           "Hibernate",
-          "OpenAPI"
+          "OpenAPI",
+          "Microservices"
         ]
       },
       {
@@ -86,7 +86,7 @@
     ]
   },
   "skills": {
-    "Ingénierie applicative Java": [
+    "Ingénierie Java & backend": [
       {
         "name": "Java",
         "icon": "java",
@@ -98,12 +98,8 @@
         "highlight": true
       },
       {
-        "name": "Helidon",
-        "icon": "helidon"
-      },
-      {
-        "name": "MicroProfile",
-        "icon": "java"
+        "name": "Spring Batch",
+        "icon": "spring"
       },
       {
         "name": "Hibernate",
@@ -118,8 +114,24 @@
         "icon": "openapi"
       },
       {
+        "name": "Microservices",
+        "icon": "api"
+      },
+      {
+        "name": "Camunda BPM",
+        "icon": "camunda"
+      },
+      {
         "name": "Maven",
         "icon": "maven"
+      },
+      {
+        "name": "Helidon",
+        "icon": "helidon"
+      },
+      {
+        "name": "MicroProfile",
+        "icon": "java"
       }
     ],
     "Déploiement cloud & CI/CD": [
@@ -205,6 +217,10 @@
         "icon": "typescript"
       },
       {
+        "name": "JavaScript",
+        "icon": "javascript"
+      },
+      {
         "name": "Vue.js",
         "icon": "vuejs"
       },
@@ -219,10 +235,6 @@
       {
         "name": "Flutter",
         "icon": "flutter"
-      },
-      {
-        "name": "Dart",
-        "icon": "dart"
       },
       {
         "name": "Swift",
@@ -277,15 +289,15 @@
       "location": "Fukuoka, Japon",
       "startDate": "2025-12-01",
       "logo": "rakuten_logo.png",
-      "description": "Développement d’applications financières et d’infrastructures cloud. Contribution au pilotage de la migration cloud aux côtés de mon responsable et du chef de projet, en coordination avec les équipes d’ingénierie.",
+      "description": "Développement d’applications Java pour des systèmes financiers et contribution au pilotage de leur migration cloud aux côtés de mon responsable et du chef de projet, en coordination avec les équipes de développement, d’infrastructure, CI/CD et sécurité.",
       "achievements": [
-        "Modernisation de services Java, résolution des problèmes de dépendances et de compatibilité, mise à jour des tests et documentation de la passation.",
-        "Conception et validation de déploiements cloud, notamment le réseau, la configuration des ressources et les plans de repli, avec les équipes infrastructure et sécurité.",
-        "Tests de performance avec k6 et JMeter, analyse des goulots d’étranglement et amélioration de la conception applicative ou de l’allocation des ressources selon les résultats.",
-        "Amélioration de la journalisation applicative structurée et de la gestion des traces pour faciliter la supervision et le diagnostic.",
-        "Développement d’API Java et d’intégrations entre services, notamment la gestion des sessions et les échanges entre composants applicatifs.",
-        "Automatisation des builds et des déploiements locaux pour rendre la mise en place des environnements de développement reproductible et plus simple pour l’équipe.",
-        "Mise en place de pipelines CI/CD et collaboration avec les équipes partenaires pour résoudre les problèmes de déploiement et de connectivité, revoir les conceptions et fiabiliser les livraisons."
+        "Développement d’API REST Java et d’intégrations entre services, notamment la gestion des sessions.",
+        "Modernisation de services Java : résolution des problèmes de dépendances et de compatibilité, mise à jour des tests et documentation de la passation.",
+        "Conception et validation des déploiements cloud des services migrés, couvrant le réseau, la configuration des ressources et les plans de repli, avec les équipes infrastructure et sécurité.",
+        "Tests de charge des services avec k6 et JMeter, analyse des goulots d’étranglement et ajustement de la conception applicative ou de l’allocation des ressources selon les résultats.",
+        "Refonte des journaux applicatifs et de trace en sortie structurée, pour faciliter la supervision et le diagnostic des problèmes de production.",
+        "Mise en place de pipelines CI/CD et résolution des problèmes de déploiement et de connectivité avec les équipes partenaires.",
+        "Automatisation des builds et des déploiements locaux, pour que chaque membre de l’équipe mette en place son environnement de développement de la même manière à chaque fois."
       ],
       "technologies": [
         "Java",
@@ -314,11 +326,11 @@
       "startDate": "2025-02-01",
       "endDate": "2025-11-30",
       "logo": "sogeti_logo.png",
-      "description": "Développement et maintenance d’applications de banque de détail en mission chez BGL BNP Paribas.",
+      "description": "Développement et maintenance d’applications Java et Angular pour la banque de détail.",
       "achievements": [
-        "Mise en œuvre des workflows de mandats clients, des traitements Spring Batch aux écrans Angular Material, avec des services Spring Boot.",
-        "Développement d’API REST et de couches de persistance avec Hibernate, PostgreSQL et Oracle.",
-        "Automatisation des builds et des déploiements avec Maven et Jenkins ; maintenance des tests unitaires, contrôles SonarQube et revues de code."
+        "Mise en œuvre de bout en bout des workflows de mandats clients : traitements Spring Batch, services Spring Boot et écrans Angular Material.",
+        "Développement d’API REST et de couches de persistance Hibernate sur PostgreSQL et Oracle.",
+        "Automatisation des builds et des déploiements avec Maven et Jenkins ; maintenance des tests unitaires et des contrôles SonarQube, et revues de code entre pairs."
       ],
       "technologies": [
         "Java",
@@ -349,9 +361,9 @@
       "logo": "cbtw_logo.png",
       "description": "Développement d’applications web full-stack et modernisation de services Java avec Spring Boot, Angular et PostgreSQL.",
       "achievements": [
-        "Refactorisation de composants applicatifs monolithiques en microservices.",
-        "Développement et documentation d’API REST d’intégration, avec prise en compte du versionnement et des exigences de sécurité.",
-        "Automatisation des déploiements avec Jenkins et Docker, réduisant les étapes manuelles de livraison."
+        "Refactorisation de composants d’une application monolithique en microservices Spring Boot.",
+        "Développement et documentation d’API REST versionnées pour l’intégration de services, conformément aux exigences de sécurité.",
+        "Réduction des étapes manuelles de livraison grâce à l’automatisation des déploiements avec Jenkins et Docker."
       ],
       "technologies": [
         "Java",
@@ -389,12 +401,12 @@
       "startDate": "2019-10-01",
       "endDate": "2024-08-31",
       "logo": "vermeg_logo.png",
-      "description": "Évolution de Software Developer à Analyst Developer, associant développement backend pour l’assurance et la finance, analyse des besoins et conception de solutions.",
+      "description": "Évolution de Software Developer à Analyst Developer : développement backend d’applications d’assurance et de finance, puis analyse des besoins, conception de solutions et pilotage d’une migration de workflows vers Camunda BPM.",
       "achievements": [
-        "Traduction des besoins métier en conceptions backend et contrats d’API, avec les équipes métier, architecture et framework.",
+        "Traduction des besoins métier en conceptions backend et contrats d’API, avec les équipes métier, architecture et framework, documentés par des diagrammes de séquence UML.",
         "Amélioration des temps de réponse des API par l’optimisation des requêtes et la mise en cache.",
-        "Documentation des solutions par des diagrammes UML et de séquence, et coordination des décisions de conception entre équipes.",
-        "Mise en œuvre de l’authentification et du contrôle d’accès par rôles avec Keycloak ; maintenance des pipelines CI/CD et des procédures de retour arrière."
+        "Mise en œuvre de l’authentification et du contrôle d’accès par rôles (RBAC) avec Keycloak.",
+        "Maintenance des pipelines CI/CD et des procédures de retour arrière."
       ],
       "technologies": [
         "Java",
@@ -511,7 +523,7 @@
             "index": 0,
             "outcomes": [
               0,
-              2
+              1
             ]
           },
           {
@@ -538,11 +550,11 @@
       "role": "Créateur & ingénieur full-stack",
       "status": "En production · usage privé",
       "platforms": "iPhone · Web · assistants IA (MCP)",
-      "summary": "Application de gestion de l’argent pour une personne ou un foyer : dépenses personnelles et partagées, factures et voyages, sur iPhone et sur le web, avec un assistant qui répond à des questions sur vos propres données.",
+      "summary": "Application de gestion des finances pour une personne ou un foyer, en production : une API Spring Boot sur Kubernetes, des clients Flutter (iPhone) et Nuxt (web), et une interface MCP pour les assistants IA.",
       "outcomes": [
-        "Développement de clients Flutter et Nuxt et d’un backend Spring Boot, avec une logique métier commune aux interfaces REST et MCP.",
+        "Développement d’un backend Spring Boot qui sert les clients Flutter et Nuxt en REST et les assistants IA via MCP, à partir de la même logique métier.",
         "Intégration de l’authentification Keycloak, de la découverte OAuth pour les clients MCP et de notifications événementielles avec Redis Streams.",
-        "Automatisation des déploiements et retours arrière Kubernetes, avec tests automatisés et contrôles de livraison de bout en bout.",
+        "Automatisation du déploiement et du retour arrière Kubernetes, conditionnés par des tests automatisés et des contrôles de livraison de bout en bout.",
         "Ajout d’un assistant intégré qui répond en langage courant à des questions sur les comptes, avec graphiques et tableaux, et d’un serveur MCP permettant à ChatGPT et Claude d’utiliser les mêmes données.",
         "Conception d’espaces partagés avec factures récurrentes, règlements entre membres et voyages multidevises ; interface en anglais, français, japonais et arabe, avec affichage de droite à gauche."
       ],
@@ -645,8 +657,8 @@
       ],
       "pdf": {
         "outcomes": [
-          0,
-          2
+          2,
+          3
         ]
       },
       "images": [
@@ -711,9 +723,9 @@
       "role": "Créateur & développeur",
       "status": "Disponible sur l’App Store",
       "platforms": "iPhone · Android en développement",
-      "summary": "Collection gratuite de 36 jeux et casse-têtes pour iPhone, à jouer seul, à deux sur le même téléphone, à proximité en Wi-Fi ou en ligne avec un ami.",
+      "summary": "Application iPhone sur l’App Store : 36 jeux et casse-têtes, à jouer seul, à deux sur le même téléphone, à proximité en Wi-Fi ou en ligne avec un ami.",
       "outcomes": [
-        "Publication de 36 jeux en 10 langues sur l’App Store, dont les jeux de cartes tunisiens Chkobba et Rami ; 19 jeux se jouent à deux sur un même téléphone.",
+        "Publication sur l’App Store en 10 langues, avec notamment les jeux de cartes tunisiens Chkobba et Rami ; 19 des jeux se jouent à deux sur un même téléphone.",
         "Logique de jeu écrite dans un package Swift commun à l’application SwiftUI et à un client Android en développement, où elle est compilée nativement et reliée à Jetpack Compose par JNI.",
         "Jeu à proximité via Bonjour, sans compte, et jeu en ligne via un relais WebSocket SwiftNIO qui transmet des messages scellés qu’il ne peut pas lire."
       ],
@@ -796,9 +808,9 @@
       "role": "Créateur & développeur",
       "status": "Versions de test publiques · code source consultable",
       "platforms": "macOS (Apple silicon)",
-      "summary": "Compagnon de bureau pour macOS qui conserve notes, rappels et surveillances sur votre Mac, et offre aux agents de code IA un moyen sûr de vous joindre.",
+      "summary": "Compagnon de bureau natif pour macOS : notes, rappels et surveillances qui signalent les changements de pages web, de fichiers et de commandes, avec un serveur MCP intégré qui permet aux agents de code IA de vous joindre selon des règles d’approbation fixes.",
       "outcomes": [
-        "Application Swift native, avec notes, rappels et surveillances de pages web, de fichiers et de commandes stockés localement dans SQLite, sans compte ni télémétrie.",
+        "Application Swift native, avec notes, rappels et surveillances des changements de pages web, de fichiers et de commandes stockés localement dans SQLite, sans compte ni télémétrie.",
         "Serveur MCP intégré permettant aux agents IA de laisser des notes, créer des rappels et poser des questions, avec règles d’approbation fixes, historique des actions et annulation.",
         "Galerie de modules signés (compagnons, extensions, thèmes) avec exécution des extensions en bac à sable, et pipeline GitHub Actions livrant des versions signées et notarisées."
       ],
@@ -872,7 +884,7 @@
       "platforms": "Chrome sur ordinateur",
       "summary": "Extension Chrome de traduction des sous-titres sur Netflix, TVer et Prime Video, en local ou via des fournisseurs cloud facultatifs.",
       "outcomes": [
-        "Traduction sur l’appareil et cache local via l’API Translator de Chrome, sans serveur dédié ni compte utilisateur.",
+        "Traduction sur l’appareil et cache local via la Translator API de Chrome, sans serveur dédié ni compte utilisateur.",
         "Conception d’un cœur commun de traitement des sous-titres, avec adaptateurs par plateforme et affichage synchronisé en plein écran.",
         "Ajout de fournisseurs cloud facultatifs utilisant la clé API de l’utilisateur ; interface en anglais, japonais, français et arabe, avec prise en charge de l’écriture de droite à gauche."
       ],
@@ -930,7 +942,7 @@
       "platforms": "Chrome sur ordinateur",
       "summary": "Extension Chrome qui range chaque téléchargement dans le bon dossier, à l’aide de règles ordonnées que l’on peut tester avant de les appliquer.",
       "outcomes": [
-        "Moteur de règles associant les téléchargements par site, chemin d’URL, nom ou type de fichier, avec jokers et variables de dossier comme {domain} et {year}.",
+        "Moteur de règles associant les téléchargements par site, chemin d’URL, nom ou type de fichier, avec jokers et variables de dossier.",
         "Testeur de téléchargement indiquant quelle règle s’applique et pourquoi, avec avertissements et correction en un clic pour les règles qui ne peuvent jamais s’appliquer.",
         "Extension sans dépendance : modules JavaScript natifs, trois permissions, aucune requête réseau ni mesure d’audience, et un moteur de règles partagé couvert par node:test."
       ],

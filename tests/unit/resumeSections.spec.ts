@@ -116,15 +116,58 @@ describe('section implementation guards', () => {
     expect(frame).toContain(':alt="image.alt"')
   })
 
-  it('drives the hero from the data-driven tagline, headline and portrait', () => {
+  it('drives the hero from the data-driven tagline and headline, with the globe in place of a portrait', () => {
     const source = readSource('components/sections/HeroSection.vue')
 
     expect(source).toContain('hero.tagline')
     expect(source).toContain('hero.headline')
-    expect(source).toContain('uiCopy.hero.portraitAlt')
     expect(source).toContain('uiCopy.actions.downloadCV')
-    // The page no longer runs a canvas animation behind the name.
+    expect(source).toContain('<HeroGlobe')
+    // No portrait, and the 3D scene stays inside its own component.
+    expect(source).not.toMatch(/photo|portrait/i)
     expect(source).not.toContain('<canvas')
+    // Shortcuts to the product write-ups come from the data.
+    expect(source).toContain('`#work-${product.slug}`')
+  })
+
+  it('keeps the globe optional: a still picture first, three.js on demand, places as real buttons', () => {
+    const source = readSource('components/hero/HeroGlobe.vue')
+
+    // The server renders pictures; the scene is fetched in the browser only.
+    expect(source).toContain('/globe/poster-tall-${tone}.webp')
+    expect(source).toContain("import('~/utils/globe/scene')")
+    expect(source).not.toMatch(/^import .* from 'three'/m)
+    // Respect Save-Data and reduced motion; fall back when WebGL fails.
+    expect(source).toContain('saveData')
+    expect(source).toContain('prefers-reduced-motion: reduce')
+    expect(source).toContain('onContextLost')
+    // The canvas is decoration; the place buttons and their caption are content.
+    expect(source).toMatch(/<figure[\s\S]*?aria-hidden="true"/)
+    expect(source).toContain(':aria-pressed="selected === item.city"')
+    expect(source).toContain('aria-live="polite"')
+    expect(source).toContain('shown.employers')
+  })
+
+  it('derives the places from the experience entries and links them to their roles', () => {
+    const places = readSource('composables/usePlaces.ts')
+    const about = readSource('components/sections/AboutSection.vue')
+    const entry = readSource('components/sections/ExperienceEntry.vue')
+
+    expect(places).toContain('cvData.value?.experience')
+    expect(about).toContain('usePlaces()')
+    expect(about).toContain(':href="`#${place.anchor}`"')
+    // The illustrations are decoration: empty alt text, loaded lazily.
+    expect(about).toMatch(/\/art\/\$\{place\.city\}-768\.webp[\s\S]*?alt=""[\s\S]*?loading="lazy"/)
+    expect(entry).toContain(':id="anchor"')
+  })
+
+  it('renders skills as plain text on the server and adds the where-used buttons in the browser', () => {
+    const source = readSource('components/sections/SkillsSection.vue')
+
+    expect(source).toContain('v-if="ready && usesOf(skill.name).length"')
+    expect(source).toContain('<span v-else class="chip"')
+    expect(source).toContain(':aria-expanded="open === skill.name"')
+    expect(source).toMatch(/onMounted\(\(\) => \{\s*ready\.value = true/)
   })
 
   it('composes the page with the combined credentials section in design order', () => {

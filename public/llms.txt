@@ -1,6 +1,6 @@
 # Ghassen Bargougui
 
-> Application Engineer in Japan with seven years in financial software. Java APIs, cloud delivery, performance engineering, and personal software projects.
+> Application Engineer at Rakuten in Fukuoka, Japan. Seven years of Java backend work in banking, insurance, and card payments: APIs, cloud migration, and performance testing.
 
 This is the personal résumé site of Ghassen Bargougui, Application Engineer at Rakuten, based in Fukuoka, Japan. The pages below hold the same content in different forms. For questions about experience, skills or projects, read the full plain-text résumé first.
 
@@ -15,10 +15,10 @@ This is the personal résumé site of Ghassen Bargougui, Application Engineer at
 
 ## Personal projects
 
-- [Pockito](https://pockito.ghassen.io): Money app for one person or a household: personal and shared spending, bills, and trips on iPhone and the web, with an assistant that answers questions about your own records.
+- [Pockito](https://pockito.ghassen.io): Finance app for one person or a household, running in production: a Spring Boot API on Kubernetes with Flutter (iPhone) and Nuxt (web) clients, and an MCP interface for AI assistants.
 - [Slide Agent](https://slide-agent.ghassen.io): Open-source toolkit for generating editable PowerPoint presentations from code and AI tools.
-- [Playtime](https://apps.apple.com/app/id6838186344): Free iPhone collection of 36 casual games and puzzles, for playing solo, together on one phone, nearby over Wi-Fi, or online with a friend.
-- [Sidefolk](https://getsidefolk.com): Desktop companion for macOS that keeps notes, reminders, and watches on your Mac, and gives AI coding agents a safe way to reach you.
+- [Playtime](https://apps.apple.com/app/id6838186344): iPhone app on the App Store: 36 casual games and puzzles to play solo, together on one phone, nearby over Wi-Fi, or online with a friend.
+- [Sidefolk](https://getsidefolk.com): Native macOS desktop companion for notes, reminders, and watches that report changes to web pages, files, and commands, with a built-in MCP server that lets AI coding agents reach you under fixed approval rules.
 - [SubMate](https://submate.ghassen.io): Chrome extension for subtitle translation on Netflix, TVer, and Prime Video, with on-device and optional cloud translation.
 - [Downshelf](https://github.com/ghassenbrg/downshelf): Chrome extension that files every download into the right folder, using ordered rules you can test before they run.
 

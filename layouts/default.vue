@@ -18,7 +18,7 @@ import AppBackToTop from '~/components/layout/AppBackToTop.vue'
 import ScreenshotViewer from '~/components/work/ScreenshotViewer.vue'
 
 const { uiCopy, activeLanguage, cvData, cvConfig, loadConfig } = useCvData()
-const { theme, setTheme, hasStoredPreference } = useTheme()
+const { theme, hasStoredPreference } = useTheme()
 const { revealVersion } = useRevealController()
 
 // Re-scan reveal targets when the rendered content changes (data arrives,
@@ -28,19 +28,16 @@ useRevealObserver(
     `${activeLanguage.value}-${theme.value}-${cvData.value ? '1' : '0'}-${revealVersion.value}`,
 )
 
-// Load shared config and, for first-time visitors with no saved preference,
-// honor the config's default theme.
-//
-// Note: the pre-paint script (app.vue) reads only localStorage, and the config
-// is fetched client-side, so a *non-light* config default would apply one frame
-// after first paint (a brief light→dark flash on a visitor's very first load
-// only). The shipped default is "light", which matches the stylesheet default,
-// so there is no flash in practice.
+// Load the shared config after the first paint.
+usePointerFx()
+
 onMounted(async () => {
   await loadConfig()
 
-  if (!hasStoredPreference.value && cvConfig.value) {
-    setTheme(cvConfig.value.theme.default)
+  // Without a saved choice the system setting decides (see useTheme); a dark
+  // default in the config still applies, but is not recorded as a choice.
+  if (!hasStoredPreference.value && cvConfig.value?.theme.default === 'dark') {
+    theme.value = 'dark'
   }
 })
 </script>

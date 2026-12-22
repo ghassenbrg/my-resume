@@ -166,7 +166,6 @@ export const renderJsonResume = (data, config) => {
     basics: {
       name: data.hero.name,
       label: `${data.hero.title} | ${data.hero.headline}`,
-      ...(config.photo ? { image: `${site}${config.photo}` } : {}),
       email: config.contact.email,
       url: `${site}/`,
       summary: data.about.profile ?? data.about.paragraphs[0],

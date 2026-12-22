@@ -10,7 +10,8 @@
         <span class="brand__name">{{ name }}</span>
       </a>
 
-      <nav class="topnav" :aria-label="uiCopy.a11y.primaryNav">
+      <nav ref="navRef" class="topnav" :class="{ 'topnav--pill': pill.ready }" :aria-label="uiCopy.a11y.primaryNav">
+        <span class="topnav__pill" aria-hidden="true" :style="pillStyle"></span>
         <a
           v-for="id in navIds"
           :key="id"
@@ -42,7 +43,13 @@
           </a>
         </nav>
 
-        <button class="icon-button" type="button" :aria-label="uiCopy.a11y.toggleTheme" @click="toggleTheme">
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="uiCopy.a11y.toggleTheme"
+          :aria-pressed="theme === 'dark'"
+          @click="toggleTheme"
+        >
           <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="17" />
         </button>
 
@@ -133,6 +140,7 @@ const scrolled = ref(false)
 const menuOpen = ref(false)
 const activeSection = ref<string>('hero')
 const barRef = ref<HTMLElement | null>(null)
+const navRef = ref<HTMLElement | null>(null)
 const menuRef = ref<HTMLElement | null>(null)
 const toggleRef = ref<HTMLButtonElement | null>(null)
 const trackedSections = new Set<string>()
@@ -164,6 +172,25 @@ const onMobileCvClick = () => {
   toggleRef.value?.focus()
   trackFollowUpClick(uiCopy.value.actions.downloadCV, cvLink.value)
 }
+
+/* One highlight slides between the section links instead of each link
+ * switching its own background. */
+const pill = reactive({ left: 0, width: 0, shown: false, ready: false })
+const pillStyle = computed(() => ({
+  width: `${pill.width}px`,
+  transform: `translateX(${pill.left}px)`,
+  opacity: pill.shown ? 1 : 0,
+}))
+const placePill = () => {
+  const active = navRef.value?.querySelector<HTMLElement>('.topnav__link.is-active')
+  pill.shown = Boolean(active)
+  if (active) {
+    pill.left = active.offsetLeft
+    pill.width = active.offsetWidth
+  }
+  pill.ready = true
+}
+watch([activeSection, activeLanguage], () => void nextTick(placePill))
 
 // Hysteresis keeps the bar background from flickering around one threshold.
 const SCROLL_ON = 48
@@ -249,6 +276,7 @@ const onResize = () => {
     menuOpen.value = false
   }
   updateActiveSection()
+  placePill()
 }
 
 onMounted(() => {
@@ -258,6 +286,9 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
   window.addEventListener('keydown', onKeydown)
+  void nextTick(placePill)
+  // Link widths change once the web fonts arrive.
+  void document.fonts?.ready.then(placePill)
 })
 
 onBeforeUnmount(() => {

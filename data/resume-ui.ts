@@ -48,17 +48,27 @@ export interface ResumeUiCopy {
     sourceCode: string
     viewCredential: string
     available: string
+    copyEmail: string
+    copied: string
   }
   hero: {
     /** Lead-in before the current employer, e.g. "Currently at". */
     currentlyAt: string
     /** Label above the row of employer logos. */
     workedWith: string
-    portraitAlt: string
+    /** Label above the product shortcuts. */
+    products: string
+    /** Globe: hint, link to the role, and the spoken label before a clock time. */
+    dragHint: string
+    viewRole: string
+    localTime: string
+    /** City labels on the hero globe. */
+    cities: { tunis: string; luxembourg: string; fukuoka: string }
   }
   sections: {
     aboutTitle: string
     focusTitle: string
+    placesTitle: string
     experienceTitle: string
     experienceLead: string
     companyProjects: string
@@ -91,6 +101,9 @@ export interface ResumeUiCopy {
   meta: {
     present: string
     highlighted: string
+    /** Skills: what the buttons do, and the words before the list of places a skill was used. */
+    skillsHint: string
+    usedIn: string
     role: string
     platforms: string
     durationUnits: {
@@ -141,15 +154,22 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       sourceCode: 'Source code',
       viewCredential: 'View credential',
       available: 'Open to opportunities',
+      copyEmail: 'Copy',
+      copied: 'Copied',
     },
     hero: {
       currentlyAt: 'Currently at',
       workedWith: 'Experience with',
-      portraitAlt: 'Portrait of Ghassen Bargougui',
+      products: 'Products I built',
+      dragHint: 'Drag to turn',
+      viewRole: 'See the role',
+      localTime: 'Local time:',
+      cities: { tunis: 'Tunis', luxembourg: 'Luxembourg', fukuoka: 'Fukuoka' },
     },
     sections: {
       aboutTitle: 'Profile',
       focusTitle: 'What I do',
+      placesTitle: 'Where I have worked',
       experienceTitle: 'Experience',
       experienceLead: 'Banking, insurance, and card payments, across Tunisia, Luxembourg, and Japan.',
       companyProjects: 'Selected projects',
@@ -179,6 +199,8 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
     meta: {
       present: 'Present',
       highlighted: 'Core strengths',
+      skillsHint: 'Select a skill to see where I used it.',
+      usedIn: 'used in',
       role: 'Role',
       platforms: 'Platforms',
       durationUnits: { year: 'yr', years: 'yrs', month: 'mo', months: 'mos' },
@@ -220,15 +242,22 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       sourceCode: 'Code source',
       viewCredential: 'Voir la certification',
       available: 'Je suis ouvert aux opportunités',
+      copyEmail: 'Copier',
+      copied: 'Copié',
     },
     hero: {
       currentlyAt: 'Actuellement chez',
       workedWith: 'Expérience chez',
-      portraitAlt: 'Portrait de Ghassen Bargougui',
+      products: 'Mes produits',
+      dragHint: 'Glissez pour tourner',
+      viewRole: 'Voir le poste',
+      localTime: 'Heure locale :',
+      cities: { tunis: 'Tunis', luxembourg: 'Luxembourg', fukuoka: 'Fukuoka' },
     },
     sections: {
       aboutTitle: 'Profil',
       focusTitle: 'Ce que je fais',
+      placesTitle: 'Où j’ai travaillé',
       experienceTitle: 'Expérience',
       experienceLead: 'Banque, assurance et paiements par carte, en Tunisie, au Luxembourg et au Japon.',
       companyProjects: 'Projets sélectionnés',
@@ -258,6 +287,8 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
     meta: {
       present: 'À ce jour',
       highlighted: 'Atouts principaux',
+      skillsHint: 'Sélectionnez une compétence pour voir où je l’ai utilisée.',
+      usedIn: 'utilisé dans',
       role: 'Rôle',
       platforms: 'Plateformes',
       durationUnits: { year: 'an', years: 'ans', month: 'mois', months: 'mois' },
@@ -299,15 +330,22 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       sourceCode: 'ソースコード',
       viewCredential: '認定を確認',
       available: '新しい機会を歓迎',
+      copyEmail: 'コピー',
+      copied: 'コピーしました',
     },
     hero: {
       currentlyAt: '現在の勤務先',
       workedWith: 'これまでの勤務先',
-      portraitAlt: 'Ghassen Bargouguiの写真',
+      products: '個人開発プロダクト',
+      dragHint: 'ドラッグで回転',
+      viewRole: '職歴を見る',
+      localTime: '現地時間：',
+      cities: { tunis: 'チュニス', luxembourg: 'ルクセンブルク', fukuoka: '福岡' },
     },
     sections: {
       aboutTitle: 'プロフィール',
       focusTitle: '担当領域',
+      placesTitle: 'これまでの勤務地',
       experienceTitle: '職務経歴',
       experienceLead: 'チュニジア、ルクセンブルク、日本で、銀行・保険・カード決済分野の開発に携わってきました。',
       companyProjects: '主なプロジェクト',
@@ -337,6 +375,8 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
     meta: {
       present: '現在',
       highlighted: '主要な強み',
+      skillsHint: 'スキルを選ぶと、使用した職歴・プロダクトを表示します。',
+      usedIn: 'の使用先：',
       role: '役割',
       platforms: '対応環境',
       durationUnits: { year: '年', years: '年', month: 'ヶ月', months: 'ヶ月' },

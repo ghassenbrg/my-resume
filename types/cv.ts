@@ -65,8 +65,6 @@ export interface CVConfig {
     email: string
     phone?: string
   }
-  /** Portrait shown in the hero, site-relative. */
-  photo?: string
   social: {
     github: string
     linkedin: string

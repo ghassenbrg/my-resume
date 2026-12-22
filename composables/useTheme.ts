@@ -1,7 +1,8 @@
-/* Dark / light theme state. Default = light; the choice is remembered per
- * visitor in localStorage and reflected on <html data-theme>. A pre-paint
- * inline script (see app.vue) applies the stored value before hydration to
- * avoid a flash; this composable keeps Vue state in sync afterwards. */
+/* Dark / light theme state. A first-time visitor gets the system's setting
+ * (dark if the device asks for dark, otherwise light); a choice made with the
+ * toggle is remembered in localStorage. The value is reflected on
+ * <html data-theme>. A pre-paint inline script (see app.vue) applies it before
+ * hydration to avoid a flash; this composable keeps Vue state in sync. */
 
 export type ThemeName = 'dark' | 'light'
 
@@ -36,8 +37,24 @@ export const useTheme = () => {
     persist(value)
   }
 
-  const toggleTheme = () => {
-    setTheme(theme.value === 'dark' ? 'light' : 'dark')
+  /* Switches theme. Where the browser supports it the new theme opens as a
+   * circle from the control that was pressed. */
+  const toggleTheme = (event?: Event) => {
+    const next: ThemeName = theme.value === 'dark' ? 'light' : 'dark'
+    const root = document.documentElement
+    const start = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!start || reduced) {
+      setTheme(next)
+      return
+    }
+    const origin = event?.currentTarget instanceof HTMLElement ? event.currentTarget.getBoundingClientRect() : null
+    root.style.setProperty('--vt-x', origin ? `${origin.left + origin.width / 2}px` : '100%')
+    root.style.setProperty('--vt-y', origin ? `${origin.top + origin.height / 2}px` : '0%')
+    start.call(document, () => {
+      setTheme(next)
+      applyDataTheme(next)
+    })
   }
 
   onMounted(() => {
@@ -56,6 +73,9 @@ export const useTheme = () => {
       if (stored !== theme.value) {
         theme.value = stored
       }
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      // No saved choice: follow the system, without recording it as a choice.
+      theme.value = 'dark'
     }
 
     // Reflect the resolved theme without persisting a non-choice.

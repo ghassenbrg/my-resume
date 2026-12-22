@@ -57,7 +57,6 @@ export const normalizeCvConfig = (data: unknown): CVConfig => {
       linkedin:
         typeof social.linkedin === 'string' ? social.linkedin : DEFAULT_CV_CONFIG.social.linkedin,
     },
-    ...(typeof source.photo === 'string' && source.photo.startsWith('/') ? { photo: source.photo } : {}),
     cvLink: typeof source.cvLink === 'string' ? source.cvLink : DEFAULT_CV_CONFIG.cvLink,
     ...(cvLinks ? { cvLinks } : {}),
     meta: {

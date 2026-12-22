@@ -5,39 +5,42 @@
     :style="project.accent ? { '--tint': project.accent } : undefined"
   >
     <div v-if="images.length" class="work__media">
-      <ProjectStage :composition="composition" :open-label="openLabel" @open="openViewer(leadIndex)" />
+      <div class="work__media-inner">
+        <ProjectStage data-fx="tilt" :composition="composition" :open-label="openLabel" @open="openViewer(leadIndex)" />
 
-      <!-- A single wide capture leaves room: show the others as tiles. -->
-      <div v-if="tiles.length" class="tiles" :class="`tiles--${Math.min(tiles.length, 4) === 3 ? 3 : 2}`">
-        <button
-          v-for="tile in tiles.slice(0, 4)"
-          :key="tile.image.src"
-          class="tile"
-          type="button"
-          :aria-label="`${tile.image.caption ?? project.title}: ${tile.image.alt}`"
-          @click="openViewer(tile.index)"
-        >
-          <img :src="tile.image.src" alt="" :width="tile.image.width" :height="tile.image.height" loading="lazy" decoding="async">
-        </button>
-      </div>
-
-      <div class="thumbs">
-        <template v-if="!tiles.length">
+        <!-- A single wide capture leaves room: show the others as tiles. -->
+        <div v-if="tiles.length" class="tiles" :class="`tiles--${Math.min(tiles.length, 4) === 3 ? 3 : 2}`">
           <button
-            v-for="(image, imageIndex) in images"
-            :key="image.src"
-            class="thumb"
+            v-for="tile in tiles.slice(0, 4)"
+            :key="tile.image.src"
+            class="tile"
             type="button"
-            :aria-label="`${image.caption ?? project.title}: ${image.alt}`"
-            @click="openViewer(imageIndex)"
+            :aria-label="`${tile.image.caption ?? project.title}: ${tile.image.alt}`"
+            @click="openViewer(tile.index)"
           >
-            <img :src="image.src" alt="" :width="image.width" :height="image.height" loading="lazy" decoding="async">
+            <img :src="tile.image.src" alt="" :width="tile.image.width" :height="tile.image.height" loading="lazy" decoding="async">
           </button>
-        </template>
-        <button class="thumbs__count" type="button" @click="openViewer(leadIndex)">
-          <AppIcon name="images" :size="15" />
-          {{ openLabel }}
-        </button>
+        </div>
+
+        <div class="thumbs">
+          <template v-if="!tiles.length">
+            <button
+              v-for="(image, imageIndex) in images"
+              :key="image.src"
+              class="thumb"
+              type="button"
+              :aria-label="`${image.caption ?? project.title}: ${image.alt}`"
+              @click="openViewer(imageIndex)"
+            >
+              <img :src="image.src" alt="" :width="image.width" :height="image.height" loading="lazy" decoding="async">
+            </button>
+          </template>
+          <button class="thumbs__count" type="button" @click="openViewer(leadIndex)">
+            <AppIcon name="images" :size="15" />
+            {{ openLabel }}
+          </button>
+        </div>
+    
       </div>
     </div>
 

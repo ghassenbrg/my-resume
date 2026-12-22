@@ -6,10 +6,14 @@
         index="03"
         :title="uiCopy.sections.projectsTitle"
         :lead="uiCopy.sections.projectsLead"
+        art="/art/workbench"
       />
 
       <div class="works">
-        <ProjectCard v-for="project in featured" :key="project.title" :project="project" />
+        <ProjectCard v-for="project in lead" :key="project.title" :project="project" />
+      </div>
+      <div v-if="rest.length" class="works works--compact">
+        <ProjectCard v-for="project in rest" :key="project.title" :project="project" />
       </div>
 
       <div v-if="others.length" class="more-projects">
@@ -71,5 +75,8 @@ const { trackFollowUpClick } = useAnalytics()
 
 const projects = computed((): Project[] => cvData.value?.projects ?? [])
 const featured = computed(() => projects.value.filter((project: Project) => project.featured))
+// The first three get full-width cards; the rest share a row on wide screens.
+const lead = computed(() => featured.value.slice(0, 3))
+const rest = computed(() => featured.value.slice(3))
 const others = computed(() => projects.value.filter((project: Project) => !project.featured))
 </script>
