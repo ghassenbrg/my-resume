@@ -10,6 +10,7 @@ some text extractors read badly. These static instances embed as TrueType
 with a Unicode map (see README.md).
 """
 import sys
+from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools.merge import Merger
@@ -18,7 +19,11 @@ src, out = sys.argv[1], sys.argv[2]
 for wght, name in [(400, 'Regular'), (600, 'SemiBold'), (700, 'Bold')]:
     parts = []
     for subset in ('latin', 'latin-ext'):
-        font = TTFont(f'{src}/inter-{subset}-opsz-normal.woff2')
+        # The full Latin file lives in web-src (the site serves a trimmed copy).
+        path = Path(src) / f'inter-{subset}-opsz-normal.woff2'
+        if not path.exists():
+            path = Path(__file__).resolve().parent / 'web-src' / path.name
+        font = TTFont(path)
         # Text size on the optical-size axis; the CV body is 9pt.
         inst = instancer.instantiateVariableFont(font, {'wght': wght, 'opsz': 14})
         inst.flavor = None

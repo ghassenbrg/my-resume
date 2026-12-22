@@ -38,7 +38,7 @@
           >
             <a class="route__link" :href="`#${place.anchor}`">
               <span class="route__crop">
-                <img :src="`/art/${place.city}-768.webp`" alt="" width="768" height="512" loading="lazy" decoding="async">
+                <img :src="`/art/${place.city}-384.webp`" :srcset="`/art/${place.city}-384.webp 384w, /art/${place.city}-768.webp 768w`" sizes="114px" alt="" width="768" height="512" loading="lazy" decoding="async">
               </span>
               <span class="route__text">
                 <span class="route__name">

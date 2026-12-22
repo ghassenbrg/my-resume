@@ -12,7 +12,7 @@
     >
       <div class="station">
         <div class="station__card">
-          <img :src="`/art/${station.city}-768.webp`" alt="" width="768" height="512" loading="lazy" decoding="async">
+          <img :src="`/art/${station.city}-384.webp`" :srcset="`/art/${station.city}-384.webp 384w, /art/${station.city}-768.webp 768w`" sizes="(min-width: 2200px) 246px, 192px" alt="" width="768" height="512" loading="lazy" decoding="async">
         </div>
         <p class="station__label">
           <span class="station__no">{{ station.number }}</span>

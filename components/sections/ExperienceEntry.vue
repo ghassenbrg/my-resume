@@ -37,7 +37,7 @@
         <span v-if="stop" class="job__stub">
           <span class="job__stamp">
             <span class="job__stamp-sheet">
-              <img :src="`/art/${stop.city}-768.webp`" alt="" width="768" height="512" loading="lazy" decoding="async">
+              <img :src="`/art/${stop.city}-384.webp`" :srcset="`/art/${stop.city}-384.webp 384w, /art/${stop.city}-768.webp 768w`" sizes="96px" alt="" width="768" height="512" loading="lazy" decoding="async">
             </span>
           </span>
           <span class="job__stub-label">

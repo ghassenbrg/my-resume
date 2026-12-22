@@ -60,3 +60,7 @@ repository.
   phone number sits on a line without Arabic words: with direction marks or
   mixed lines, extractors split the lists and reverse the digit groups.
 - The name in the Arabic CV is printed without its shadda (`غسان برقوقي`; the site shows `غسّان برقوقي`). With the mark, every font tried (Geeza Pro, Arial, Tahoma, Damascus, Al Nile) gave a broken word when the text was read back from the PDF.
+
+## Web fonts
+
+The site serves three trimmed files from `assets/fonts` (`*-trim-*.woff2`): Newsreader upright with weights 400 to 700 and optical sizes 18 to 72, Newsreader italic at weight 400 only, and Inter with weights 400 to 700. Together they are about 145 kB instead of 345 kB. The full files they are cut from are in `web-src/`; rebuild with `/usr/local/bin/python3 scripts/fonts/build-web-fonts.py` after changing which weights the styles use. The share image (`og-image.png`) and the static Inter for the PDF read the full files.

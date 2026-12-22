@@ -185,12 +185,13 @@ const render = (lang, d) => {
 // still picture of the hero globe (scripts/globe/capture-posters.mjs).
 const renderShareImage = (d) => {
   const assets = pathToFileURL(resolve('assets/fonts')).href
+  const full = pathToFileURL(resolve('scripts/fonts/web-src')).href // untrimmed web fonts
   const globe = pathToFileURL(resolve('public/globe/poster-tall-light.webp')).href
   const products = d.projects.filter(p => p.featured).map(p => escape(p.title)).join(' · ')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
-    @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${assets}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('${assets}/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); }
-    @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${assets}/inter-latin-opsz-normal.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Newsreader'; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-normal.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('${full}/newsreader-latin-opsz-italic.woff2') format('woff2-variations'); }
+    @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${full}/inter-latin-opsz-normal.woff2') format('woff2-variations'); }
     @font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('${assets}/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
     * { box-sizing: border-box; margin: 0; }
     body { width: 1200px; height: 630px; overflow: hidden; background: #f5f3ee; color: #15171c; font-family: 'Inter', Arial, sans-serif; }

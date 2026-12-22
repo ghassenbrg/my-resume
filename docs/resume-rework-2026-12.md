@@ -95,7 +95,15 @@ Each size has its own composition, not a narrowed desktop: phones (360 to 430), 
 
 ### Illustrations
 
-`public/art/{tunis,luxembourg,fukuoka,workbench,workbench-night}-{768,1536}.webp` were generated with the `codex-imagegen` skill as one family (the first image was the style reference for the rest). They are decoration (`alt=""`, lazy-loaded) and contain no text. Shared style brief: "Handmade cut-paper relief diorama, photographed in a studio. Layered matte cotton paper with crisp cut edges and shallow depth… Palette: warm off-white paper #f5f3ee and cream #efece4 dominate; deep teal #0f6a5d as the single main accent; one small muted gold #a06a10 detail… No people, no text, no logos, no flags." Subjects: a Sidi Bou Said doorway, the Luxembourg old town above the Adolphe bridge arches, a Fukuoka yatai stall by the bay with the tower, and a desk with a laptop, windows and a notebook. `workbench-night` is the same desk with the lamp on and a night backdrop close to `#0f1f2a`, generated with the day picture as the reference so the two line up when they cross-fade.
+`public/art/{tunis,luxembourg,fukuoka,workbench,workbench-night}-{768,1536}.webp` (the three cities also at 384, for the small stamps and stations) were generated with the `codex-imagegen` skill as one family (the first image was the style reference for the rest). They are decoration (`alt=""`, lazy-loaded) and contain no text. Shared style brief: "Handmade cut-paper relief diorama, photographed in a studio. Layered matte cotton paper with crisp cut edges and shallow depth… Palette: warm off-white paper #f5f3ee and cream #efece4 dominate; deep teal #0f6a5d as the single main accent; one small muted gold #a06a10 detail… No people, no text, no logos, no flags." Subjects: a Sidi Bou Said doorway, the Luxembourg old town above the Adolphe bridge arches, a Fukuoka yatai stall by the bay with the tower, and a desk with a laptop, windows and a notebook. `workbench-night` is the same desk with the lamp on and a night backdrop close to `#0f1f2a`, generated with the day picture as the reference so the two line up when they cross-fade.
+
+## Page weight
+
+Measured on the built site, compressed: the first screen downloads about 690 kB on a laptop and 665 kB on a phone, of which about 135 kB is the globe's 3D engine and 38 kB the other languages' data, both fetched after the page is already shown. Scrolling through everything adds about 1.8 MB of screenshots, each loaded when it comes near.
+
+- Fonts (about 175 kB): trimmed copies of the full files, see `scripts/fonts/README.md`. A trimmed face must keep the same `font-weight` descriptor as its latin-ext partner in `main.css`, or the browser stops using it and falls back to a system font without any error.
+- Company logos are 144 px (drawn at 32 to 48 px); city pictures have a 384 px version for the stamps, stations and route strip; the certificate badge is `ocp11.webp` at 216 px. The older, larger `ocp11.png` stays in `public/` for data files that still point at it.
+- To re-measure: build, serve `.output/public`, and sum the compressed size of every file the browser requests before and after scrolling.
 
 ## Data added to `cv-data-{lang}.json`
 

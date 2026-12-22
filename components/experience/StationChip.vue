@@ -4,7 +4,7 @@
   <div v-if="stop" class="station-chip" aria-hidden="true" :data-place="stop.city">
     <span class="station-chip__crop">
       <Transition name="chip-crop">
-        <img :key="stop.city" :src="`/art/${stop.city}-768.webp`" alt="" width="768" height="512" loading="lazy" decoding="async">
+        <img :key="stop.city" :src="`/art/${stop.city}-384.webp`" :srcset="`/art/${stop.city}-384.webp 384w, /art/${stop.city}-768.webp 768w`" sizes="48px" alt="" width="768" height="512" loading="lazy" decoding="async">
       </Transition>
     </span>
     <span class="station-chip__text">
