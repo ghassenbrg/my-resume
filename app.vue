@@ -6,6 +6,10 @@
 
 <script setup lang="ts">
 import { languageDirection, languagePath, languageTag } from '~/data/resume-ui'
+// The two Latin faces are on every first screen, so the browser is told about them early.
+import interTightUrl from '~/assets/fonts/inter-tight-latin-trim.woff2?url'
+import interUrl from '~/assets/fonts/inter-latin-trim.woff2?url'
+
 const { cvData, cvConfig, activeLanguage, availableLanguages, loadCvData, refreshMountedCvData } = useCvData()
 const route = useRoute()
 if (!route.matched.length) {
@@ -142,8 +146,10 @@ useHead(() => ({
     dir: htmlDir.value,
   },
   // Colours the browser's own bars to match the page.
-  meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#0d0f13' : '#f5f3ee' }],
+  meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#06080c' : '#f3f1ec' }],
   link: [
+    { rel: 'preload', as: 'font', type: 'font/woff2', href: interTightUrl, crossorigin: 'anonymous' },
+    { rel: 'preload', as: 'font', type: 'font/woff2', href: interUrl, crossorigin: 'anonymous' },
     { rel: 'canonical', href: canonicalUrl.value },
     ...availableLanguages.value.map(({ code }) => ({
       rel: 'alternate',

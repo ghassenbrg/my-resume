@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PLACE_CITIES, jobAnchor, placeOf } from '~/composables/usePlaces'
+import { GLOBE_GEOMETRY } from '~/data/globe/geometry.generated'
+import { GLOBE_LINES } from '~/data/globe/lines.generated'
 import { getResumeUiCopy } from '~/data/resume-ui'
 import type { CVData } from '~/types/cv'
 
@@ -25,17 +28,37 @@ describe('places worked in', () => {
     expect(new Set(anchors[0]).size).toBe(anchors[0].length)
   })
 
-  it('ships a picture and a globe label for each place', () => {
-    for (const city of PLACE_CITIES) {
-      for (const size of [768, 1536]) {
-        expect(() => readFileSync(resolve(process.cwd(), `public/art/${city}-${size}.webp`))).not.toThrow()
+  it('gives each place a point on both globe views and a label in every language', () => {
+    for (const view of ['wide', 'tall'] as const) {
+      const geometry = GLOBE_GEOMETRY[view]
+      for (const city of PLACE_CITIES) {
+        const [x, y] = geometry.cities[city]
+        expect(x, `${view} ${city}`).toBeGreaterThan(0)
+        expect(x, `${view} ${city}`).toBeLessThan(geometry.width)
+        expect(y, `${view} ${city}`).toBeGreaterThan(0)
+        expect(y, `${view} ${city}`).toBeLessThan(geometry.height)
       }
+      // The route is drawn Tunis to Luxembourg, then on to Fukuoka.
+      expect(geometry.legs.first.startsWith('M')).toBe(true)
+      expect(geometry.legs.second.startsWith('M')).toBe(true)
+    }
+    for (const city of PLACE_CITIES) {
       for (const language of ['en', 'fr', 'jp', 'ar']) {
         expect(getResumeUiCopy(language).hero.cities[city]).toBeTruthy()
       }
     }
-    for (const poster of ['tall-light', 'tall-dark', 'wide-light', 'wide-dark']) {
-      expect(() => readFileSync(resolve(process.cwd(), `public/globe/poster-${poster}.webp`))).not.toThrow()
+  })
+
+  it('ships the engraved line work for both globe views, within the weight budget', () => {
+    for (const view of ['wide', 'tall'] as const) {
+      const lines = GLOBE_LINES[view]
+      for (const layer of ['graticule', 'hatch', 'coast'] as const) {
+        expect(lines[layer].length, `${view} ${layer}`).toBeGreaterThan(500)
+        expect(lines[layer], `${view} ${layer}`).toMatch(/^[Mm][\d\s.,MmLlHhVvZz-]+$/)
+      }
     }
+    // Both views together stay under 35 kB once compressed (the page inlines them).
+    const both = gzipSync(JSON.stringify(GLOBE_LINES)).length
+    expect(both).toBeLessThan(35_000)
   })
 })

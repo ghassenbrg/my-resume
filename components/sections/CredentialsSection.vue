@@ -1,52 +1,39 @@
 <template>
-  <section v-if="cvData" id="education" class="section" tabindex="-1" aria-labelledby="education-title">
-    <div class="container">
-      <SectionHead id="education" index="05" :title="uiCopy.sections.educationTitle" />
-      <div class="credentials">
-        <div class="credentials__col reveal">
-          <h3 class="subhead">{{ uiCopy.sections.educationHeading }}</h3>
-          <ul>
-            <li v-for="entry in cvData.education" :key="entry.degree" class="cred">
-              <h4 class="cred__title">{{ entry.degree }}</h4>
-              <p class="cred__org">{{ entry.institution }}</p>
-              <p class="cred__meta">{{ entry.period }} · {{ entry.location }}</p>
-            </li>
-          </ul>
-        </div>
-
-        <div class="credentials__col reveal">
-          <h3 class="subhead">{{ uiCopy.sections.certificationsTitle }}</h3>
+  <section v-if="cvData" id="education" class="block" tabindex="-1">
+    <div class="wrap">
+      <SectionHead :title="uiCopy.sections.educationTitle" :step="5" />
+      <div class="creds">
+        <div v-if="cvData.certifications.length" class="creds__col creds__col--cert reveal">
+          <h3>{{ uiCopy.sections.certificationsTitle }}</h3>
           <ul>
             <li v-for="cert in cvData.certifications" :key="cert.name" class="cert">
-              <img v-if="cert.image" class="cert__badge" :src="cert.image" alt="" width="72" height="72" loading="lazy">
-              <div class="cred cred--bare">
-                <h4 class="cred__title">{{ cert.name }}</h4>
-                <p class="cred__meta">{{ cert.issuer }} · {{ cert.date }}</p>
-                <p v-if="cert.link">
-                  <a
-                    class="text-link"
-                    :href="cert.link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    @click="trackFollowUpClick(uiCopy.actions.viewCredential, cert.link)"
-                  >
-                    {{ uiCopy.actions.viewCredential }}
-                    <AppIcon name="arrow-ur" :size="14" />
-                  </a>
-                </p>
+              <img v-if="cert.image" class="cert__badge" :src="cert.image" alt="" width="96" height="96" loading="lazy" decoding="async">
+              <div>
+                <b>{{ cert.name }}</b>
+                <span>{{ cert.issuer }} · <bdi class="num">{{ cert.date }}</bdi></span>
+                <a v-if="cert.link" class="ext" :href="cert.link" target="_blank" rel="noopener" @click="trackFollowUpClick(cert.name, cert.link)">
+                  {{ uiCopy.actions.viewCredential }}<AppIcon name="arrow-ur" :size="13" />
+                </a>
               </div>
             </li>
           </ul>
         </div>
-
-        <div class="credentials__col reveal">
-          <h3 class="subhead">{{ uiCopy.sections.languagesTitle }}</h3>
-          <ul class="lang-list">
-            <li v-for="language in cvData.languages" :key="language.language" class="lang-row">
-              <span class="lang-row__name">{{ language.language }}</span>
-              <span class="lang-row__level">
-                {{ language.level }}<template v-if="showPercentage"> · {{ language.percentage }}%</template>
-              </span>
+        <div v-if="cvData.education.length" class="creds__col reveal" style="--i: 1">
+          <h3>{{ uiCopy.sections.educationHeading }}</h3>
+          <ul>
+            <li v-for="entry in cvData.education" :key="entry.degree">
+              <b>{{ entry.degree }}</b>
+              <span>{{ entry.institution }}</span>
+              <span>{{ entry.location }} · <bdi class="num">{{ entry.period }}</bdi></span>
+            </li>
+          </ul>
+        </div>
+        <div v-if="cvData.languages.length" class="creds__col creds__col--langs reveal" style="--i: 2">
+          <h3>{{ uiCopy.sections.languagesTitle }}</h3>
+          <ul>
+            <li v-for="entry in cvData.languages" :key="entry.language">
+              <b>{{ entry.language }}</b>
+              <span>{{ entry.level }}<template v-if="showPercentage"> · <bdi class="num">{{ entry.percentage }}%</bdi></template></span>
             </li>
           </ul>
         </div>
@@ -59,7 +46,7 @@
 import AppIcon from '~/components/ui/AppIcon.vue'
 import SectionHead from '~/components/ui/SectionHead.vue'
 
-/* Education, certification and spoken languages in one section. */
+/* Certification, education and languages, side by side. */
 const { cvData, cvConfig, uiCopy } = useCvData()
 const { trackFollowUpClick } = useAnalytics()
 const showPercentage = computed(() => cvConfig.value?.display.languagePercentage === true)

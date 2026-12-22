@@ -1,138 +1,63 @@
 <template>
-  <section v-if="hero" id="hero" class="hero" tabindex="-1" aria-labelledby="hero-name">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <div class="hero-line">
-          <p class="eyebrow" :class="{ 'is-covered': board }">
-            <span class="eyebrow__parts">
-              <span class="eyebrow__part"><span class="hero__status" aria-hidden="true"></span>{{ hero.title }}</span>
-              <span v-if="currentEmployer" class="eyebrow__part">{{ uiCopy.hero.currentlyAt }} {{ currentEmployer }}</span>
-              <span class="eyebrow__part">{{ hero.location }}</span>
-            </span>
-          </p>
-          <!-- While the globe replays the route, a copy of the line above
-               flips like a departure line: the city, the years, the employers.
-               The real line stays where it is for readers and parsers. -->
-          <p
-            v-if="board"
-            class="eyebrow hero-board"
-            :class="{ 'hero-board--segments': !flipsLetters }"
-            aria-hidden="true"
-          >
-            <span
-              v-for="line in board"
-              :key="line.id"
-              class="eyebrow__parts hero-board__line"
-              :class="line.leaving ? 'is-out' : 'is-in'"
-              :data-place="line.city"
-            >
-              <span
-                v-for="(part, index) in line.parts"
-                :key="index"
-                class="eyebrow__part"
-                :style="{ '--i': part[0]?.index ?? 0 }"
-              >
-                <span v-if="index === 0" class="hero__status"></span>
-                <span class="hero-board__text">
-                  <span
-                    v-for="cell in part"
-                    :key="cell.index"
-                    class="hero-board__cell"
-                    :style="{ '--i': cell.index }"
-                  >{{ cell.text }}</span>
-                </span>
-              </span>
-            </span>
-          </p>
-        </div>
-        <h1 id="hero-name" class="hero__name"><span class="hero__name-local">{{ hero.name }}</span> <span v-if="hero.latinName" class="hero__name-latin" lang="en" dir="ltr">{{ hero.latinName }}</span></h1>
-        <p v-if="hero.headline" class="hero__headline">{{ hero.headline }}</p>
-        <p v-if="hero.tagline" class="hero__tagline">{{ hero.tagline }}</p>
+  <section v-if="hero" id="hero" ref="heroRef" class="hero" :class="{ 'is-lit': lit }" tabindex="-1">
+    <div class="hero__stars" aria-hidden="true"><i></i><i></i></div>
 
-        <div class="hero__actions">
-          <a
-            v-if="cvLink"
-            class="button button--primary"
-            :href="cvLink"
-            download
-            @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
-          >
-            <AppIcon name="download" :size="16" />
-            {{ uiCopy.actions.downloadCV }}
-          </a>
-          <a
-            v-if="email"
-            class="button button--secondary"
-            :href="`mailto:${email}`"
-            @click="trackFollowUpClick(uiCopy.actions.email, `mailto:${email}`)"
-          >
-            <AppIcon name="mail" :size="16" />
-            {{ uiCopy.actions.email }}
-          </a>
-          <a
-            v-if="social.linkedin"
-            class="button button--secondary"
-            :href="social.linkedin"
-            target="_blank"
-            rel="noopener noreferrer me"
-            @click="trackFollowUpClick(uiCopy.actions.linkedin, social.linkedin)"
-          >
-            <AppIcon name="linkedin" :size="15" />
-            {{ uiCopy.actions.linkedin }}
-          </a>
-          <a
-            v-if="social.github"
-            class="button button--secondary"
-            :href="social.github"
-            target="_blank"
-            rel="noopener noreferrer me"
-            @click="trackFollowUpClick(uiCopy.actions.github, social.github)"
-          >
-            <AppIcon name="github" :size="15" />
-            {{ uiCopy.actions.github }}
-          </a>
-        </div>
+    <div class="hero__top wrap">
+      <p class="eyebrow">
+        <span class="live" aria-hidden="true"></span>
+        <b>{{ hero.title }}</b>
+        <span v-if="current">{{ atlas.hero.at.replace('{company}', current.company) }}</span>
+        <i class="eyebrow__sep" aria-hidden="true"></i>
+        <span class="eyebrow__where">{{ hero.location }}</span>
+      </p>
+      <h1 class="hero__name">
+        <span class="hero__name-text"><span v-for="(word, index) in nameWords" :key="word">{{ word }}<template v-if="index < nameWords.length - 1 && !word.endsWith('・')">{{ ' ' }}</template></span></span>
+        <span v-if="hero.latinName" class="hero__latin" lang="en">{{ hero.latinName }}</span>
+      </h1>
+      <p v-if="hero.headline" class="hero__headline">
+        <template v-for="(part, index) in headlineParts" :key="index"><span v-if="part === '&'" class="hero__amp">&amp;</span><template v-else>{{ part }}</template></template>
+      </p>
+      <div class="cta">
+        <a v-if="cvLink" class="btn btn-primary" :href="cvLink" download @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)">
+          <AppIcon name="download" :size="17" />{{ uiCopy.actions.downloadCV }}
+        </a>
+        <a v-if="email" class="btn btn-ghost" :href="`mailto:${email}`" @click="trackFollowUpClick('email', `mailto:${email}`)">
+          <AppIcon name="mail" :size="17" />{{ uiCopy.actions.email }}
+        </a>
+        <a v-if="social?.linkedin" class="btn btn-ghost" :href="social.linkedin" target="_blank" rel="noopener me" @click="trackFollowUpClick('linkedin', social.linkedin)">
+          <AppIcon name="linkedin" :size="16" />{{ uiCopy.actions.linkedin }}
+        </a>
+        <a v-if="social?.github" class="btn btn-ghost" :href="social.github" target="_blank" rel="noopener me" @click="trackFollowUpClick('github', social.github)">
+          <AppIcon name="github" :size="17" />{{ uiCopy.actions.github }}
+        </a>
       </div>
-
-      <HeroGlobe class="hero__globe" :place="hero.location" @route="onRoute" />
-
-      <!-- In the same grid as the name and the globe, so each screen size can
-           place the four facts where they fit: a row, a list or a side rail. -->
-      <dl v-if="highlights.length" class="facts hero__facts">
-        <div v-for="highlight in highlights" :key="highlight.label" class="fact">
-          <dt class="fact__label">{{ highlight.label }}</dt>
-          <dd class="fact__value">{{ highlight.value }}</dd>
-        </div>
-      </dl>
     </div>
 
-    <div class="container">
-      <div class="hero__rows">
-        <div v-if="employers.length" class="employers">
-          <p class="employers__label">{{ uiCopy.hero.workedWith }}</p>
-          <ul class="employers__list">
-            <li v-for="employer in employers" :key="employer.name" class="employers__item">
-              <span v-if="employer.logo" class="logo-tile">
-                <img :src="`/${employer.logo}`" alt="" width="32" height="32" loading="lazy">
-              </span>
-              {{ employer.name }}
-            </li>
-          </ul>
-        </div>
+    <p v-if="hero.tagline" class="hero__tagline">{{ hero.tagline }}</p>
 
-        <!-- Shortcuts to the product write-ups further down the page. -->
-        <nav v-if="products.length" class="employers employers--products" :aria-label="uiCopy.hero.products">
-          <p class="employers__label" aria-hidden="true">{{ uiCopy.hero.products }}</p>
-          <ul class="employers__list employers__list--shortcuts">
-            <li v-for="product in products" :key="product.slug">
-              <a class="shortcut" :href="`#work-${product.slug}`" :style="product.accent ? { '--tint': product.accent } : undefined">
-                <img :src="product.icon" alt="" width="28" height="28" loading="lazy">
-                {{ product.title }}
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+    <div class="hero__stage" @pointermove="onPointerMove" @pointerleave="onPointerLeave">
+      <HeroGlobe variant="wide" :clock="clock" />
+      <HeroGlobe variant="tall" :clock="clock" />
+      <ul class="facts">
+        <li v-for="(fact, index) in facts" :key="index" class="fact">
+          <p class="fact__figure">
+            <span class="fact__value num">{{ fact.value }}</span>
+            <span class="fact__unit">{{ fact.unit }}</span>
+            <span v-if="index === productFact" class="pips">
+              <a
+                v-for="product in products"
+                :key="product.slug"
+                class="pip"
+                :href="`#work-${product.slug}`"
+                :style="{ '--c': product.accent }"
+                :title="product.title"
+                :aria-label="product.title"
+              ></a>
+            </span>
+          </p>
+          <p class="fact__text">{{ fact.text }}</p>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
@@ -140,116 +65,91 @@
 <script setup lang="ts">
 import AppIcon from '~/components/ui/AppIcon.vue'
 import HeroGlobe from '~/components/hero/HeroGlobe.vue'
-import type { Project } from '~/types/cv'
-import type { Place, PlaceCity } from '~/composables/usePlaces'
+import { languageLocale } from '~/data/resume-ui'
+import type { AboutHighlight, Experience, Project } from '~/types/cv'
 
-/* Opening screen: who, what, where, the globe of the three countries, the
- * four headline facts, the employers and shortcuts to the products, with the
- * CV download as the primary action. */
+/* First screen: who, what, where from and where to. The name and the calls
+ * to action sit above the arch of the route; the tagline and the four key
+ * facts sit under it. On phones and upright tablets the globe becomes a
+ * quarter view and the facts move into its night side. */
 const { cvData, cvConfig, cvLink, uiCopy, activeLanguage } = useCvData()
-const places = usePlaces()
 const { trackFollowUpClick } = useAnalytics()
+const atlas = useAtlas()
 
-const hero = computed(() => cvData.value?.hero ?? null)
-const highlights = computed(() => cvData.value?.about.highlights ?? [])
-const social = computed(() => cvConfig.value?.social ?? { github: '', linkedin: '' })
+const hero = computed(() => cvData.value?.hero)
 const email = computed(() => cvConfig.value?.contact.email ?? '')
-const currentEmployer = computed(() => cvData.value?.experience.find((entry) => !entry.endDate)?.company ?? '')
-const products = computed(() =>
-  (cvData.value?.projects ?? [])
-    .filter((project: Project) => project.featured && project.slug && project.icon)
-    .map((project: Project) => ({ slug: project.slug, icon: project.icon, title: project.title, accent: project.accent })),
-)
-// "VERMEG for Banking and Insurance" reads as "VERMEG" beside a logo.
-const shortName = (company: string): string => company.split(' for ')[0]
-const employers = computed(() =>
-  (cvData.value?.experience ?? []).map((entry) => ({
-    name: shortName(entry.company),
-    logo: entry.logo,
+const social = computed(() => cvConfig.value?.social)
+const current = computed(() => cvData.value?.experience.find((entry: Experience) => !entry.endDate))
+
+// The katakana name breaks after its middle dot; other names break at spaces.
+const nameWords = computed(() => {
+  const name = hero.value?.name ?? ''
+  return name.includes('・') ? name.split(/(?<=・)/) : name.split(' ')
+})
+const headlineParts = computed(() => (hero.value?.headline ?? '').split(/(&)/))
+
+/* The figures come from the résumé data; the short wording beside them from data/atlas.ts. */
+const facts = computed(() =>
+  (cvData.value?.about.highlights ?? []).map((item: AboutHighlight, index: number) => ({
+    value: item.value,
+    unit: atlas.value.hero.facts[index]?.unit ?? '',
+    text: atlas.value.hero.facts[index]?.text ?? item.label,
   })),
 )
+// Shortcuts to the product write-ups, as six small lights beside the product count.
+const products = computed(() =>
+  (cvData.value?.projects ?? []).filter((project: Project) => project.featured && project.slug),
+)
+const productFact = computed(() =>
+  (cvData.value?.about.highlights ?? []).findIndex((item: AboutHighlight) => Number(item.value) === products.value.length),
+)
 
-/* --- The departure line ---
- * While the globe replays the route, the line above the name shows the trip
- * so far: "Tunis / 2019–2024 / VERMEG", then Luxembourg, and when the route
- * lands on the current place it turns back into the real line. Every word of
- * it comes from the résumé data through `usePlaces()`.
- *
- * Latin text flips letter by letter. Arabic letters join and Japanese has no
- * letter rhythm to flip, so there whole words flip instead. */
-interface BoardCell {
-  text: string
-  /** Position along the line, for the stagger. */
-  index: number
+// Local time in Fukuoka, shown beside the current stop once the page is live.
+const clock = ref<string | null>(null)
+const tick = () => {
+  clock.value = new Intl.DateTimeFormat(languageLocale(activeLanguage.value), {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Tokyo',
+  }).format(new Date())
 }
-interface BoardLine {
-  id: number
-  city: PlaceCity | null
-  parts: BoardCell[][]
-  leaving: boolean
-}
-const board = ref<BoardLine[] | null>(null)
-const flipsLetters = computed((): boolean => activeLanguage.value === 'en' || activeLanguage.value === 'fr')
-const RTL_LETTERS = /[\u0590-\u08ff]/
-let lineId = 0
-let boardTimer = 0
 
-const lineOf = (city: PlaceCity | null, texts: string[]): BoardLine => {
-  let index = 0
-  const parts = texts.map((text: string) => {
-    let pieces: string[]
-    if (flipsLetters.value) pieces = Array.from(text)
-    // A Latin name or a range of years inside Arabic stays one piece, in its own order.
-    else if (activeLanguage.value === 'ar' && !RTL_LETTERS.test(text)) pieces = [text]
-    else pieces = text.match(/\S+\s*/g) ?? [text]
-    return pieces.map((piece: string): BoardCell => ({ text: piece, index: index++ }))
+/* A fine pointer lights the chart where it points: the position feeds a CSS
+ * mask on the line work (see atlas-hero.css). */
+const heroRef = ref<HTMLElement | null>(null)
+const lit = ref(false)
+let frame = 0
+let pointer: { x: number; y: number } | null = null
+const onPointerMove = (event: PointerEvent) => {
+  if (event.pointerType !== 'mouse') return
+  pointer = { x: event.clientX, y: event.clientY }
+  if (frame) return
+  frame = requestAnimationFrame(() => {
+    frame = 0
+    const globe = heroRef.value?.querySelector<HTMLElement>('.globe--wide')
+    if (!globe || !pointer) return
+    const box = globe.getBoundingClientRect()
+    if (!box.width) return
+    globe.style.setProperty('--mx', `${(pointer.x - box.left).toFixed(0)}px`)
+    globe.style.setProperty('--my', `${(pointer.y - box.top).toFixed(0)}px`)
+    lit.value = true
   })
-  lineId += 1
-  return { id: lineId, city, parts, leaving: false }
 }
-/* The same three parts as the real line above, in the same order. */
-const realLine = (): BoardLine =>
-  lineOf(
-    null,
-    [
-      hero.value?.title ?? '',
-      currentEmployer.value ? `${uiCopy.value.hero.currentlyAt} ${currentEmployer.value}` : '',
-      hero.value?.location ?? '',
-    ].filter(Boolean),
-  )
-const placeLine = (place: Place): BoardLine =>
-  lineOf(place.city, [
-    uiCopy.value.hero.cities[place.city],
-    place.years.replace(/\s*–\s*/g, '–'),
-    place.employers.map(shortName).join(' · '),
-  ])
+const onPointerLeave = () => {
+  lit.value = false
+}
 
-const clearBoard = () => {
-  window.clearTimeout(boardTimer)
-  board.value = null
-}
-const onRoute = (city: PlaceCity | null) => {
-  const place = places.value.find((item: Place) => item.city === city)
-  if (!place) {
-    clearBoard()
-    return
-  }
-  window.clearTimeout(boardTimer)
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (calm) {
-    // No flipping: the line swaps its text, and the last stop is the real line.
-    board.value = place.current ? null : [placeLine(place)]
-    return
-  }
-  const shown: BoardLine = board.value?.[board.value.length - 1] ?? realLine()
-  const next = place.current ? realLine() : placeLine(place)
-  board.value = [{ ...shown, leaving: true }, next]
-  if (!place.current) return
-  // Back on the current place: once the last letter has landed, the copy leaves.
-  const cells = next.parts.reduce((count: number, part: BoardCell[]) => count + part.length, 0)
-  boardTimer = window.setTimeout(clearBoard, cells * (flipsLetters.value ? 18 : 45) + 420)
-}
-// The copy is in one language: a switch mid-replay goes back to the real line.
-watch(activeLanguage, clearBoard)
-onBeforeUnmount(() => window.clearTimeout(boardTimer))
+let timer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  tick()
+  timer = setInterval(tick, 20_000)
+})
+watch(activeLanguage, () => {
+  if (clock.value) tick()
+})
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  cancelAnimationFrame(frame)
+})
 </script>

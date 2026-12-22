@@ -1,0 +1,368 @@
+/* Night Atlas: Skills as a star chart, then certification, education and languages. */
+
+.sky-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: 1.5rem;
+  margin-block-start: 2.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.sky-key__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+}
+.sky-key__star {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dawn);
+  box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.16), 0 0 12px 1px rgba(255, 106, 61, 0.7);
+}
+.sky-key__hint {
+  color: var(--text-3);
+  animation: stop-label 0.6s ease-out both;
+}
+.sky {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-block-start: 1.5rem;
+}
+.sky__group {
+  grid-column: span 4;
+  padding: 1.5rem 1.75rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  box-shadow: var(--shadow-card);
+}
+/* Seven groups in rows of two, three and two, wider where there are more skills. */
+.sky__group--1,
+.sky__group--7 {
+  grid-column: span 7;
+}
+.sky__group--2,
+.sky__group--5,
+.sky__group--6 {
+  grid-column: span 5;
+}
+.sky__group--3 {
+  grid-column: span 3;
+}
+.sky__stars {
+  position: relative;
+  height: 4.75rem;
+}
+[dir="rtl"] .sky__stars {
+  transform: scaleX(-1);
+}
+.sky__stars svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.sky__stars polyline {
+  fill: none;
+  stroke: var(--moon);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+.sky__group.reveal .sky__stars svg {
+  clip-path: inset(0 100% 0 0);
+}
+.sky__group.reveal.in .sky__stars svg {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.8s var(--ease-out) calc(0.25s + var(--i, 0) * 0.08s);
+}
+.sky__stars b {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--star);
+}
+.star {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem;
+  border-radius: 50%;
+}
+.star::before {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: calc(var(--s) * 8px);
+  height: calc(var(--s) * 8px);
+  margin: calc(var(--s) * -4px);
+  border-radius: 50%;
+  background: var(--star);
+  transition: transform var(--dur) var(--ease-out), background-color var(--dur-fast), box-shadow var(--dur);
+}
+.star.is-core::before {
+  background: var(--dawn);
+  box-shadow: 0 0 0 5px rgba(255, 106, 61, 0.16), 0 0 16px 2px rgba(255, 106, 61, 0.6);
+  animation: star-breathe 4.5s ease-in-out infinite alternate;
+}
+@keyframes star-breathe {
+  to {
+    box-shadow: 0 0 0 8px rgba(255, 106, 61, 0.08), 0 0 22px 4px rgba(255, 106, 61, 0.45);
+  }
+}
+.star.is-hot::before {
+  background: var(--dawn);
+  transform: scale(1.7);
+  box-shadow: 0 0 0 4px rgba(255, 106, 61, 0.18), 0 0 14px 2px rgba(255, 106, 61, 0.6);
+}
+.sky__group.reveal .star {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.sky__group.reveal.in .star {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease-out calc(0.2s + var(--i, 0) * 0.08s), transform 0.7s var(--ease-out) calc(0.2s + var(--i, 0) * 0.08s);
+}
+.sky__group h3 {
+  margin-block-start: 0.875rem;
+  font: 400 1.3125rem/1.2 var(--heading);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sky__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-start: 1rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5625rem;
+  border: 1px solid var(--line-2);
+  background: var(--chip-bg);
+  font: 400 0.875rem/1.3 var(--body);
+  color: var(--text);
+  text-align: start;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.chip.is-core {
+  border-color: var(--dawn-line);
+  background: var(--dawn-soft);
+  font-weight: 500;
+}
+.chip.is-core::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dawn);
+  box-shadow: 0 0 10px 0 var(--dawn);
+}
+.chip.is-hot {
+  border-color: var(--dawn);
+}
+.chip--button {
+  cursor: pointer;
+}
+.chip--button:active {
+  transform: scale(0.97);
+}
+.chip--button.is-open {
+  border-color: var(--dawn);
+  background: var(--dawn-soft);
+}
+/* Where a skill was used: links to those roles and products. */
+.sky__uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  margin-block-start: 0.875rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text-2);
+  animation: uses-in 0.35s var(--ease-out);
+}
+@keyframes uses-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.sky__uses strong {
+  font-weight: 500;
+  color: var(--text);
+}
+.sky__uses a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--dawn-text);
+  text-decoration: underline;
+  text-decoration-color: var(--dawn-line);
+  text-underline-offset: 0.3em;
+}
+.sky__uses a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Certification, education, languages ---------- */
+.creds {
+  display: grid;
+  grid-template-columns: 4fr 5fr 3fr;
+  column-gap: 1.5rem;
+  margin-block-start: 3.5rem;
+}
+.creds__col h3 {
+  font: 400 0.875rem/1 var(--body);
+  color: var(--text-3);
+  padding-block-end: 1.1rem;
+  border-block-end: 1px solid var(--line-2);
+}
+.creds__col li {
+  padding-block: 1.125rem;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.creds__col li:first-child {
+  border-block-start: 0;
+}
+.creds__col li b {
+  display: block;
+  font: 500 1.0625rem/1.35 var(--heading);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-block-end: 0.2rem;
+}
+.creds__col li span {
+  display: block;
+}
+.cert {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.125rem;
+}
+.cert__badge {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+}
+.cert .ext {
+  margin-block-start: 0.2rem;
+  color: var(--dawn-text);
+}
+.creds__col--langs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+}
+.creds__col--langs li b {
+  margin: 0;
+}
+
+/* ---------- Sizes ---------- */
+@media (max-width: 1099px) {
+  .sky__group,
+  .sky__group--2,
+  .sky__group--3,
+  .sky__group--5,
+  .sky__group--6 {
+    grid-column: span 6;
+  }
+  .sky__group--1,
+  .sky__group--7 {
+    grid-column: span 12;
+  }
+  .creds {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 2.5rem;
+  }
+  .creds__col--cert {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .sky-key {
+    margin-block-start: 1.75rem;
+  }
+  .sky {
+    display: block;
+    margin-block-start: 1.125rem;
+  }
+  .sky__group {
+    margin-block-end: 0.625rem;
+    padding: 0.75rem 1.125rem 1.125rem;
+    border-radius: 1.25rem;
+  }
+  .sky__stars {
+    height: 2.75rem;
+  }
+  .sky__group h3 {
+    margin-block-start: 0.375rem;
+    font-size: 1.125rem;
+  }
+  .sky__list {
+    gap: 0.75rem 0.3125rem;
+    margin-block-start: 0.75rem;
+  }
+  .chip {
+    padding: 0.2rem 0.6875rem;
+  }
+  /* A finger needs more than the chip's own height: the button reaches into the gaps. */
+  .chip--button {
+    position: relative;
+  }
+  .chip--button::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem -0.15rem;
+  }
+  /* Four languages in two columns. */
+  .creds__col--langs ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+  }
+  .creds__col--langs li:nth-child(2) {
+    border-block-start: 0;
+  }
+  .creds__col li {
+    padding-block: 0.875rem;
+  }
+  .cert__badge {
+    width: 4rem;
+    height: 4rem;
+  }
+  .creds {
+    display: block;
+    margin-block-start: 2.25rem;
+  }
+  .creds__col + .creds__col {
+    margin-block-start: 2rem;
+  }
+}

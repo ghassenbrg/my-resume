@@ -1,98 +1,52 @@
 <template>
-  <section v-if="groups.length" id="skills" class="section" tabindex="-1" aria-labelledby="skills-title">
-    <div class="container">
-      <SectionHead id="skills" index="04" :title="uiCopy.sections.skillsTitle" :lead="uiCopy.sections.skillsLead" />
-      <!-- "Stack for…": which of these skills one role or one product names.
-           It arrives in the browser; the space is kept so nothing moves. -->
-      <div class="stack-for">
-        <template v-if="ready && stacks.length">
-          <p id="stack-for-label" class="stack-for__label">{{ voice.stack.label }}</p>
-          <div
-            ref="strip"
-            class="stack-for__strip"
-            role="group"
-            aria-labelledby="stack-for-label"
-            :data-more-start="more.start ? '' : undefined"
-            :data-more-end="more.end ? '' : undefined"
-            @scroll.passive="onStripScroll"
-          >
-            <button
-              class="stack-for__item"
-              :class="{ 'is-on': !filter }"
-              type="button"
-              :aria-pressed="!filter"
-              @click="choose('', $event)"
-            >
-              {{ voice.stack.all }}
-            </button>
-            <template v-for="stack in stacks" :key="stack.href">
-              <span v-if="stack.first" class="stack-for__sep" aria-hidden="true" />
+  <section v-if="groups.length" id="skills" class="block" tabindex="-1">
+    <div class="wrap">
+      <SectionHead :title="uiCopy.sections.skillsTitle" :lead="uiCopy.sections.skillsLead" :step="4" />
+      <p class="sky-key reveal">
+        <span class="sky-key__mark"><span class="sky-key__star" aria-hidden="true"></span>{{ uiCopy.meta.highlighted }}</span>
+        <span v-if="ready" class="sky-key__hint">{{ uiCopy.meta.skillsHint }}</span>
+      </p>
+
+      <!-- Each group is a constellation: one star per skill, the core ones brighter. -->
+      <div class="sky">
+        <section v-for="(group, order) in groups" :key="group.name" class="sky__group reveal" :class="`sky__group--${order + 1}`" :style="{ '--i': order % 3 }" @pointerleave="hot = null">
+          <div class="sky__stars" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><polyline :points="group.line" /></svg>
+            <b v-for="(speck, index) in group.dust" :key="index" :style="{ left: `${speck.x}%`, top: `${speck.y}%`, opacity: speck.o }"></b>
+            <i
+              v-for="star in group.stars"
+              :key="star.key"
+              class="star"
+              :class="{ 'is-core': star.core, 'is-hot': hot === star.key }"
+              :style="{ left: `${star.x}%`, top: `${star.y}%`, '--s': star.size }"
+              @pointerenter="hot = star.key"
+            ></i>
+          </div>
+          <h3>{{ group.name }}</h3>
+          <ul class="sky__list">
+            <li v-for="(skill, index) in group.skills" :key="skill.name" @pointerenter="hot = group.stars[index]?.key ?? null">
+              <!-- A skill that a role or a product names is a button that lists them. -->
               <button
-                class="stack-for__item"
-                :class="{ 'is-on': filter === stack.href }"
+                v-if="ready && usesOf(skill.name).length"
+                class="chip chip--button"
+                :class="{ 'is-core': skill.highlight, 'is-hot': hot === group.stars[index]?.key, 'is-open': open === skill.name }"
                 type="button"
-                :aria-pressed="filter === stack.href"
-                @click="choose(stack.href, $event)"
+                :aria-expanded="open === skill.name"
+                :aria-controls="open === skill.name ? panelId : undefined"
+                @click="toggle(skill.name)"
               >
-                <bdi>{{ stack.label }}</bdi>
+                {{ skill.name }}<span v-if="skill.highlight" class="sr-only"> ({{ uiCopy.meta.highlighted }})</span>
               </button>
-            </template>
-          </div>
-          <p class="stack-for__count" aria-live="polite">
-            <template v-for="(part, index) in count" :key="index">
-              <bdi v-if="part.code" dir="ltr">{{ part.text }}</bdi>
-              <template v-else>{{ part.text }}</template>
-            </template>
-            <span class="sr-only">{{ ` ${voice.stack.unit}` }}</span>
+              <span v-else class="chip" :class="{ 'is-core': skill.highlight, 'is-hot': hot === group.stars[index]?.key }">
+                {{ skill.name }}<span v-if="skill.highlight" class="sr-only"> ({{ uiCopy.meta.highlighted }})</span>
+              </span>
+            </li>
+          </ul>
+          <p v-if="open && hasSkill(group.skills, open)" :id="panelId" class="sky__uses">
+            <span><strong>{{ open }}</strong> {{ uiCopy.meta.usedIn }}</span>
+            <a v-for="use in usesOf(open)" :key="use.href" :href="use.href" @click="trackEvent('navigation_click', { section: use.href.slice(1) })">{{ use.label }}</a>
           </p>
-        </template>
-      </div>
-      <div class="skills skills--fx" :class="{ 'is-filtered': Boolean(filter) }">
-        <div v-for="[category, skills] in groups" :key="category" class="skill-group reveal">
-          <h3 class="skill-group__title">{{ category }}</h3>
-          <div class="skill-group__body">
-            <ul class="chips">
-              <li v-for="skill in skills" :key="skill.name">
-                <!-- A skill that a role or product names is a button that lists them. -->
-                <button
-                  v-if="ready && usesOf(skill.name).length"
-                  class="chip chip--button"
-                  :class="[{ 'chip--core': skill.highlight, 'is-open': open === skill.name }, stateOf(skill.name)]"
-                  :style="orderOf(skill.name)"
-                  type="button"
-                  :aria-expanded="open === skill.name"
-                  :aria-controls="panelId"
-                  @click="toggle(skill.name)"
-                >
-                  {{ skill.name }}<span v-if="skill.highlight" class="sr-only"> ({{ uiCopy.meta.highlighted }})</span>
-                </button>
-                <span v-else class="chip" :class="[{ 'chip--core': skill.highlight }, stateOf(skill.name)]">
-                  {{ skill.name }}<span v-if="skill.highlight" class="sr-only"> ({{ uiCopy.meta.highlighted }})</span>
-                </span>
-              </li>
-            </ul>
-            <p v-if="open && hasSkill(skills, open)" :id="panelId" class="skill-uses">
-              <span class="skill-uses__lead"><strong>{{ open }}</strong> {{ uiCopy.meta.usedIn }}</span>
-              <a
-                v-for="use in usesOf(open)"
-                :key="use.href"
-                class="skill-uses__link"
-                :class="{ 'is-current': use.href === filter }"
-                :href="use.href"
-              >
-                {{ use.label }}
-              </a>
-            </p>
-          </div>
-        </div>
-        <!-- The key sits in the grid, in the cell the last row leaves empty. -->
-        <p class="skills__legend skills__key">
-          <span class="skills__key-mark">
-            <span class="chip chip--core" aria-hidden="true">Java</span>
-            {{ uiCopy.meta.highlighted }}
-          </span>
-          <span v-if="ready" class="skills__hint">{{ uiCopy.meta.skillsHint }}</span>
-        </p>
+        </section>
       </div>
     </div>
   </section>
@@ -101,23 +55,20 @@
 <script setup lang="ts">
 import SectionHead from '~/components/ui/SectionHead.vue'
 import { jobAnchor } from '~/composables/usePlaces'
-import { fillVoice, getVoiceCopy } from '~/data/fx/voice'
-import type { VoicePart } from '~/data/fx/voice'
-import type { Experience, Project, Skill } from '~/types/cv'
+import type { Experience, Project, RuntimeSkill } from '~/types/cv'
 
-/* Skills as plain text grouped by area, so people and parsers read the same
- * list. Core strengths are marked visually and for screen readers.
+/* Skills as a star chart. The groups and their order are the résumé data's;
+ * every skill is a line of text. Above each group its skills are drawn as a
+ * constellation, one star per skill in the same order, so the picture is
+ * only ever a second view of the list. Pointing at a star lights its skill
+ * and the other way round.
  *
  * In the browser, a skill that a role or a product names in its own tools
  * becomes a button: it lists those roles and products as links. The server
- * renders plain text only.
- *
- * The same map read the other way is the "Stack for…" row: choose a role or a
- * product and the skills it names are tinted, the rest fade, and a counter
- * says how many. Nothing is reordered, hidden or removed. */
-const { cvData, uiCopy, activeLanguage } = useCvData()
-const voice = computed(() => getVoiceCopy(activeLanguage.value))
-const groups = computed(() => Object.entries(cvData.value?.skills ?? {}))
+ * renders plain text only. */
+const { cvData, uiCopy } = useCvData()
+const { trackEvent } = useAnalytics()
+const hot = ref<string | null>(null)
 const panelId = 'skill-uses'
 
 interface Use {
@@ -159,7 +110,7 @@ const uses = computed(() => {
   }
   const experience: Experience[] = cvData.value?.experience ?? []
   for (const role of experience) {
-    // "VERMEG for Banking and Insurance" reads as "VERMEG" on a button.
+    // "VERMEG for Banking and Insurance" reads as "VERMEG" on a link.
     const use = { label: role.company.split(' for ')[0], href: `#${jobAnchor(role)}` }
     const tools = [
       ...(role.technologies ?? []),
@@ -193,110 +144,53 @@ onMounted(() => {
 })
 
 const open = ref('')
-const hasSkill = (skills: Skill[], name: string) => skills.some((skill: Skill) => skill.name === name)
+const hasSkill = (skills: RuntimeSkill[], name: string) => skills.some((skill: RuntimeSkill) => skill.name === name)
 const toggle = (name: string) => {
   open.value = open.value === name ? '' : name
 }
 
-// ---------- Stack for… ----------
-interface Stack extends Use {
-  /** First product after the employers: a divider goes before it. */
-  first: boolean
+// The same position always lands at the same place, on every render.
+const seedOf = (text: string) => {
+  let hash = 2166136261
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return ((hash >>> 0) % 1000) / 1000
 }
-/* Employers, then products, each once, in résumé order. */
-const stacks = computed((): Stack[] => {
-  const list: Stack[] = []
-  const experience: Experience[] = cvData.value?.experience ?? []
-  for (const role of experience) {
-    const href = `#${jobAnchor(role)}`
-    if (!list.some((item: Stack) => item.href === href)) {
-      list.push({ label: role.company.split(' for ')[0], href, first: false })
-    }
-  }
-  const employers = list.length
-  const projects: Project[] = cvData.value?.projects ?? []
-  for (const project of projects) {
-    if (!project.featured || !project.slug) continue
-    list.push({ label: project.title, href: `#work-${project.slug}`, first: list.length === employers && employers > 0 })
-  }
-  return list
-})
+const round = (value: number) => Number(value.toFixed(1))
 
-/** The chosen role or product, as the anchor of its entry; empty for all. */
-const filter = ref('')
-const allSkills = computed((): Skill[] => groups.value.flatMap((group: [string, Skill[]]) => group[1]))
-/* Skills the chosen role or product names, with their place in reading order. */
-const matches = computed(() => {
-  const found = new Map<string, number>()
-  if (!filter.value) return found
-  for (const skill of allSkills.value) {
-    if (usesOf(skill.name).some((use: Use) => use.href === filter.value)) found.set(skill.name, found.size)
-  }
-  return found
-})
-const stateOf = (name: string): string => (!filter.value ? '' : matches.value.has(name) ? 'is-match' : 'is-dim')
-/* Matching skills light up one after another: 45 ms apart, the first six. */
-const orderOf = (name: string): Record<string, string> | undefined => {
-  const order = matches.value.get(name)
-  return order === undefined ? undefined : { '--i': String(Math.min(order, 6)) }
-}
-const count = computed((): VoicePart[] => {
-  const total = allSkills.value.length
-  return fillVoice(voice.value.stack.count, {
-    n: String(filter.value ? matches.value.size : total),
-    total: String(total),
-  })
-})
-
-// On narrow screens the row scrolls sideways: fade the side that has more.
-const strip = ref<HTMLElement | null>(null)
-const more = reactive({ start: false, end: false })
-let stripFrame = 0
-const readStrip = () => {
-  stripFrame = 0
-  const element = strip.value
-  if (!element) return
-  // Right to left, the scroll position counts down from zero.
-  const offset = Math.abs(element.scrollLeft)
-  const room = element.scrollWidth - element.clientWidth
-  more.start = offset > 4
-  more.end = offset < room - 4
-}
-const onStripScroll = () => {
-  if (!stripFrame) stripFrame = requestAnimationFrame(readStrip)
-}
-const choose = (href: string, event: Event) => {
-  filter.value = href
-  // Bring the chosen button to the middle of the strip.
-  const element = strip.value
-  const button = event.currentTarget
-  if (element && button instanceof HTMLElement && element.scrollWidth > element.clientWidth) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    element.scrollTo({
-      left: button.offsetLeft - (element.clientWidth - button.offsetWidth) / 2,
-      behavior: reduced ? 'auto' : 'smooth',
+const groups = computed(() =>
+  Object.entries(cvData.value?.skills ?? {}).map(([name, skills], groupIndex: number) => {
+    const list = skills as RuntimeSkill[]
+    // Group and position are the same in every language, so the figure is too.
+    const seed = (label: string, index: number) => seedOf(`${label}-${groupIndex}-${index}`)
+    // Uneven steps along the chart and a slow wander up and down: a figure, not a graph.
+    const steps = list.map((_: RuntimeSkill, index: number) => (index === 0 ? 0 : 0.55 + seed('step', index) * 0.9))
+    const span = steps.reduce((total: number, step: number) => total + step, 0) || 1
+    const phase = seed('phase', 0) * Math.PI * 2
+    const turns = 0.9 + seed('turns', 0) * 0.9
+    let travelled = 0
+    const stars = list.map((skill: RuntimeSkill, index: number) => {
+      travelled += steps[index]
+      const along = list.length === 1 ? 0.5 : travelled / span
+      const wave = Math.sin(phase + along * Math.PI * 2 * turns) * 0.3
+      const jitter = (seed('y', index) - 0.5) * 0.34
+      return {
+        key: `${groupIndex}-${index}`,
+        x: round(5 + along * 90),
+        y: round(Math.min(88, Math.max(12, (0.5 + wave + jitter) * 100))),
+        size: skill.highlight ? 1 : round(0.5 + seed('size', index) * 0.35),
+        core: skill.highlight,
+      }
     })
-  }
-}
-watch(ready, async () => {
-  await nextTick()
-  readStrip()
-  window.addEventListener('resize', onStripScroll, { passive: true })
-})
-onBeforeUnmount(() => {
-  if (!import.meta.client) return
-  window.removeEventListener('resize', onStripScroll)
-  if (stripFrame) cancelAnimationFrame(stripFrame)
-})
-
-// A skill name belongs to one language; the anchors of roles and products do not.
-watch(
-  () => cvData.value,
-  async () => {
-    open.value = ''
-    if (filter.value && !stacks.value.some((item: Stack) => item.href === filter.value)) filter.value = ''
-    await nextTick()
-    readStrip()
-  },
+    // A few faint stars that belong to no skill, so the figure sits in a sky.
+    const dust = Array.from({ length: 7 }, (_: unknown, index: number) => ({
+      x: round(2 + seed('dust-x', index) * 96),
+      y: round(4 + seed('dust-y', index) * 92),
+      o: round(0.18 + seed('dust-o', index) * 0.3),
+    }))
+    return { name, skills: list, stars, dust, line: stars.map((star) => `${star.x},${star.y}`).join(' ') }
+  }),
 )
 </script>

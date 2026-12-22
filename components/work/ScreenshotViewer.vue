@@ -12,9 +12,9 @@
         <p class="lightbox__count" aria-live="polite">{{ position }}</p>
         <button
           v-if="zoomable"
-          class="icon-button lightbox__zoom"
+          class="icon-btn lightbox__zoom"
           type="button"
-          :aria-label="zoomed ? fx.zoomOut : fx.zoomIn"
+          :aria-label="zoomed ? atlas.work.zoomOut : atlas.work.zoomIn"
           :aria-pressed="zoomed"
           @click="zoomed = !zoomed"
         >
@@ -24,14 +24,14 @@
             <path v-if="!zoomed" d="M10.5 7.5v6" />
           </svg>
         </button>
-        <button class="icon-button lightbox__close" type="button" autofocus :aria-label="uiCopy.gallery.close" @click="close">
+        <button class="icon-btn lightbox__close" type="button" autofocus :aria-label="uiCopy.gallery.close" @click="close">
           <AppIcon name="close" :size="18" />
         </button>
       </div>
       <div class="lightbox__stage">
         <button
           v-if="total > 1"
-          class="icon-button lightbox__nav lightbox__nav--prev"
+          class="icon-btn lightbox__nav lightbox__nav--prev"
           type="button"
           :aria-label="uiCopy.gallery.previous"
           @click="step(-1)"
@@ -58,7 +58,7 @@
         </figure>
         <button
           v-if="total > 1"
-          class="icon-button lightbox__nav lightbox__nav--next"
+          class="icon-btn lightbox__nav lightbox__nav--next"
           type="button"
           :aria-label="uiCopy.gallery.next"
           @click="step(1)"
@@ -77,7 +77,6 @@
 
 <script setup lang="ts">
 import AppIcon from '~/components/ui/AppIcon.vue'
-import { getWorkFxCopy } from '~/data/fx/work'
 import type { Project } from '~/types/cv'
 
 /* Full-screen screenshot viewer on the native <dialog>: Escape closes it,
@@ -85,8 +84,8 @@ import type { Project } from '~/types/cv'
  * sideways swipe move between images. A capture that is wider than the
  * screen can be enlarged to the full height (button or double tap) and then
  * moved sideways with a finger or the scroll bar. */
-const { uiCopy, activeLanguage } = useCvData()
-const fx = computed(() => getWorkFxCopy(activeLanguage.value))
+const { uiCopy } = useCvData()
+const atlas = useAtlas()
 const { project, index, close, step } = useScreenshotViewer()
 const dialogRef = ref<HTMLDialogElement | null>(null)
 

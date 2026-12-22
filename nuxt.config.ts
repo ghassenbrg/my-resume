@@ -36,13 +36,14 @@ export default defineNuxtConfig({
       ],
     },
   },
-  // main.css is the design system; each fx-* file holds one group of set pieces.
+  // main.css holds the tokens and the shared parts; each atlas-* file styles one area of the page.
   css: [
     '~/assets/css/main.css',
-    '~/assets/css/fx-hero.css',
-    '~/assets/css/fx-experience.css',
-    '~/assets/css/fx-work.css',
-    '~/assets/css/fx-voice.css',
+    '~/assets/css/atlas-hero.css',
+    '~/assets/css/atlas-experience.css',
+    '~/assets/css/atlas-work.css',
+    '~/assets/css/atlas-skills.css',
+    '~/assets/css/atlas-contact.css',
   ],
   typescript: {
     strict: true,

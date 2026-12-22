@@ -1,33 +1,16 @@
 <template>
-  <header class="section__head reveal">
-    <p class="section__index" aria-hidden="true">{{ index }}</p>
-    <h2 :id="`${id}-title`" class="section__title">{{ title }}</h2>
-    <div v-if="lead || art" class="section__side">
-      <img
-        v-if="art"
-        class="section__art"
-        :src="`${art}-768.webp`"
-        :srcset="`${art}-768.webp 768w, ${art}-1536.webp 1536w`"
-        sizes="176px"
-        alt=""
-        width="768"
-        height="512"
-        loading="lazy"
-        decoding="async"
-      >
-      <p v-if="lead" class="section__lead">{{ lead }}</p>
+  <header class="sec-head reveal" :style="{ '--leg': (step / total).toFixed(4) }">
+    <span class="ticks" aria-hidden="true"><i></i></span>
+    <div class="sec-row">
+      <h2>{{ title }}</h2>
+      <p v-if="lead">{{ lead }}</p>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-/* Numbered section heading with an optional one-line lead and an optional
- * decorative illustration (a path under /art without size or extension). */
-defineProps<{
-  id: string
-  index: string
-  title: string
-  lead?: string
-  art?: string
-}>()
+/* A section's title under a chart rule. The rule is the route so far: its
+ * lit part ends further east with every section and reaches the far end at
+ * Contact, where the sun comes up. */
+withDefaults(defineProps<{ title: string; lead?: string; step: number; total?: number }>(), { total: 6, lead: undefined })
 </script>

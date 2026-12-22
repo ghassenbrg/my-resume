@@ -1,63 +1,49 @@
 <template>
-  <footer class="footer footer--fx">
-    <div class="container footer__grid">
-      <div class="footer__cell footer__cell--read">
-        <!-- Ordinary links to each translated resume, in addition to the
-             switcher in the top bar: reachable without JavaScript and by crawlers. -->
-        <nav v-if="languageLinks.length > 1" class="footer__group" :aria-label="uiCopy.footer.languages">
-          <span class="footer__label">{{ uiCopy.footer.languages }}</span>
-          <span class="footer__links">
-            <a
-              v-for="language in languageLinks"
-              :key="language.code"
-              :href="language.href"
-              :hreflang="language.tag"
-              :lang="language.tag"
-              :aria-current="language.code === activeLanguage ? 'page' : undefined"
-            >{{ language.label }}</a>
-          </span>
-        </nav>
-        <!-- "Subtitles by SubMate": captions for the page in another of its languages. -->
-        <button
-          v-if="languageLinks.length > 1"
-          class="footer__cc no-print"
-          type="button"
-          :aria-pressed="subtitles"
-          @click="toggleSubtitles()"
-        >
-          <span class="footer__cc-mark" aria-hidden="true">CC</span>
-          {{ voice.subs.toggle }}
-        </button>
-      </div>
-
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <!-- Ordinary links to each translated résumé, in addition to the switch
+           in the top bar: reachable without JavaScript and by crawlers. -->
+      <nav v-if="languageLinks.length > 1" class="foot__group" :aria-label="uiCopy.footer.languages">
+        <span class="foot__label">{{ uiCopy.footer.languages }}</span>
+        <span class="foot__links">
+          <a
+            v-for="language in languageLinks"
+            :key="language.code"
+            :href="language.href"
+            :hreflang="language.tag"
+            :lang="language.tag"
+            :aria-current="language.code === activeLanguage ? 'page' : undefined"
+          >{{ language.label }}</a>
+        </span>
+      </nav>
       <!-- The same résumé as plain text and as structured data. -->
-      <p class="footer__group footer__cell footer__cell--machine no-print">
-        <span class="footer__label">{{ uiCopy.footer.machineReadable }}</span>
-        <span class="footer__links">
+      <p class="foot__group no-print">
+        <span class="foot__label">{{ uiCopy.footer.machineReadable }}</span>
+        <span class="foot__links">
           <a href="/llms-full.txt">{{ uiCopy.footer.plainText }}</a>
           <a href="/resume.json">{{ uiCopy.footer.jsonResume }}</a>
           <a href="/llms.txt">llms.txt</a>
         </span>
       </p>
-
-      <div class="footer__cell footer__cell--legal">
-        <p>© {{ year }} {{ name }}. {{ uiCopy.footer.rights }}</p>
+      <div class="foot__legal">
+        <p>© <span class="num">{{ year }}</span> {{ name }}. {{ uiCopy.footer.rights }}</p>
         <p v-if="updated">
           {{ uiCopy.footer.updated }}
           <time :datetime="updated.iso">{{ updated.label }}</time>
         </p>
+        <a class="foot__top no-print" href="#hero"><AppIcon name="up" :size="14" />{{ uiCopy.actions.backToTop }}</a>
       </div>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
-import { getVoiceCopy } from '~/data/fx/voice'
+import AppIcon from '~/components/ui/AppIcon.vue'
 import { languageLocale, languagePath, languageTag } from '~/data/resume-ui'
 
+/* The ground under the sunrise: the other languages, the machine-readable
+ * copies of the résumé, and the small print. */
 const { cvData, cvConfig, uiCopy, referenceDate, availableLanguages, activeLanguage } = useCvData()
-const { enabled: subtitles, toggle: toggleSubtitles } = useFxSubtitles()
-const voice = computed(() => getVoiceCopy(activeLanguage.value))
 
 const name = computed(() => cvData.value?.hero.name ?? 'Ghassen Bargougui')
 const year = computed(() => referenceDate.value.getUTCFullYear())
@@ -74,8 +60,7 @@ const updated = computed(() => {
   if (!iso) {
     return null
   }
-  const locale = languageLocale(activeLanguage.value)
-  const label = new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
+  const label = new Date(`${iso}T00:00:00Z`).toLocaleDateString(languageLocale(activeLanguage.value), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

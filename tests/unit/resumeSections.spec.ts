@@ -130,34 +130,41 @@ describe('section implementation guards', () => {
     expect(source).toContain('`#work-${product.slug}`')
   })
 
-  it('keeps the globe optional: a still picture first, three.js on demand, places as real buttons', () => {
+  it('draws the globe on the server as SVG: no canvas, no 3D library, places as real links', () => {
     const source = readSource('components/hero/HeroGlobe.vue')
+    const packageJson = JSON.parse(readSource('package.json')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> }
 
-    // The server renders pictures; the scene is fetched in the browser only.
-    expect(source).toContain('/globe/poster-tall-${tone}.webp')
-    expect(source).toContain("import('~/utils/globe/scene')")
-    expect(source).not.toMatch(/^import .* from 'three'/m)
-    // Respect Save-Data and reduced motion; fall back when WebGL fails.
-    expect(source).toContain('saveData')
-    expect(source).toContain('prefers-reduced-motion: reduce')
-    expect(source).toContain('onContextLost')
-    // The canvas is decoration; the place buttons and their caption are content.
-    expect(source).toMatch(/<figure[\s\S]*?aria-hidden="true"/)
-    expect(source).toContain(':aria-pressed="selected === item.city"')
-    expect(source).toContain('aria-live="polite"')
-    expect(source).toContain('shown.employers')
+    // The picture is complete in the HTML the server sends; motion is CSS only.
+    expect(source).toContain('GLOBE_GEOMETRY')
+    expect(source).not.toContain('<canvas')
+    expect(source).not.toMatch(/from 'three'|import\('three/)
+    expect(Object.keys({ ...packageJson.dependencies, ...packageJson.devDependencies })).not.toContain('three')
+    // The line work comes from a server-only plugin and is read back from the page in the browser,
+    // so its path data is never part of the script bundle.
+    expect(source).toContain('import.meta.server')
+    expect(source).toContain('v-html="lines"')
+    expect(source).not.toMatch(/^import \{ GLOBE_LINES/m)
+    expect(existsSync(resolve(process.cwd(), 'plugins/globe.server.ts'))).toBe(true)
+    // The drawing is decoration; the three places are links with text.
+    expect(source).toMatch(/<figure class="globe__art" aria-hidden="true">/)
+    expect(source).toContain(':href="`#${place.anchor}`"')
+    expect(source).toContain('{{ cityName(place.city) }}')
+    expect(source).toContain('place.employers')
   })
 
   it('derives the places from the experience entries and links them to their roles', () => {
     const places = readSource('composables/usePlaces.ts')
-    const about = readSource('components/sections/AboutSection.vue')
+    const globe = readSource('components/hero/HeroGlobe.vue')
+    const strip = readSource('components/sections/ExperienceSection.vue')
     const entry = readSource('components/sections/ExperienceEntry.vue')
 
     expect(places).toContain('cvData.value?.experience')
-    expect(about).toContain('usePlaces()')
-    expect(about).toContain(':href="`#${place.anchor}`"')
-    // The illustrations are decoration: empty alt text, loaded lazily.
-    expect(about).toMatch(/\/art\/\$\{place\.city\}-768\.webp[\s\S]*?alt=""[\s\S]*?loading="lazy"/)
+    expect(globe).toContain('usePlaces()')
+    // The time strip is drawn from the same entries and links to the same anchors.
+    expect(strip).toContain('usePlaces()')
+    expect(strip).toContain(':href="`#${stay.anchor}`"')
+    expect(strip).toContain(':href="`#${leg.anchor}`"')
+    expect(strip).toContain('monthsOf(role.startDate, role.endDate)')
     expect(entry).toContain(':id="anchor"')
   })
 

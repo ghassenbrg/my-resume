@@ -1,158 +1,143 @@
 <template>
-  <section v-if="experience.length" id="experience" class="section" tabindex="-1" aria-labelledby="experience-title">
-    <div class="container">
-      <SectionHead
-        id="experience"
-        index="02"
-        :title="uiCopy.sections.experienceTitle"
-        :lead="uiCopy.sections.experienceLead"
-      />
-      <div
-        ref="wrap"
-        class="jobs-wrap"
-        :class="{ 'is-live': live, 'is-booting': booting }"
-        :style="{ '--job-count': experience.length }"
-      >
-        <StationRail :stations="stations" :active="active" :reached="reached" />
-        <StationChip :stops="stops" :active="active" />
-        <ol class="jobs">
-          <ExperienceEntry v-for="exp in experience" :key="`${exp.company}-${exp.startDate}`" :exp="exp" />
+  <section v-if="entries.length" id="experience" class="block" tabindex="-1">
+    <div class="wrap">
+      <SectionHead :title="uiCopy.sections.experienceTitle" :lead="uiCopy.sections.experienceLead" :step="2" />
+
+      <!-- The years to scale: one bar per title held, grouped by city. -->
+      <div class="legs reveal" role="group" :aria-label="atlas.experience.scale" @pointerleave="lit = null">
+        <ol class="legs__cities">
+          <li v-for="stay in stays" :key="stay.city" :class="{ 'is-now': stay.current }" :style="{ '--span': stay.months }">
+            <a :href="`#${stay.anchor}`" @click="trackEvent('navigation_click', { section: stay.anchor })">
+              <b>{{ stay.name }}</b>
+              <span class="num"><bdi>{{ stay.range }}</bdi><i aria-hidden="true"> · </i><bdi>{{ stay.duration }}</bdi></span>
+            </a>
+          </li>
         </ol>
+        <div class="legs__bars" aria-hidden="true">
+          <i
+            v-for="(leg, index) in legs"
+            :key="leg.key"
+            :class="{ 'is-now': leg.current, 'is-lit': lit === leg.anchor }"
+            :style="{ '--span': leg.months, '--at': (index / Math.max(1, legs.length - 1)).toFixed(3) }"
+            @pointerenter="lit = leg.anchor"
+          ></i>
+        </div>
+        <ol class="legs__roles">
+          <li
+            v-for="leg in legs"
+            :key="leg.key"
+            :class="{ 'is-now': leg.current, 'is-lit': lit === leg.anchor, 'is-short': leg.share < 0.14 }"
+            :style="{ '--span': leg.months }"
+            @pointerenter="lit = leg.anchor"
+          >
+            <a :href="`#${leg.anchor}`" :title="`${leg.company} · ${leg.position}`" @click="trackEvent('navigation_click', { section: leg.anchor })">
+              <b>{{ leg.short }}</b>
+              <em>{{ leg.position }}</em>
+            </a>
+          </li>
+        </ol>
+        <div class="legs__axis num" aria-hidden="true">
+          <span class="legs__start">{{ axis.start }}</span>
+          <span v-for="year in axis.years" :key="year.label" class="legs__year" :class="{ 'is-edge': year.edge }" :style="{ '--x': `${year.at}%` }">{{ year.label }}</span>
+          <span class="legs__end">{{ atlas.experience.today }}</span>
+        </div>
       </div>
+
+      <ol class="roles">
+        <ExperienceEntry
+          v-for="exp in entries"
+          :key="exp.startDate"
+          :exp="exp"
+          :class="{ 'is-lit': lit === anchorOf(exp) }"
+          @pointerenter="lit = anchorOf(exp)"
+          @pointerleave="lit = null"
+        />
+      </ol>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import StationChip, { type Stop } from '~/components/experience/StationChip.vue'
-import StationRail, { type Station } from '~/components/experience/StationRail.vue'
-import ExperienceEntry from '~/components/sections/ExperienceEntry.vue'
 import SectionHead from '~/components/ui/SectionHead.vue'
-import { placeOf, type Place, type PlaceCity } from '~/composables/usePlaces'
-import { stationNumber, stationYears } from '~/data/fx/experience'
-import type { Experience } from '~/types/cv'
+import ExperienceEntry from '~/components/sections/ExperienceEntry.vue'
+import type { Experience, ExperienceRole } from '~/types/cv'
+import { jobAnchor, placeOf, type Place } from '~/composables/usePlaces'
+import { formatDateRange, formatDuration, formatMonthYear } from '~/utils/cvFormat'
 
-/* The roles, newest first, with the city of each riding along: a pop-up card
- * in the date column on wide screens, a small locator under the top bar on
- * phones. Both are decoration built from the same entries; the entries
- * themselves carry every word. */
-const { cvData, uiCopy } = useCvData()
-const experience = computed((): Experience[] => cvData.value?.experience ?? [])
+/* Experience opens with the whole career as one strip drawn to scale, then
+ * gives every role in full: the current one as a lit card, the earlier ones
+ * down a route line. Pointing at a bar lights its role, and the other way round. */
+const { cvData, uiCopy, activeLanguage, referenceDate } = useCvData()
+const { trackEvent } = useAnalytics()
+const atlas = useAtlas()
 const places = usePlaces()
 
-const cityOf = (exp: Experience): PlaceCity | null => placeOf(exp.location, uiCopy.value.hero.cities)
+const entries = computed<Experience[]>(() => cvData.value?.experience ?? [])
+const anchorOf = (exp: Experience) => jobAnchor(exp)
+const lit = ref<string | null>(null)
 
-// One per role, for the phone locator.
-const stops = computed((): Stop[] =>
-  experience.value.flatMap((exp: Experience) => {
-    const city = cityOf(exp)
-    return city ? [{ city, name: uiCopy.value.hero.cities[city], company: exp.company }] : []
+// Whole months from the first day of one month to the end of another.
+const monthIndex = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1
+const nowIndex = computed(() => referenceDate.value.getUTCFullYear() * 12 + referenceDate.value.getUTCMonth())
+const monthsOf = (start: string, end?: string) => Math.max(1, (end ? monthIndex(end) : nowIndex.value) - monthIndex(start) + 1)
+
+const firstMonth = computed(() => Math.min(...entries.value.map((exp: Experience) => monthIndex(exp.startDate))))
+const totalMonths = computed(() => Math.max(1, nowIndex.value - firstMonth.value + 1))
+
+/* One bar per official title, oldest first. An employer with two titles gives two bars. */
+const legs = computed(() =>
+  [...entries.value]
+    .reverse()
+    .flatMap((exp: Experience) => {
+      const titles: ExperienceRole[] = exp.roles?.length
+        ? [...exp.roles].reverse()
+        : [{ position: exp.position, startDate: exp.startDate, endDate: exp.endDate }]
+      return titles.map((role: ExperienceRole) => {
+        const months = monthsOf(role.startDate, role.endDate)
+        return {
+          key: `${exp.company}-${role.startDate}`,
+          anchor: jobAnchor(exp),
+          company: exp.company,
+          // The first word is enough on the strip; the full name is in the role below.
+          short: exp.company.split(' ')[0],
+          position: role.position,
+          months,
+          share: months / totalMonths.value,
+          current: !role.endDate,
+        }
+      })
+    }),
+)
+
+/* The three cities above the bars, each as wide as the time spent there. */
+const stays = computed(() =>
+  places.value.map((place: Place) => {
+    const there = entries.value.filter((exp: Experience) => placeOf(exp.location, uiCopy.value.hero.cities) === place.city)
+    const start = there.map((exp: Experience) => exp.startDate).sort()[0] ?? ''
+    const end = place.current ? undefined : there.map((exp: Experience) => exp.endDate ?? '').sort().reverse()[0]
+    return {
+      city: place.city,
+      name: uiCopy.value.hero.cities[place.city],
+      anchor: place.anchor,
+      current: place.current,
+      months: monthsOf(start, end),
+      range: formatDateRange(start, end, uiCopy.value.meta.present, activeLanguage.value),
+      duration: formatDuration(start, end, uiCopy.value.meta.durationUnits, referenceDate.value, activeLanguage.value),
+    }
   }),
 )
 
-// One per run of consecutive roles in the same city, for the cards.
-const stations = computed((): Station[] => {
-  const runs: Station[] = []
-  experience.value.forEach((exp: Experience, index: number) => {
-    const city = cityOf(exp)
-    const previous = runs[runs.length - 1]
-    if (!city) return
-    if (previous && previous.city === city && previous.last === index - 1) {
-      previous.span += 1
-      previous.last = index
-      return
-    }
-    const order = places.value.findIndex((place: Place) => place.city === city)
-    const place = places.value[order]
-    runs.push({
-      city,
-      name: uiCopy.value.hero.cities[city],
-      number: stationNumber(order),
-      years: place ? stationYears(place.years, place.current) : '',
-      from: index + 1,
-      span: 1,
-      first: index,
-      last: index,
-    })
-  })
-  return runs
-})
-
-/* Which role the reader is in: the last entry whose top has passed a line
- * near the top of the viewport (-1 until the first one gets there), and how
- * far the entries have come into view from below. Measured only when an entry
- * crosses one of the two lines, never on every scroll frame. */
-const wrap = ref<HTMLElement | null>(null)
-const active = ref(-1)
-const reached = ref(-1)
-const live = ref(false)
-const booting = ref(true)
-
-let observers: IntersectionObserver[] = []
-let frame = 0
-
-const lines = (): { read: number; arrive: number } => {
-  const height = window.innerHeight
-  // Phones: just under the locator.
-  if (window.innerWidth <= 760) return { read: 64 + 6 + 44 + 28, arrive: Math.round(height * 0.8) }
-  // Wider: a card stands up once all of it is in view below, and lies down
-  // where the end of its city would start to push it off the top.
-  const arrive = Math.round(Math.max(180, height - 216))
-  return { read: Math.min(440, arrive), arrive }
-}
-
-const unwatch = () => {
-  observers.forEach((observer: IntersectionObserver) => observer.disconnect())
-  observers = []
-}
-
-const watchRoles = () => {
-  unwatch()
-  const root = wrap.value
-  if (!root || !('IntersectionObserver' in window)) return
-  const roles: HTMLElement[] = Array.from(root.querySelectorAll('.job'))
-  const { read, arrive } = lines()
-  const measure = () => {
-    let reading = -1
-    let arrived = -1
-    roles.forEach((role: HTMLElement, index: number) => {
-      const top = role.getBoundingClientRect().top
-      if (top <= read) reading = index
-      if (top <= arrive) arrived = index
-    })
-    active.value = reading
-    reached.value = arrived
-    if (!live.value) {
-      live.value = true
-      // The first state is set without motion; later changes fold and pop.
-      requestAnimationFrame(() => requestAnimationFrame(() => (booting.value = false)))
-    }
+const axis = computed(() => {
+  const first = firstMonth.value
+  const firstYear = Math.floor(first / 12)
+  const lastYear = Math.floor(nowIndex.value / 12)
+  const years = []
+  for (let year = firstYear + 1; year <= lastYear; year += 1) {
+    const at = ((year * 12 - first) / totalMonths.value) * 100
+    // A tick too close to either end would run into the end labels.
+    years.push({ label: String(year), at: Number(at.toFixed(2)), edge: at < 9 || at > 91 })
   }
-  const height = window.innerHeight
-  observers = [...new Set([read, arrive])].map((line: number) => {
-    const observer = new IntersectionObserver(measure, {
-      rootMargin: `-${line}px 0px -${Math.max(height - line - 1, 0)}px 0px`,
-    })
-    roles.forEach((role: HTMLElement) => observer.observe(role))
-    return observer
-  })
-}
-
-const onResize = () => {
-  cancelAnimationFrame(frame)
-  frame = requestAnimationFrame(watchRoles)
-}
-
-onMounted(() => {
-  watchRoles()
-  window.addEventListener('resize', onResize, { passive: true })
-})
-
-watch(experience, () => nextTick(watchRoles), { flush: 'post' })
-
-onBeforeUnmount(() => {
-  unwatch()
-  cancelAnimationFrame(frame)
-  window.removeEventListener('resize', onResize)
+  const startIso = `${String(firstYear).padStart(4, '0')}-${String((first % 12) + 1).padStart(2, '0')}-01`
+  return { start: formatMonthYear(startIso, activeLanguage.value), years }
 })
 </script>

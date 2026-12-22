@@ -1,0 +1,334 @@
+/* Night Atlas: the end of the flight. First light over the horizon at
+ * Contact, and the ground below it as the footer. */
+
+.contact {
+  position: relative;
+  margin-block-start: clamp(2rem, 4vw, 3.5rem);
+  padding-block: clamp(5.5rem, 10vw, 9.5rem) 0;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+.contact:focus {
+  outline: none;
+}
+.contact__in {
+  position: relative;
+  z-index: 2;
+  padding-block-end: clamp(13rem, 21vw, 19rem);
+}
+.sunrise {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --horizon: clamp(8rem, 13vw, 11.5rem);
+}
+/* The planet's edge: a very large circle whose top is the horizon. */
+.sunrise__limb {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--horizon));
+  width: max(215rem, 240vw);
+  height: max(215rem, 240vw);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  border: 1px solid transparent;
+  background:
+    radial-gradient(94rem 26rem at 50% 0%, var(--ground-lit, #f6e6d8), var(--ground) 72%) padding-box,
+    linear-gradient(90deg, transparent 18%, var(--dawn-hot) 50%, transparent 82%) border-box;
+}
+[data-theme="dark"] .sunrise__limb {
+  --ground-lit: #1d1210;
+}
+.sunrise__glow {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--horizon) - 10.5rem);
+  width: min(75rem, 130vw);
+  height: 21rem;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dawn) 42%, transparent), transparent);
+  filter: blur(10px);
+}
+:root:not([data-theme="dark"]) .sunrise__glow {
+  background: radial-gradient(closest-side, rgba(255, 150, 96, 0.5), rgba(255, 190, 130, 0.22) 55%, transparent);
+}
+.sunrise__sun {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--horizon) - 2px);
+  width: min(32rem, 70vw);
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff3e6, rgba(255, 181, 140, 0.6) 40%, transparent);
+  filter: blur(1.5px);
+  z-index: 1;
+}
+/* The light grows as the section comes into view. */
+.contact .sunrise__glow,
+.contact .sunrise__sun {
+  transition: opacity 2.4s var(--ease-out), transform 2.4s var(--ease-out);
+}
+.contact:not(:has(.contact__title.in)) .sunrise__glow {
+  opacity: 0.25;
+  transform: translateX(-50%) scale(0.7);
+}
+.contact:not(:has(.contact__title.in)) .sunrise__sun {
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.3);
+}
+.contact__title {
+  font: 300 clamp(3.25rem, 7.6vw, 6.75rem) / 0.98 var(--display);
+  letter-spacing: -0.05em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.contact__title em {
+  font-style: normal;
+  padding-block-end: 0.15em;
+  background: linear-gradient(92deg, #d9541f, #c2410f 70%, #a8380c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+[data-theme="dark"] .contact__title em {
+  background-image: linear-gradient(92deg, #ffd2ba, #ff8552 70%, #ff6a3d);
+}
+.contact__lead {
+  max-width: 35rem;
+  margin: 1.625rem auto 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.contact__mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 2.5rem;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding-block: 0.4rem 0.6rem;
+  border-block-end: 1px solid var(--line-2);
+  font: 400 clamp(1.25rem, 2.4vw, 1.875rem) / 1.1 var(--heading);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transition: border-color var(--dur-fast);
+}
+.mail svg {
+  flex: none;
+  color: var(--dawn-text);
+}
+.mail:hover {
+  border-color: var(--dawn);
+}
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line-2);
+  font-size: 0.875rem;
+  color: var(--text-2);
+  transition: color var(--dur-fast), border-color var(--dur-fast), background-color var(--dur-fast);
+}
+.copy:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.copy.is-done {
+  color: var(--now-text);
+  border-color: var(--dawn-line);
+  background: var(--dawn-soft);
+}
+.contact__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-block-start: 2.25rem;
+}
+.contact__cta .btn-primary,
+.contact__cta .btn-ghost {
+  grid-column: auto;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+.contact__where {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem 0.6rem;
+  margin-block-start: 2rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* ---------- Footer: the ground ---------- */
+.foot {
+  position: relative;
+  z-index: 2;
+  background: var(--ground);
+  padding-block: 0.5rem calc(2rem + var(--dock-h));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.foot__in {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: start;
+  gap: 1.5rem 3.5rem;
+  padding-block-start: 1.75rem;
+  border-block-start: 1px solid var(--line);
+}
+.foot__group {
+  display: grid;
+  gap: 0.25rem;
+}
+.foot__label {
+  color: var(--text-3);
+}
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  margin-inline-start: -0.625rem;
+}
+.foot__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border-radius: 0.5rem;
+  color: var(--text);
+  transition: color var(--dur-fast);
+}
+.foot__links a:hover {
+  color: var(--dawn-text);
+}
+.foot__links a[aria-current] {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--dawn);
+  text-underline-offset: 0.35em;
+}
+.foot__legal {
+  justify-self: end;
+  text-align: end;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: end;
+}
+.foot__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: var(--text);
+}
+
+/* ---------- Japanese and Arabic ---------- */
+:lang(ja) .contact__title {
+  font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:lang(ar) .contact__title {
+  font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+  line-height: 1.3;
+}
+
+/* ---------- Sizes ---------- */
+@media (max-width: 999px) {
+  .foot__in {
+    grid-template-columns: 1fr 1fr;
+  }
+  .foot__legal {
+    grid-column: 1 / -1;
+    justify-self: start;
+    justify-items: start;
+    text-align: start;
+  }
+}
+@media (max-width: 760px) {
+  .contact {
+    margin-block-start: 4.5rem;
+    padding-block-start: 4.5rem;
+    text-align: start;
+  }
+  .contact__in {
+    padding-block-end: 12.5rem;
+  }
+  .sunrise {
+    --horizon: 8rem;
+  }
+  .sunrise__limb {
+    width: 106rem;
+    height: 106rem;
+  }
+  .sunrise__glow {
+    height: 16rem;
+    top: calc(100% - var(--horizon) - 8rem);
+  }
+  .contact__title {
+    font-size: clamp(2.75rem, 14.6vw, 3.75rem);
+    line-height: 0.98;
+  }
+  .contact__lead {
+    margin: 1.25rem 0 0;
+    font-size: 1rem;
+  }
+  .contact__mail {
+    justify-content: flex-start;
+    margin-block-start: 1.875rem;
+  }
+  .mail {
+    font-size: 1.25rem;
+    gap: 0.625rem;
+  }
+  .contact__cta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-block-start: 1.75rem;
+  }
+  .contact__cta .btn-primary {
+    grid-column: 1 / -1;
+    min-height: 3.25rem;
+    font-size: 1rem;
+  }
+  .contact__where {
+    justify-content: flex-start;
+    margin-block-start: 1.5rem;
+  }
+  .foot__in {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-block-start: 1.25rem;
+  }
+  .foot {
+    padding-block-end: calc(1.25rem + var(--dock-h));
+  }
+  :lang(ja) .contact__title {
+    font-size: clamp(2rem, 9.6vw, 2.75rem);
+    line-height: 1.25;
+  }
+  :lang(ar) .contact__title {
+    font-size: clamp(2.5rem, 12vw, 3.25rem);
+    line-height: 1.3;
+  }
+}

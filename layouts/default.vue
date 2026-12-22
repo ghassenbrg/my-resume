@@ -6,36 +6,31 @@
       <slot />
     </main>
     <AppFooter />
-    <AppBackToTop />
+    <AppDock />
     <ScreenshotViewer />
-    <SubtitleStrip />
-    <AppToast />
   </div>
 </template>
 
 <script setup lang="ts">
 import AppNav from '~/components/layout/AppNav.vue'
+import AppDock from '~/components/layout/AppDock.vue'
 import AppFooter from '~/components/layout/AppFooter.vue'
-import AppBackToTop from '~/components/layout/AppBackToTop.vue'
 import ScreenshotViewer from '~/components/work/ScreenshotViewer.vue'
-import AppToast from '~/components/fx/AppToast.vue'
-import SubtitleStrip from '~/components/fx/SubtitleStrip.vue'
 
 const { uiCopy, activeLanguage, cvData, cvConfig, loadConfig } = useCvData()
 const { theme, hasStoredPreference } = useTheme()
 const { revealVersion } = useRevealController()
 
-// Re-scan reveal targets when the rendered content changes (data arrives,
-// language or theme switches re-render sections, or a feature swaps content).
-useRevealObserver(
-  () =>
-    `${activeLanguage.value}-${theme.value}-${cvData.value ? '1' : '0'}-${revealVersion.value}`,
-)
+// Section in view, bar state and the route line's progress.
+useFlightTracker()
+// Rows that scroll sideways on small screens stay reachable from the keyboard.
+useScrollers(() => `${activeLanguage.value}-${cvData.value ? '1' : '0'}`)
 
-// Load the shared config after the first paint.
-usePointerFx()
-// The Downshelf and Sidefolk notes (see composables/useFxNotes.ts).
-useFxNotes()
+// Re-scan reveal targets when the rendered content changes (data arrives,
+// or a language or theme switch re-renders the sections).
+useRevealObserver(
+  () => `${activeLanguage.value}-${theme.value}-${cvData.value ? '1' : '0'}-${revealVersion.value}`,
+)
 
 onMounted(async () => {
   await loadConfig()

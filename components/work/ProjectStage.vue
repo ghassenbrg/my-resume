@@ -1,98 +1,56 @@
 <template>
-  <div class="pane">
-    <!-- The pane is the lit window; the button inside it is the picture. -->
+  <div class="stage__media" :class="`stage__media--${kind}`" :data-scroller="kind === 'lineup' ? '' : undefined">
     <button
-      v-bind="$attrs"
-      class="stage"
-      :class="`stage--${composition.layout}`"
+      v-for="(shot, order) in shots"
+      :key="shot.image.src"
+      class="shot"
+      :class="`shot--${shot.slot}`"
       type="button"
-      :aria-label="openLabel"
-      @click="onClick"
-      @pointerdown="onSwipeStart"
-      @pointerup="onSwipeEnd"
-      @pointercancel="swipeFrom = null"
-      @keydown.left.prevent="emit('step', -1)"
-      @keydown.right.prevent="emit('step', 1)"
+      :style="{ '--i': order, '--n': shots.length }"
+      :title="shot.image.caption"
+      @click="emit('open', shot.index)"
     >
-      <span
-        v-for="(slot, slotIndex) in composition.slots"
-        :key="slotIndex"
-        class="slot"
-        :class="[`slot--${slot.role}`, { 'is-focus': slotIndex === focus }]"
-        :style="{ '--ratio': ratios[slotIndex].toFixed(4), '--w': widths[slotIndex].toFixed(4) }"
-      >
-        <!-- Every capture stays in the page; a slot shows one at a time. -->
-        <Transition v-for="imageIndex in slot.images" :key="images[imageIndex].src" name="shot">
-          <ScreenshotFrame
-            v-show="shown[slotIndex] === imageIndex"
-            :image="images[imageIndex]"
-            :variant="slot.role === 'main' || slot.role === 'float' ? slot.role : undefined"
-            :fit="fits[imageIndex].width"
-            :crop="fits[imageIndex].crop"
-          />
-        </Transition>
-      </span>
+      <ScreenshotFrame :image="shot.image" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import ScreenshotFrame from '~/components/work/ScreenshotFrame.vue'
-import type { ProjectImage } from '~/types/cv'
-import { fitFrame, frameRatio, slotOfImage, slotWidths } from '~/utils/projectMedia'
-import type { FrameFit, StageComposition, StageSlot } from '~/utils/projectMedia'
+import type { StageKind } from '~/data/atlas'
+import type { Project, ProjectImage } from '~/types/cv'
 
-/* Lead composition for a project (see utils/projectMedia.ts). One button:
- * a click or a tap anywhere on it opens the screenshot viewer, a sideways
- * swipe or the arrow keys ask for the next or previous capture. Attributes
- * given to the component (the pointer effect) go to the button. */
-defineOptions({ inheritAttrs: false })
+/* The pictures of one product, composed for its stage:
+ * - orbit: a wide capture with one phone in front of it
+ * - lineup: every phone capture in a row along the horizon
+ * - desk: an app window with a second capture floating over its corner
+ * - card: the lead capture alone
+ * Each picture is a button that opens the full-screen viewer at that capture. */
+const props = defineProps<{ project: Project; kind: StageKind }>()
+const emit = defineEmits<{ open: [index: number] }>()
 
-const props = defineProps<{
-  images: ProjectImage[]
-  composition: StageComposition
-  /** The image each slot shows now (indexes into `images`). */
-  shown: number[]
-  /** The slot holding the capture in focus. */
-  focus: number
-  openLabel: string
-}>()
-const emit = defineEmits<{ open: []; step: [delta: number] }>()
-
-// A slot keeps the proportions of its first capture.
-const ratios = computed((): number[] =>
-  props.composition.slots.map((slot: StageSlot) => frameRatio(props.images[slot.images[0]])),
-)
-const widths = computed((): number[] => slotWidths(props.composition, props.images))
-const fits = computed((): FrameFit[] =>
-  props.images.map((image: ProjectImage, index: number) =>
-    fitFrame(image, ratios.value[slotOfImage(props.composition, index)] ?? frameRatio(image)),
-  ),
-)
-
-// A sideways swipe of at least 40px changes the capture instead of opening the viewer.
-const swipeFrom = ref<{ x: number; y: number } | null>(null)
-let swiped = false
-const onSwipeStart = (event: PointerEvent) => {
-  swiped = false
-  swipeFrom.value = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY }
+interface Shot {
+  image: ProjectImage
+  index: number
+  slot: 'wide' | 'phone' | 'float' | 'lead'
 }
-const onSwipeEnd = (event: PointerEvent) => {
-  const from = swipeFrom.value
-  swipeFrom.value = null
-  if (!from || props.images.length < 2) return
-  const dx = event.clientX - from.x
-  const dy = event.clientY - from.y
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    swiped = true
-    emit('step', dx < 0 ? 1 : -1)
+
+const shots = computed<Shot[]>(() => {
+  const images = props.project.images ?? []
+  const all = images.map((image: ProjectImage, index: number) => ({ image, index }))
+  const tall = (image: ProjectImage) => image.frame === 'phone' || image.frame === 'panel'
+  const wide = all.find((entry) => !tall(entry.image))
+  if (props.kind === 'lineup') {
+    return all.filter((entry) => entry.image.frame === 'phone').map((entry) => ({ ...entry, slot: 'phone' as const }))
   }
-}
-const onClick = () => {
-  if (swiped) {
-    swiped = false
-    return
+  if (props.kind === 'orbit') {
+    const phone = all.find((entry) => entry.image.frame === 'phone')
+    return [...(wide ? [{ ...wide, slot: 'wide' as const }] : []), ...(phone ? [{ ...phone, slot: 'phone' as const }] : [])]
   }
-  emit('open')
-}
+  if (props.kind === 'desk') {
+    const float = all.find((entry) => entry !== wide && entry.image.frame === 'plain')
+    return [...(wide ? [{ ...wide, slot: 'wide' as const }] : []), ...(float ? [{ ...float, slot: 'float' as const }] : [])]
+  }
+  return all.slice(0, 1).map((entry) => ({ ...entry, slot: 'lead' as const }))
+})
 </script>
