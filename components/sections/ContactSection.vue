@@ -13,7 +13,7 @@
         </h2>
         <p class="contact__lead reveal" style="--i: 1">{{ uiCopy.sections.contactLead }}</p>
         <p v-if="email" class="contact__mail reveal" style="--i: 2">
-          <a class="mail" :href="`mailto:${email}`" @click="trackFollowUpClick('email', `mailto:${email}`)">
+          <a class="mail" :href="`mailto:${email}`" @click="trackFollowUpClick(uiCopy.actions.email, `mailto:${email}`)">
             <AppIcon name="mail" :size="20" /><span dir="ltr">{{ email }}</span>
           </a>
           <button class="copy" type="button" :class="{ 'is-done': copied }" @click="copyEmail">
@@ -25,10 +25,10 @@
           <a v-if="cvLink" class="btn btn-primary" :href="cvLink" download @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)">
             <AppIcon name="download" :size="17" />{{ uiCopy.actions.downloadCV }}
           </a>
-          <a v-if="social?.linkedin" class="btn btn-ghost" :href="social.linkedin" target="_blank" rel="noopener me" @click="trackFollowUpClick('linkedin', social.linkedin)">
+          <a v-if="social?.linkedin" class="btn btn-ghost" :href="social.linkedin" target="_blank" rel="noopener me" @click="trackFollowUpClick(uiCopy.actions.linkedin, social.linkedin)">
             <AppIcon name="linkedin" :size="16" />{{ uiCopy.actions.linkedin }}
           </a>
-          <a v-if="social?.github" class="btn btn-ghost" :href="social.github" target="_blank" rel="noopener me" @click="trackFollowUpClick('github', social.github)">
+          <a v-if="social?.github" class="btn btn-ghost" :href="social.github" target="_blank" rel="noopener me" @click="trackFollowUpClick(uiCopy.actions.github, social.github)">
             <AppIcon name="github" :size="17" />{{ uiCopy.actions.github }}
           </a>
         </div>
@@ -49,7 +49,7 @@ import { languageLocale } from '~/data/resume-ui'
 /* The end of the flight: first light over the horizon, and the ways to get
  * in touch. Links only; there is no form. */
 const { cvData, cvConfig, cvLink, uiCopy, activeLanguage } = useCvData()
-const { trackEvent, trackFollowUpClick } = useAnalytics()
+const { trackFollowUpClick } = useAnalytics()
 
 const email = computed(() => cvConfig.value?.contact.email ?? '')
 const social = computed(() => cvConfig.value?.social)
@@ -61,7 +61,7 @@ const copyEmail = async () => {
   try {
     await navigator.clipboard.writeText(email.value)
     copied.value = true
-    trackEvent('follow_up_click', { label: 'copy_email' })
+    trackFollowUpClick('copy_email', `mailto:${email.value}`)
     clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => {
       copied.value = false

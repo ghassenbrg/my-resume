@@ -621,7 +621,7 @@
     /* The arch is wider than the page column, and so may the name be. */
     max-width: none;
     /* Spare height goes mostly above the name. */
-    padding-block-start: calc(var(--u) * 7.36 + max(0px, (100svh - var(--u) * 62.5) * 0.4));
+    padding-block-start: calc(var(--u) * 7.36 + max(0px, 40svh - var(--u) * 25));
     text-align: center;
   }
   .eyebrow {
@@ -981,7 +981,7 @@
   }
   :lang(ja) .hero__top,
   :lang(ar) .hero__top {
-    padding-block-start: calc(var(--u) * 6.6 + max(0px, (100svh - var(--u) * 62.5) * 0.4));
+    padding-block-start: calc(var(--u) * 6.6 + max(0px, 40svh - var(--u) * 25));
   }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 3/2) {

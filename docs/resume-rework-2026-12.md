@@ -57,8 +57,9 @@ The flight continues below the first screen:
 
 - A language is a data file `public/cv-data-<code>.json` plus a block in `data/resume-ui.ts`. `nuxt.config.ts` finds the files and creates the routes. Codes: `en`, `fr`, `jp` (served at `/ja`), `ar`.
 - Strings that belong to this design only (the short wording of the four hero facts, "at {company}", the label of the time strip, "Today", the viewer's zoom buttons) are in `data/atlas.ts` in all four languages. `tests/unit/atlasCopy.spec.ts` checks that every language has the same keys and one fact per key figure in the data.
-- Arabic sets `<html lang="ar" dir="rtl">`. The stylesheets use logical properties, so the layout mirrors by itself (`tests/unit/rtl.spec.ts` forbids physical ones). Things that are pictures of the world stay as they are in Arabic: the globe, the time strip (time runs left to right), the product stages and the screenshots.
-- Arabic text gets no letter spacing (it breaks the joins), no italics and more line height. Latin names keep Inter.
+- Arabic sets `<html lang="ar" dir="rtl">`. The stylesheets use logical properties, so the layout mirrors by itself (`tests/unit/rtl.spec.ts` forbids physical ones). The time strip mirrors too (the oldest role is on the right) and the product stages swap sides. The globe does not mirror: it is a map.
+- Arabic text gets no letter spacing (it breaks the joins), no italics and more line height. Latin names keep Inter. The stand-in faces used while Inter loads (`Inter Fallback`, `Inter Tight Fallback`) are limited to Latin with a `unicode-range`: they are Arial, which also has Arabic letters and would otherwise draw them before the Arabic faces get a turn.
+- Japanese headings and leads use `word-break: auto-phrase`, so a line breaks between phrases where the browser supports it.
 - Dates and numbers use `ar-u-nu-latn`: Western digits and the Gregorian month names used across the Arab world. Durations use the Arabic count forms (`formatDuration` in `utils/cvFormat.ts`).
 - The place names in the Arabic data (تونس، لوكسمبورغ، فوكوكا) must match `hero.cities` in the Arabic interface copy: roles are mapped to the globe's three places by that text.
 - `<bdi>` wraps titles, periods and dates that sit inside translated lines, so mixed Arabic and Latin text keeps its order.
@@ -101,7 +102,19 @@ Check a change at 360×780, 390×844, 430×932, 844×390, 768×1024, 1024×768, 
 
 ## Page weight
 
-MEASURED_WEIGHT
+Measured on the built site (22 December 2026), compressed, before any scrolling:
+
+| Page | Laptop 1440×900 | Phone 390×844 |
+|---|---|---|
+| `/` and `/fr` | about 310 kB | about 316 kB |
+| `/ja` | about 360 kB | about 366 kB |
+| `/ar` | about 330 kB | about 335 kB |
+
+Of that: the page itself 75 to 80 kB (it carries the styles, both globe views and all the text), script 107 kB, the two Latin fonts 89 kB, the other languages' data 38 kB (fetched after the page is shown). Japanese adds a 45 kB display font and Arabic a 16 kB one; English and French never download them. There is no 3D engine any more (the previous design fetched about 135 kB for it). Scrolling through everything adds the screenshots, each loaded when it comes near.
+
+- Fonts: trimmed copies of the full files, see `scripts/fonts/README.md`. The two Latin fonts are preloaded; they are fetched once as long as the server sends cache headers for `/_nuxt/` (the nginx configuration does).
+- Company logos are 144 px (drawn at 32 to 48 px); the certificate badge is `ocp11.webp` at 216 px. The older, larger `ocp11.png` stays in `public/` for data files that still point at it.
+- To re-measure: build, serve `.output/public` with cache headers, and sum the compressed size of every file the browser requests.
 
 ## Data added to `cv-data-{lang}.json`
 

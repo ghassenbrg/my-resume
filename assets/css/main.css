@@ -946,6 +946,17 @@ section:focus {
   .dock a {
     min-height: 2.75rem;
   }
+  /* A phone on its side has little height to spare: the dock steps aside
+   * while reading down and returns on the way up. Hidden, it takes no focus. */
+  .dock {
+    transition: transform var(--dur) var(--ease-out), opacity var(--dur), visibility 0s;
+  }
+  .dock.is-away:not(:focus-within) {
+    transform: translateY(calc(100% + 1.5rem));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform var(--dur) var(--ease-out), opacity var(--dur), visibility 0s var(--dur);
+  }
 }
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

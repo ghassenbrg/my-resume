@@ -21,13 +21,13 @@
         <a v-if="cvLink" class="btn btn-primary" :href="cvLink" download @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)">
           <AppIcon name="download" :size="17" />{{ uiCopy.actions.downloadCV }}
         </a>
-        <a v-if="email" class="btn btn-ghost" :href="`mailto:${email}`" @click="trackFollowUpClick('email', `mailto:${email}`)">
+        <a v-if="email" class="btn btn-ghost" :href="`mailto:${email}`" @click="trackFollowUpClick(uiCopy.actions.email, `mailto:${email}`)">
           <AppIcon name="mail" :size="17" />{{ uiCopy.actions.email }}
         </a>
-        <a v-if="social?.linkedin" class="btn btn-ghost" :href="social.linkedin" target="_blank" rel="noopener me" @click="trackFollowUpClick('linkedin', social.linkedin)">
+        <a v-if="social?.linkedin" class="btn btn-ghost" :href="social.linkedin" target="_blank" rel="noopener me" @click="trackFollowUpClick(uiCopy.actions.linkedin, social.linkedin)">
           <AppIcon name="linkedin" :size="16" />{{ uiCopy.actions.linkedin }}
         </a>
-        <a v-if="social?.github" class="btn btn-ghost" :href="social.github" target="_blank" rel="noopener me" @click="trackFollowUpClick('github', social.github)">
+        <a v-if="social?.github" class="btn btn-ghost" :href="social.github" target="_blank" rel="noopener me" @click="trackFollowUpClick(uiCopy.actions.github, social.github)">
           <AppIcon name="github" :size="17" />{{ uiCopy.actions.github }}
         </a>
       </div>

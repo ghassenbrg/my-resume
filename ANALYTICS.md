@@ -74,7 +74,8 @@ trackSectionView('about')
 
 - `navigation_click`: Fired from the section navigation when a visitor jumps to a section.
 - `section_view`: Fired once per section when it becomes the active viewport section.
-- `follow_up_click`: Fired when a visitor opens a CV, email, GitHub, or LinkedIn follow-up link.
+- `follow_up_click`: Fired when a visitor opens a CV, email, GitHub, or LinkedIn follow-up link, a
+  product link, or copies the email address (label `copy_email`).
 - `language_auto_resolved`: Fired when the resume resolves its initial language from browser
   preferences or falls back to English.
 - `language_switched`: Fired when a visitor explicitly changes the active resume language.
