@@ -765,6 +765,10 @@ section:focus {
   --heading: "Inter Tight", "Inter Tight Fallback", system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
   --display: "Inter Tight", "Inter Tight Fallback", "Atlas Arabic", system-ui, -apple-system, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Tahoma", sans-serif;
 }
+/* Japanese headings and leads break between phrases, not inside a word (where the browser can). */
+:lang(ja) :is(h1, h2, h3, h4, .hero__headline, .hero__tagline, .sec-row p, .contact__lead, .about__lead) {
+  word-break: auto-phrase;
+}
 /* Arabic letters join: tracking would pull them apart, and there is no italic. */
 :lang(ar) * {
   letter-spacing: 0 !important;
