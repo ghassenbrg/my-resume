@@ -1,0 +1,840 @@
+/* Selected work: every product is a tile in its own colour, built from the
+ * product. The reading order is the same in each: name, status, its screens,
+ * the pitch, what was built, the tools, the links. */
+
+/* ---------- Device frames ---------- */
+.phone {
+  display: block;
+  position: relative;
+  width: var(--w);
+  padding: calc(var(--w) * 0.032);
+  border-radius: calc(var(--w) * 0.165);
+  background: #14121f;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 60px -30px var(--psh, rgba(20, 10, 60, 0.6)), 0 12px 24px -12px rgba(0, 0, 0, 0.35);
+}
+.phone img {
+  width: 100%;
+  border-radius: calc(var(--w) * 0.135);
+}
+.browser {
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 50px 70px -40px var(--psh, rgba(20, 8, 90, 0.75)), 0 14px 30px -16px var(--psh, rgba(20, 8, 90, 0.45));
+}
+.browser__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  background: #efedf8;
+  direction: ltr;
+}
+.browser__bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d5d1e6;
+}
+.browser__bar b {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  margin-inline-start: 10px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: #fff;
+  color: #5c5a72;
+  font: 500 11px/1 var(--text);
+}
+.browser img {
+  width: 100%;
+}
+.win {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 40px 60px -30px var(--psh, rgba(20, 10, 60, 0.6)), 0 12px 26px -14px var(--psh, rgba(20, 10, 60, 0.45));
+}
+/* A picture is a button: it opens the full set in the viewer. */
+.shot {
+  display: block;
+  padding: 0;
+  border-radius: 14px;
+  text-align: start;
+  cursor: zoom-in;
+  transition: transform 0.4s var(--spring);
+}
+.shot--phone {
+  border-radius: calc(var(--w) * 0.165);
+}
+@media (hover: hover) {
+  .shot:hover {
+    transform: translateY(-6px) scale(1.015);
+  }
+}
+.shot:active {
+  transform: scale(0.985);
+}
+
+/* ---------- Product tile ---------- */
+.prod {
+  --p: 36px;
+  --p-ink: var(--tile-ink);
+  --p-ink-2: rgba(23, 21, 43, 0.82);
+  --p-well: rgba(23, 21, 43, 0.07);
+  --p-pill: var(--tile-ink);
+  --p-pill-ink: #fff;
+  --p-btn: var(--tile-ink);
+  --p-btn-ink: #fff;
+  --p-tick: var(--tile-ink);
+  --p-tick-ink: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: var(--p) var(--p) calc(var(--p) - 4px);
+  color: var(--p-ink);
+}
+.prod:focus {
+  outline: none;
+}
+.prod__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.prod__head .app {
+  width: 68px;
+}
+.prod__names {
+  min-width: 0;
+}
+.prod__head h3 {
+  font: 700 44px/1 var(--round);
+  letter-spacing: -0.04em;
+}
+.prod__plat {
+  margin-top: 7px;
+  color: var(--p-ink-2);
+  font: 500 14px/1.3 var(--text);
+}
+.prod__status {
+  justify-self: start;
+  margin-top: 18px;
+  background: var(--p-pill);
+  color: var(--p-pill-ink);
+}
+.prod__shots {
+  position: relative;
+  container-type: inline-size;
+  margin-top: 24px;
+}
+.prod__sum {
+  margin-top: 22px;
+  font-size: 16.5px;
+  line-height: 1.52;
+}
+.prod .chip {
+  background: var(--p-well);
+}
+.prod__tech {
+  margin-top: 18px;
+}
+.prod__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.btn--main {
+  background: var(--p-btn, var(--ink));
+  color: var(--p-btn-ink, var(--canvas));
+}
+
+/* What was built: a list of outcomes, each with a tick. */
+.built {
+  margin-top: 20px;
+}
+.built__title {
+  font: 700 15px/1.2 var(--round);
+  letter-spacing: -0.005em;
+}
+.built .outs {
+  margin-top: 13px;
+}
+.outs {
+  display: grid;
+  gap: 10px;
+}
+.outs li {
+  position: relative;
+  padding-inline-start: 27px;
+  font-size: 14.5px;
+  line-height: 1.52;
+}
+.outs li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.2em;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--p-tick, var(--ink));
+}
+.outs li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4.5px;
+  top: calc(0.2em + 5px);
+  width: 8px;
+  height: 7px;
+  background: var(--p-tick-ink, var(--surface));
+  clip-path: polygon(0 55%, 15% 40%, 38% 63%, 85% 6%, 100% 20%, 39% 94%);
+}
+
+/* ---------- Pockito: the widest tile, the web app and the phone app side by side ---------- */
+.prod--pockito {
+  --p-ink: #fff;
+  --p-ink-2: rgba(255, 255, 255, 0.92);
+  --p-well: rgba(255, 255, 255, 0.14);
+  --p-pill: rgba(255, 255, 255, 0.17);
+  --p-btn: #fff;
+  --p-btn-ink: #1d1147;
+  --p-tick: rgba(255, 255, 255, 0.26);
+  --psh: rgba(30, 10, 120, 0.8);
+  --glow: rgba(106, 77, 244, 0.65);
+  background:
+    radial-gradient(70% 90% at 78% 40%, #8a72ff 0%, rgba(138, 114, 255, 0) 70%),
+    linear-gradient(150deg, #6a4df4 0%, #5434de 100%);
+}
+[dir="rtl"] .prod--pockito {
+  background:
+    radial-gradient(70% 90% at 22% 40%, #8a72ff 0%, rgba(138, 114, 255, 0) 70%),
+    linear-gradient(210deg, #6a4df4 0%, #5434de 100%);
+}
+.prod--wide {
+  --p: 48px;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 472px) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto) 1fr;
+  column-gap: 44px;
+  padding-inline-end: 0;
+  min-height: 640px;
+}
+.prod--wide > * {
+  grid-column: 1;
+}
+.prod--wide .prod__shots {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  margin-block: calc(var(--p) * -1) calc(var(--p) * -1 + 4px);
+}
+.prod--wide .prod__cta {
+  align-self: end;
+}
+.prod--wide .built__title {
+  color: var(--p-ink-2);
+}
+.prod--pockito .shot {
+  position: absolute;
+}
+/* The pictures stand on the bottom edge of the tile, whatever its height. */
+.prod--pockito .shot:nth-child(1) {
+  inset-inline-start: 13cqw;
+  bottom: -64px;
+  width: 112cqw;
+}
+.prod--pockito .shot:nth-child(2) {
+  z-index: 2;
+  inset-inline-start: 0;
+  bottom: 56px;
+  --w: 31cqw;
+}
+.prod--pockito .shot:nth-child(3) {
+  z-index: 2;
+  inset-inline-end: 4cqw;
+  bottom: -46px;
+  --w: 26cqw;
+}
+
+/* ---------- Playtime: three screens fanned out, and its three counts ---------- */
+.prod--playtime {
+  grid-column: span 6;
+  --p-ink: #2a160c;
+  --p-ink-2: rgba(42, 22, 12, 0.84);
+  --p-well: rgba(255, 255, 255, 0.58);
+  --p-pill: #2a160c;
+  --p-btn: #2a160c;
+  --p-tick: #c7431b;
+  --psh: rgba(140, 60, 10, 0.6);
+  --glow: rgba(240, 138, 93, 0.6);
+  background: linear-gradient(175deg, #ffe2c8 0%, #ffc79f 100%);
+}
+.prod--playtime .prod__shots {
+  aspect-ratio: 453 / 330;
+  max-height: 350px;
+  margin-inline: calc(var(--p) * -0.6);
+}
+.prod--playtime .shot {
+  position: absolute;
+  --w: min(168px, 36cqw);
+  inset-inline-start: calc(50% - var(--w) / 2);
+  top: 7%;
+}
+.prod--playtime .shot:nth-child(1) {
+  translate: calc(var(--w) * -0.82) 6%;
+  rotate: -8deg;
+}
+.prod--playtime .shot:nth-child(2) {
+  z-index: 2;
+  top: 0;
+}
+.prod--playtime .shot:nth-child(3) {
+  translate: calc(var(--w) * 0.82) 6%;
+  rotate: 8deg;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+.stats li {
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: var(--p-well);
+}
+.stats .num {
+  display: block;
+  color: var(--p-tick);
+  font-size: 40px;
+  line-height: 0.9;
+}
+.stats span + span {
+  display: block;
+  margin-top: 8px;
+  font: 600 12.5px/1.25 var(--round);
+}
+
+/* ---------- Sidefolk: its window, and the companions in front of it ---------- */
+.prod--sidefolk {
+  grid-column: span 6;
+  --p-ink: #082b29;
+  --p-ink-2: rgba(8, 43, 41, 0.86);
+  --p-well: rgba(255, 255, 255, 0.52);
+  --p-pill: #082b29;
+  --p-btn: #082b29;
+  --p-tick: #0b6b64;
+  --psh: rgba(6, 70, 64, 0.6);
+  --glow: rgba(42, 167, 161, 0.55);
+  background: linear-gradient(165deg, #cdf3e8 0%, #9fe2d3 100%);
+}
+.prod--sidefolk .prod__shots {
+  padding-inline-start: 9%;
+}
+.prod__folk {
+  position: absolute;
+  inset-inline-start: -3%;
+  bottom: -5%;
+  width: 31%;
+  filter: drop-shadow(0 18px 18px rgba(6, 70, 64, 0.35));
+  pointer-events: none;
+  transition: transform 0.5s var(--spring);
+}
+[dir="rtl"] .prod__folk {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .prod--sidefolk:hover .prod__folk {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+  [dir="rtl"] .prod--sidefolk:hover .prod__folk {
+    transform: scaleX(-1) translateY(-6px) rotate(-2deg);
+  }
+}
+
+/* Both medium tiles end on the same line. The shorter one gives the room it
+ * has left to its picture, so the text and the links stay packed below it. */
+.prod--medium {
+  align-content: stretch;
+  grid-template-rows: auto auto 1fr;
+  grid-auto-rows: auto;
+}
+.prod--medium .prod__shots {
+  align-self: center;
+}
+.prod--medium .prod__cta,
+.prod--small .prod__cta {
+  align-self: end;
+}
+.prod--medium .prod__more {
+  padding: 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1024px) {
+  /* Sidefolk has the room: the pitch on one side, what was built beside it. */
+  .prod--sidefolk {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 30px;
+  }
+  .prod--sidefolk > * {
+    grid-column: 1 / -1;
+  }
+  .prod--sidefolk > .prod__sum {
+    grid-column: 1;
+  }
+  .prod--sidefolk > .built {
+    grid-column: 2;
+    margin-top: 24px;
+  }
+}
+
+/* ---------- The three small tiles ---------- */
+.prod--small {
+  --p: 28px;
+  grid-column: span 4;
+  align-content: stretch;
+  /* Name, status, picture, pitch, what was built (takes the slack), tools, links. */
+  grid-template-rows: auto auto auto auto 1fr auto auto;
+  transition: transform 0.35s var(--spring), box-shadow 0.4s ease;
+}
+/* Side by side, the three share their rows: pictures, pitches, lists and
+ * links start on the same lines across the row. */
+@media (min-width: 1024px) {
+  @supports (grid-template-rows: subgrid) {
+    .prod--small {
+      grid-row: span 7;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+@media (hover: hover) {
+  .prod--small:hover {
+    transform: translateY(-4px);
+  }
+}
+.prod--small .prod__head {
+  gap: 14px;
+}
+.prod--small .prod__head .app {
+  width: 54px;
+}
+.prod--small .prod__head h3 {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+.prod--small .prod__plat {
+  margin-top: 5px;
+  font-size: 13.5px;
+}
+.prod--small .prod__status {
+  margin-top: 16px;
+}
+.prod--small .prod__shots {
+  margin-top: 20px;
+}
+.prod--small .prod__sum {
+  margin-top: 20px;
+  font-size: 15.5px;
+}
+.prod--small .built {
+  margin-top: 18px;
+}
+.prod--small .prod__cta {
+  gap: 8px;
+  margin-top: 14px;
+}
+.prod--small .prod__cta .btn {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14.5px;
+}
+.prod__count {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 13px;
+  background: rgba(15, 13, 28, 0.72);
+  color: #fff;
+  font: 600 12.5px/1 var(--round);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.prod__count .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.prod--slide-agent {
+  --p-ink: #3a0f22;
+  --p-ink-2: rgba(58, 15, 34, 0.86);
+  --p-well: rgba(255, 255, 255, 0.58);
+  --p-pill: #a3154b;
+  --p-btn: #3a0f22;
+  --p-tick: #b5174f;
+  --psh: rgba(150, 30, 80, 0.55);
+  --glow: rgba(230, 80, 130, 0.45);
+  background: linear-gradient(170deg, #ffe4ea 0%, #ffcbd8 100%);
+}
+/* Two generated slides, one over the other. */
+.prod--slide-agent .prod__shots {
+  aspect-ratio: 362 / 214;
+}
+.prod--slide-agent .shot {
+  position: absolute;
+  width: 70%;
+  border-radius: 10px;
+}
+.prod--slide-agent .shot .win {
+  border-radius: 10px;
+}
+.prod--slide-agent .shot:nth-child(1) {
+  inset-inline-start: 2%;
+  top: 17%;
+  rotate: -5deg;
+}
+.prod--slide-agent .shot:nth-child(2) {
+  inset-inline-start: 28%;
+  top: 6%;
+  rotate: 3deg;
+}
+
+.prod--submate {
+  --p-ink: #fff;
+  --p-ink-2: rgba(255, 255, 255, 0.86);
+  --p-well: rgba(255, 255, 255, 0.11);
+  --p-pill: rgba(255, 216, 74, 0.16);
+  --p-pill-ink: #ffd84a;
+  --p-btn: #ffd84a;
+  --p-btn-ink: #17140a;
+  --p-tick: #ffd84a;
+  --p-tick-ink: #17140a;
+  --psh: rgba(0, 0, 0, 0.8);
+  --glow: rgba(8, 8, 20, 0.6);
+  background: linear-gradient(170deg, #201e2b 0%, #100f17 100%);
+}
+[data-theme="dark"] .prod--submate {
+  background: linear-gradient(170deg, #252333 0%, #15141e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 216, 74, 0.2), var(--shadow-colour);
+}
+.prod--submate .browser {
+  background: #0d0c14;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 30px 50px -20px #000;
+}
+.prod--submate .browser__bar {
+  background: #2a2836;
+}
+.prod--submate .browser__bar i {
+  background: #4a4759;
+}
+
+.prod--downshelf {
+  --p-ink: #fff;
+  --p-ink-2: rgba(255, 255, 255, 0.93);
+  --p-well: rgba(255, 255, 255, 0.15);
+  --p-pill: rgba(255, 255, 255, 0.18);
+  --p-btn: #fff;
+  --p-btn-ink: #23236b;
+  --p-tick: rgba(255, 255, 255, 0.26);
+  --psh: rgba(20, 20, 110, 0.8);
+  --glow: rgba(91, 91, 214, 0.6);
+  background: linear-gradient(165deg, #5b5bd6 0%, #4444be 100%);
+}
+
+.prod--plain {
+  --p-ink: var(--ink);
+  --p-ink-2: var(--ink-2);
+  --p-well: var(--chip);
+  --p-pill: var(--chip);
+  --p-pill-ink: var(--ink);
+  --p-btn: var(--ink);
+  --p-btn-ink: var(--canvas);
+  --p-tick: var(--ink);
+  --p-tick-ink: var(--surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-tile);
+}
+
+/* ---------- More projects ---------- */
+.work__more-title {
+  margin: 44px 8px 18px;
+  font: 700 30px/1.1 var(--round);
+  letter-spacing: -0.03em;
+}
+.more {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 32px 28px;
+  --p-tick: var(--ink);
+  --p-tick-ink: var(--surface);
+}
+.more__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.more__head h4 {
+  font: 700 25px/1.1 var(--round);
+  letter-spacing: -0.025em;
+}
+.more__status {
+  background: var(--chip);
+}
+.more__role {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.more__sum {
+  margin: 14px 0 16px;
+  font-size: 16px;
+  line-height: 1.52;
+}
+.more .outs {
+  color: var(--ink-2);
+}
+.more .chips {
+  margin: 18px 0 20px;
+}
+.more__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* ---------- Compact laptops ---------- */
+@media (max-width: 1239px) {
+  .prod {
+    --p: 30px;
+  }
+  .prod--wide {
+    --p: 38px;
+    grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+    column-gap: 34px;
+  }
+  .prod__head h3 {
+    font-size: 38px;
+  }
+  .prod__head .app {
+    width: 60px;
+  }
+  .prod__sum {
+    font-size: 15.5px;
+  }
+  .prod--small {
+    --p: 24px;
+  }
+  .prod--small .prod__head h3 {
+    font-size: 26px;
+  }
+  .prod--small .prod__head .app {
+    width: 48px;
+  }
+  .stats .num {
+    font-size: 34px;
+  }
+  .stats li {
+    padding: 12px 11px 10px;
+  }
+}
+
+/* ---------- Tablets: one product per row, the small ones in pairs ---------- */
+@media (max-width: 1023px) {
+  .work {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .prod--wide,
+  .prod--playtime,
+  .prod--sidefolk {
+    grid-column: 1 / -1;
+  }
+  .prod--wide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding-inline-end: var(--p);
+    min-height: 0;
+  }
+  .prod--wide .prod__shots {
+    grid-column: 1;
+    grid-row: auto;
+    /* As tall as the browser capture standing in it. */
+    aspect-ratio: 100 / 75;
+    margin-block: 26px 0;
+    margin-inline-end: calc(var(--p) * -1);
+  }
+  .prod--pockito .shot:nth-child(1) {
+    inset-inline-start: 17cqw;
+    top: 0;
+    bottom: auto;
+    width: 86cqw;
+  }
+  .prod--pockito .shot:nth-child(2) {
+    inset-inline-start: 0;
+    top: 7cqw;
+    bottom: auto;
+    --w: 23cqw;
+  }
+  .prod--pockito .shot:nth-child(3) {
+    display: none;
+  }
+  .prod--playtime .prod__shots {
+    width: min(100%, 470px);
+    margin-inline: auto;
+  }
+  .prod--small {
+    grid-column: span 3;
+  }
+  /* The third small tile takes the row: text on one side, picture on the other. */
+  .work > .prod--small:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .work > .prod--small:last-child:nth-child(even) > * {
+    grid-column: 1;
+  }
+  .work > .prod--small:last-child:nth-child(even) .prod__shots {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    align-self: center;
+    margin-top: 0;
+  }
+  .more {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prod,
+  .prod--wide,
+  .prod--small {
+    --p: 20px;
+    grid-column: 1 / -1;
+  }
+  .work > .prod--small:last-child:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work > .prod--small:last-child:nth-child(even) .prod__shots {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 20px;
+  }
+  .prod__head {
+    gap: 14px;
+  }
+  .prod__head .app,
+  .prod--small .prod__head .app {
+    width: 56px;
+  }
+  .prod__head h3,
+  .prod--small .prod__head h3 {
+    font-size: 31px;
+  }
+  .prod__plat,
+  .prod--small .prod__plat {
+    font-size: 13.5px;
+  }
+  .prod__status {
+    margin-top: 16px;
+  }
+  .prod__shots,
+  .prod--small .prod__shots {
+    margin-top: 20px;
+  }
+  .prod--wide .prod__shots {
+    aspect-ratio: 100 / 83;
+    margin-block: 20px 0;
+  }
+  .prod--pockito .shot:nth-child(1) {
+    inset-inline-start: 19cqw;
+    width: 92cqw;
+  }
+  .prod--pockito .shot:nth-child(2) {
+    top: 6cqw;
+    --w: 27cqw;
+  }
+  .browser {
+    border-radius: 10px;
+  }
+  .browser__bar {
+    height: 22px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .browser__bar i {
+    width: 6px;
+    height: 6px;
+  }
+  .browser__bar b {
+    height: 14px;
+    margin-inline-start: 6px;
+    padding: 0 7px;
+    font-size: 8.5px;
+  }
+  .prod--sidefolk .prod__shots {
+    padding-inline-start: 6%;
+  }
+  .prod__folk {
+    width: 34%;
+  }
+  .win {
+    border-radius: 8px;
+  }
+  .prod__sum,
+  .prod--small .prod__sum {
+    margin-top: 20px;
+    font-size: 15.5px;
+  }
+  .stats {
+    gap: 6px;
+  }
+  .stats li {
+    padding: 12px 10px 10px;
+    border-radius: 16px;
+  }
+  .stats .num {
+    font-size: 32px;
+  }
+  .stats span + span {
+    font-size: 12px;
+  }
+  .prod__cta,
+  .prod--small .prod__cta {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .prod__cta .btn,
+  .prod--small .prod__cta .btn {
+    min-height: 48px;
+    padding: 0 17px;
+    font-size: 15px;
+  }
+  .work__more-title {
+    margin: 32px 6px 14px;
+    font-size: 25px;
+  }
+  .more {
+    padding: 22px 20px 20px;
+  }
+  .more__head h4 {
+    font-size: 22px;
+  }
+}

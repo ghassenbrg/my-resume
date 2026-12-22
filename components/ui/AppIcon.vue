@@ -1,8 +1,8 @@
 <script lang="ts">
 import { defineComponent, h, type PropType } from 'vue'
 
-/* Inline SVG icon set, theme-aware via currentColor.
- * Ported from the design's icons.jsx. */
+/* Inline SVG icons, drawn with the current text colour. Rounded caps and
+ * joins, to sit beside the rounded display face. */
 
 type IconChild = [tag: string, attrs: Record<string, string | number>]
 type IconDef = { filled?: boolean; children: IconChild[] }
@@ -17,117 +17,132 @@ const ICONS: Record<string, IconDef> = {
   linkedin: {
     filled: true,
     children: [
-      ['path', { d: 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29ZM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14ZM7.12 20.45H3.55V9h3.57v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z' }],
-    ],
-  },
-  star: {
-    filled: true,
-    children: [
-      ['path', { d: 'M12 2.5l2.6 6.1 6.6.5-5 4.3 1.6 6.5L12 16.9 6.2 20.4l1.6-6.5-5-4.3 6.6-.5z' }],
+      ['path', { d: 'M5.2 3.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM3.4 9.7H7v10.8H3.4V9.7Zm5.9 0h3.4v1.5h.1c.5-.9 1.7-1.8 3.3-1.8 3.5 0 4.2 2.2 4.2 5.2v5.9h-3.6v-5.2c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8v5.3H9.3V9.7Z' }],
     ],
   },
   mail: {
     children: [
-      ['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }],
-      ['path', { d: 'm3.5 7 8.5 6 8.5-6' }],
+      ['rect', { x: 3, y: 5, width: 18, height: 14, rx: 4 }],
+      ['path', { d: 'm4.5 8 7.5 5 7.5-5' }],
     ],
   },
   download: {
-    children: [
-      ['path', { d: 'M12 3v12' }],
-      ['path', { d: 'm7 11 5 5 5-5' }],
-      ['path', { d: 'M5 21h14' }],
-    ],
+    children: [['path', { d: 'M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14' }]],
   },
   arrow: {
-    children: [
-      ['path', { d: 'M5 12h14' }],
-      ['path', { d: 'm13 6 6 6-6 6' }],
-    ],
+    children: [['path', { d: 'M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5' }]],
   },
   'arrow-ur': {
-    children: [
-      ['path', { d: 'M7 17 17 7' }],
-      ['path', { d: 'M8 7h9v9' }],
-    ],
+    children: [['path', { d: 'M7.5 16.5 16.5 7.5M9 7.5h7.5V15' }]],
   },
-  chevron: {
+  'arrow-up': {
+    children: [['path', { d: 'M12 19V5m0 0-5.5 5.5M12 5l5.5 5.5' }]],
+  },
+  'chevron-right': {
+    children: [['path', { d: 'm9 6 6 6-6 6' }]],
+  },
+  'chevron-left': {
+    children: [['path', { d: 'm15 6-6 6 6 6' }]],
+  },
+  'chevron-down': {
     children: [['path', { d: 'm6 9 6 6 6-6' }]],
   },
   sun: {
     children: [
-      ['circle', { cx: 12, cy: 12, r: 4.2 }],
-      ['path', { d: 'M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8' }],
+      ['circle', { cx: 12, cy: 12, r: 4.2, fill: 'currentColor' }],
+      ['path', { d: 'M12 2.8v2.4m0 13.6v2.4M2.8 12h2.4m13.6 0h2.4M5.5 5.5l1.7 1.7m9.6 9.6 1.7 1.7m0-13-1.7 1.7m-9.6 9.6-1.7 1.7' }],
     ],
   },
   moon: {
-    children: [['path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z' }]],
+    children: [['path', { d: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z' }]],
   },
-  pin: {
+  globe: {
     children: [
-      ['path', { d: 'M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11Z' }],
-      ['circle', { cx: 12, cy: 10, r: 2.4 }],
-    ],
-  },
-  up: {
-    children: [
-      ['path', { d: 'M12 19V5' }],
-      ['path', { d: 'm6 11 6-6 6 6' }],
-    ],
-  },
-  cert: {
-    children: [
-      ['circle', { cx: 12, cy: 9, r: 5 }],
-      ['path', { d: 'M9 13.5 8 22l4-2.2L16 22l-1-8.5' }],
-    ],
-  },
-  cap: {
-    children: [
-      ['path', { d: 'm2 8 10-4 10 4-10 4z' }],
-      ['path', { d: 'M6 10v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5' }],
-      ['path', { d: 'M22 8v5' }],
+      ['circle', { cx: 12, cy: 12, r: 9 }],
+      ['path', { d: 'M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18' }],
     ],
   },
   close: {
     children: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
-  },
-  'arrow-down': {
-    children: [['path', { d: 'M12 5v14M6 13l6 6 6-6' }]],
-  },
-  rotate: {
-    children: [
-      ['path', { d: 'M4 12a8 8 0 0 1 13.7-5.6L20 8.5' }],
-      ['path', { d: 'M20 4v4.5h-4.5' }],
-      ['path', { d: 'M20 12a8 8 0 0 1-13.7 5.6L4 15.5' }],
-      ['path', { d: 'M4 20v-4.5h4.5' }],
-    ],
   },
   check: {
     children: [['path', { d: 'm5 12.5 4.5 4.5L19 7.5' }]],
   },
   copy: {
     children: [
-      ['rect', { x: 9, y: 9, width: 11, height: 11, rx: 2.5 }],
-      ['path', { d: 'M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15' }],
+      ['rect', { x: 8.5, y: 8.5, width: 11.5, height: 11.5, rx: 3 }],
+      ['path', { d: 'M15.5 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5' }],
     ],
-  },
-  'chevron-left': {
-    children: [['path', { d: 'm15 6-6 6 6 6' }]],
-  },
-  'chevron-right': {
-    children: [['path', { d: 'm9 6 6 6-6 6' }]],
   },
   images: {
     children: [
-      ['rect', { x: 3, y: 6, width: 15, height: 13, rx: 2.5 }],
+      ['rect', { x: 3, y: 6, width: 15, height: 13, rx: 3 }],
       ['path', { d: 'M7 3.5h11.5A2.5 2.5 0 0 1 21 6v9.5' }],
       ['path', { d: 'm6 16 3.5-3.5 3 3 2-2 3.5 3.5' }],
     ],
   },
-  globe: {
+  zoom: {
     children: [
-      ['circle', { cx: 12, cy: 12, r: 9 }],
-      ['path', { d: 'M3 12h18M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18' }],
+      ['circle', { cx: 10.5, cy: 10.5, r: 6.5 }],
+      ['path', { d: 'm15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6' }],
+    ],
+  },
+  'zoom-out': {
+    children: [
+      ['circle', { cx: 10.5, cy: 10.5, r: 6.5 }],
+      ['path', { d: 'm15.5 15.5 5 5M7.5 10.5h6' }],
+    ],
+  },
+  /* Tabs */
+  home: {
+    children: [['path', { d: 'M4 11 12 4l8 7v7.5a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9V20H5.500A1.5 1.5 0 0 1 4 18.5V11Z' }]],
+  },
+  case: {
+    children: [
+      ['rect', { x: 3, y: 7.5, width: 18, height: 12, rx: 3.5 }],
+      ['path', { d: 'M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M3 13h18' }],
+    ],
+  },
+  apps: {
+    children: [
+      ['rect', { x: 3.5, y: 3.5, width: 7, height: 7, rx: 2.2 }],
+      ['rect', { x: 13.5, y: 3.5, width: 7, height: 7, rx: 2.2 }],
+      ['rect', { x: 3.5, y: 13.5, width: 7, height: 7, rx: 2.2 }],
+      ['rect', { x: 13.5, y: 13.5, width: 7, height: 7, rx: 2.2 }],
+    ],
+  },
+  layers: {
+    children: [
+      ['path', { d: 'm12 3.5 8.500 4.500-8.500 4.500-8.500-4.500L12 3.500Z' }],
+      ['path', { d: 'm3.500 12 8.500 4.500 8.500-4.500M3.500 16l8.500 4.500 8.500-4.500' }],
+    ],
+  },
+  /* Areas of work */
+  api: {
+    children: [['path', { d: 'M8.5 5 3.5 12l5 7m7-14 5 7-5 7M13.5 6.5l-3 11' }]],
+  },
+  cloud: {
+    children: [['path', { d: 'M7 18.5a4.5 4.5 0 0 1-.6-8.960 6 6 0 0 1 11.500 1.300A3.900 3.900 0 0 1 17.500 18.500H7Z' }]],
+  },
+  gauge: {
+    children: [
+      ['path', { d: 'M4 17a8.5 8.5 0 1 1 16 0M12 14l4-5' }],
+      ['circle', { cx: 12, cy: 14.5, r: 1.3, fill: 'currentColor' }],
+    ],
+  },
+  spark: {
+    children: [['path', { d: 'M12 3.500c.600 4.400 2.300 6.100 6.700 6.700-4.400.600-6.100 2.300-6.700 6.700-.600-4.400-2.300-6.100-6.700-6.700 4.400-.600 6.100-2.300 6.700-6.700ZM18.500 15.500c.300 1.900 1 2.600 2.900 2.900-1.900.300-2.600 1-2.900 2.900-.300-1.900-1-2.600-2.900-2.900 1.900-.300 2.600-1 2.900-2.900Z' }]],
+  },
+  cap: {
+    children: [
+      ['path', { d: 'm2.500 9 9.500-4.500L21.500 9 12 13.500 2.500 9Z' }],
+      ['path', { d: 'M6.500 11.500v4.200c0 1.300 2.500 2.800 5.500 2.800s5.500-1.500 5.500-2.800v-4.200M21.500 9v5' }],
+    ],
+  },
+  pin: {
+    children: [
+      ['path', { d: 'M12 21s7-5.500 7-11a7 7 0 0 0-14 0c0 5.500 7 11 7 11Z' }],
+      ['circle', { cx: 12, cy: 10, r: 2.4 }],
     ],
   },
 }
@@ -137,7 +152,7 @@ export default defineComponent({
   props: {
     name: { type: String as PropType<keyof typeof ICONS | string>, required: true },
     size: { type: Number, default: 20 },
-    strokeWidth: { type: Number, default: 1.7 },
+    strokeWidth: { type: Number, default: 1.9 },
   },
   render() {
     const def = ICONS[this.name]

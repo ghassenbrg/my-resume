@@ -1,41 +1,32 @@
 <template>
   <div class="app-shell">
     <a class="skip-link" href="#main-content">{{ uiCopy.a11y.skipToContent }}</a>
-    <AppNav />
-    <main id="main-content" tabindex="-1">
-      <slot />
-    </main>
-    <AppFooter />
-    <AppBackToTop />
+    <div class="wrap">
+      <AppBar />
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+      <AppFooter />
+    </div>
+    <TabBar />
     <ScreenshotViewer />
-    <SubtitleStrip />
-    <AppToast />
   </div>
 </template>
 
 <script setup lang="ts">
-import AppNav from '~/components/layout/AppNav.vue'
+import AppBar from '~/components/layout/AppBar.vue'
 import AppFooter from '~/components/layout/AppFooter.vue'
-import AppBackToTop from '~/components/layout/AppBackToTop.vue'
+import TabBar from '~/components/layout/TabBar.vue'
 import ScreenshotViewer from '~/components/work/ScreenshotViewer.vue'
-import AppToast from '~/components/fx/AppToast.vue'
-import SubtitleStrip from '~/components/fx/SubtitleStrip.vue'
 
 const { uiCopy, activeLanguage, cvData, cvConfig, loadConfig } = useCvData()
 const { theme, hasStoredPreference } = useTheme()
-const { revealVersion } = useRevealController()
 
-// Re-scan reveal targets when the rendered content changes (data arrives,
-// language or theme switches re-render sections, or a feature swaps content).
-useRevealObserver(
-  () =>
-    `${activeLanguage.value}-${theme.value}-${cvData.value ? '1' : '0'}-${revealVersion.value}`,
-)
-
-// Load the shared config after the first paint.
-usePointerFx()
-// The Downshelf and Sidefolk notes (see composables/useFxNotes.ts).
-useFxNotes()
+// One scroll listener says which section is in view (top bar, tab bar, analytics).
+useActiveSectionWatcher()
+// Tiles below the first screen settle in as they arrive; re-scan when the
+// content is rendered again (language change).
+useRevealObserver(() => `${activeLanguage.value}-${cvData.value ? '1' : '0'}`)
 
 onMounted(async () => {
   await loadConfig()

@@ -1,46 +1,36 @@
 <template>
-  <dialog
-    ref="dialogRef"
-    class="lightbox no-print"
-    :aria-label="project ? label : undefined"
-    @close="close"
-    @click="onBackdropClick"
-  >
-    <div v-if="project && current" class="lightbox__inner">
-      <div class="lightbox__bar">
-        <p class="lightbox__title">{{ project.title }}</p>
-        <p class="lightbox__count" aria-live="polite">{{ position }}</p>
+  <dialog ref="dialogRef" class="viewer no-print" :aria-label="project ? label : undefined" @close="close" @click="onBackdropClick">
+    <div v-if="project && current" class="viewer__inner">
+      <div class="viewer__bar">
+        <p class="viewer__title"><bdi>{{ project.title }}</bdi></p>
+        <p class="viewer__count" aria-live="polite">{{ position }}</p>
         <button
           v-if="zoomable"
-          class="icon-button lightbox__zoom"
+          class="viewer__btn"
           type="button"
-          :aria-label="zoomed ? fx.zoomOut : fx.zoomIn"
+          :aria-label="zoomed ? bento.work.zoomOut : bento.work.zoomIn"
           :aria-pressed="zoomed"
           @click="zoomed = !zoomed"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m15.5 15.5 5 5M7.5 10.5h6" />
-            <path v-if="!zoomed" d="M10.5 7.5v6" />
-          </svg>
+          <AppIcon :name="zoomed ? 'zoom-out' : 'zoom'" :size="19" />
         </button>
-        <button class="icon-button lightbox__close" type="button" autofocus :aria-label="uiCopy.gallery.close" @click="close">
-          <AppIcon name="close" :size="18" />
+        <button class="viewer__btn" type="button" autofocus :aria-label="uiCopy.gallery.close" @click="close">
+          <AppIcon name="close" :size="19" :stroke-width="2.2" />
         </button>
       </div>
-      <div class="lightbox__stage">
+      <div class="viewer__stage">
         <button
           v-if="total > 1"
-          class="icon-button lightbox__nav lightbox__nav--prev"
+          class="viewer__btn viewer__nav viewer__nav--prev"
           type="button"
           :aria-label="uiCopy.gallery.previous"
           @click="step(-1)"
         >
-          <AppIcon name="chevron-left" :size="20" />
+          <AppIcon name="chevron-left" :size="21" :stroke-width="2.2" />
         </button>
         <figure
           ref="figureRef"
-          class="lightbox__figure"
+          class="viewer__figure"
           :class="{ 'is-zoomed': zoomed && zoomable }"
           @pointerdown="onSwipeStart"
           @pointerup="onSwipeEnd"
@@ -58,16 +48,16 @@
         </figure>
         <button
           v-if="total > 1"
-          class="icon-button lightbox__nav lightbox__nav--next"
+          class="viewer__btn viewer__nav viewer__nav--next"
           type="button"
           :aria-label="uiCopy.gallery.next"
           @click="step(1)"
         >
-          <AppIcon name="chevron-right" :size="20" />
+          <AppIcon name="chevron-right" :size="21" :stroke-width="2.2" />
         </button>
       </div>
       <!-- Shown for sighted readers; the image carries the same description. -->
-      <p class="lightbox__caption" aria-hidden="true">
+      <p class="viewer__caption" aria-hidden="true">
         <strong v-if="current.caption">{{ current.caption }}</strong>
         <template v-if="current.caption"> · </template>{{ current.alt }}
       </p>
@@ -77,7 +67,7 @@
 
 <script setup lang="ts">
 import AppIcon from '~/components/ui/AppIcon.vue'
-import { getWorkFxCopy } from '~/data/fx/work'
+import { getBentoCopy } from '~/data/bento'
 import type { Project } from '~/types/cv'
 
 /* Full-screen screenshot viewer on the native <dialog>: Escape closes it,
@@ -86,7 +76,7 @@ import type { Project } from '~/types/cv'
  * screen can be enlarged to the full height (button or double tap) and then
  * moved sideways with a finger or the scroll bar. */
 const { uiCopy, activeLanguage } = useCvData()
-const fx = computed(() => getWorkFxCopy(activeLanguage.value))
+const bento = computed(() => getBentoCopy(activeLanguage.value))
 const { project, index, close, step } = useScreenshotViewer()
 const dialogRef = ref<HTMLDialogElement | null>(null)
 
@@ -116,7 +106,7 @@ watch(
   () => zoomed.value && zoomable.value,
   (on: boolean) => {
     if (!on) return
-    nextTick(() => {
+    void nextTick(() => {
       const figure = figureRef.value
       if (figure) figure.scrollLeft = (figure.scrollWidth - figure.clientWidth) / 2
     })
@@ -126,8 +116,8 @@ watch(
 // A click on the dark area around the image closes the viewer.
 const onBackdropClick = (event: MouseEvent) => {
   const target = event.target as HTMLElement
-  if (zoomed.value && target.classList.contains('lightbox__figure')) return
-  if (target === dialogRef.value || target.classList.contains('lightbox__figure') || target.classList.contains('lightbox__stage')) {
+  if (zoomed.value && target.classList.contains('viewer__figure')) return
+  if (target === dialogRef.value || target.classList.contains('viewer__figure') || target.classList.contains('viewer__stage')) {
     close()
   }
 }
@@ -174,7 +164,7 @@ const onSwipeEnd = (event: PointerEvent) => {
 // Load the neighbours so moving on is instant.
 watch([project, index], () => {
   zoomed.value = false
-  if (import.meta.client) nextTick(measure)
+  if (import.meta.client) void nextTick(measure)
   const images = project.value?.images ?? []
   if (!import.meta.client || images.length < 2) return
   for (const offset of [1, -1]) {
@@ -183,29 +173,28 @@ watch([project, index], () => {
   }
 })
 
-watch(project, (value: Project | null) => {
-  const dialog = dialogRef.value
-  if (!dialog) {
-    return
-  }
-  if (value && !dialog.open) {
-    dialog.showModal()
+const listen = (on: boolean) => {
+  window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', measure)
+  if (on) {
     window.addEventListener('keydown', onKey)
     window.addEventListener('resize', measure, { passive: true })
-    nextTick(measure)
-  } else if (!value && dialog.open) {
-    dialog.close()
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('resize', measure)
+  }
+}
+watch(project, (value: Project | null) => {
+  const dialog = dialogRef.value
+  if (!dialog) return
+  if (value && !dialog.open) {
+    dialog.showModal()
+    listen(true)
+    void nextTick(measure)
   } else if (!value) {
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('resize', measure)
+    if (dialog.open) dialog.close()
+    listen(false)
   }
 })
 
 onBeforeUnmount(() => {
-  if (!import.meta.client) return
-  window.removeEventListener('keydown', onKey)
-  window.removeEventListener('resize', measure)
+  if (import.meta.client) listen(false)
 })
 </script>

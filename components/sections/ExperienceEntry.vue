@@ -1,126 +1,92 @@
 <template>
-  <li :id="anchor" class="job reveal" :data-place="place ?? undefined">
-    <article class="job__article">
-      <header class="job__head">
-        <span v-if="exp.logo" class="logo-tile company-logo">
-          <img :src="`/${exp.logo}`" alt="" width="48" height="48" loading="lazy">
+  <article
+    :id="anchor"
+    class="tile role reveal"
+    :class="[`role--${variant}`, { 'tile--contrast': variant === 'featured', 'is-hot': hot === anchor }]"
+    tabindex="-1"
+    :aria-labelledby="`${anchor}-title`"
+  >
+    <div class="role__main">
+      <header class="role__head">
+        <span v-if="exp.logo" class="logo company-logo">
+          <img :src="`/${exp.logo}`" :alt="exp.company" width="144" height="144" loading="lazy" decoding="async">
         </span>
-        <div class="job__heading">
-          <h3 class="job__title">{{ exp.position }}</h3>
-          <p class="job__company">
-            <strong>{{ exp.company }}</strong>
-            <template v-if="exp.assignment"> · {{ exp.assignment }}</template>
-          </p>
-          <ul v-if="exp.roles && exp.roles.length > 1" class="job__roles">
-            <li v-for="role in exp.roles" :key="role.position">
-              <bdi>{{ role.position }}</bdi>
-              <span class="mono"> · <bdi>{{ formatDateRange(role.startDate, role.endDate, uiCopy.meta.present, activeLanguage) }}</bdi></span>
-            </li>
-          </ul>
+        <div class="role__names">
+          <h3 :id="`${anchor}-title`" class="role__title"><bdi>{{ exp.position }}</bdi></h3>
+          <p class="role__at"><bdi>{{ exp.company }}</bdi> · {{ exp.location }}</p>
+          <p v-if="exp.assignment" class="role__assignment">{{ exp.assignment }}</p>
         </div>
       </header>
-
-      <p class="job__aside">
-        <span class="job__dates">
-          <time :datetime="exp.startDate.slice(0, 7)">{{ startLabel }}</time>
+      <p class="pill role__when">
+        <span v-if="!exp.endDate" class="dot" aria-hidden="true" />
+        <span>
+          <time :datetime="exp.startDate.slice(0, 7)">{{ formatMonthYear(exp.startDate, activeLanguage) }}</time>
           –
-          <time v-if="exp.endDate" :datetime="exp.endDate.slice(0, 7)">{{ endLabel }}</time>
-          <span v-else>{{ uiCopy.meta.present }}</span>
+          <time v-if="exp.endDate" :datetime="exp.endDate.slice(0, 7)">{{ formatMonthYear(exp.endDate, activeLanguage) }}</time>
+          <template v-else>{{ uiCopy.meta.present }}</template>
         </span>
-        <span>{{ duration }}</span>
-        <span>{{ exp.location }}</span>
+        <span class="role__duration">{{ duration }}</span>
       </p>
-
-      <!-- Decoration: the city as a postage stamp (where the wide pop-up card has
-           no room) and the role's place and years as the postmark over it. -->
-      <span class="job__mail" aria-hidden="true">
-        <span v-if="stop" class="job__stub">
-          <span class="job__stamp">
-            <span class="job__stamp-sheet">
-              <img :src="`/art/${stop.city}-384.webp`" :srcset="`/art/${stop.city}-384.webp 384w, /art/${stop.city}-768.webp 768w`" sizes="96px" alt="" width="768" height="512" loading="lazy" decoding="async">
-            </span>
+      <p class="role__summary">{{ exp.description }}</p>
+      <!-- Every title held at this employer, newest first. -->
+      <ol v-if="exp.roles?.length" class="role__titles" :aria-label="bento.experience.titles">
+        <li v-for="title in exp.roles" :key="title.startDate">
+          <b><bdi>{{ title.position }}</bdi></b>
+          <span>
+            <time :datetime="title.startDate.slice(0, 7)">{{ formatMonthYear(title.startDate, activeLanguage) }}</time>
+            –
+            <time v-if="title.endDate" :datetime="title.endDate.slice(0, 7)">{{ formatMonthYear(title.endDate, activeLanguage) }}</time>
+            <template v-else>{{ uiCopy.meta.present }}</template>
           </span>
-          <span class="job__stub-label">
-            <span class="job__stub-name"><span class="job__stub-no">{{ stop.number }}</span> {{ stop.name }}</span>
-            <span class="job__stub-years">{{ stop.years }}</span>
-          </span>
-        </span>
-        <RolePostmark
-          :id="anchor"
-          :location="exp.location"
-          :start-date="exp.startDate"
-          :end-date="exp.endDate"
-          :flat="activeLanguage === 'ar'"
-        />
-      </span>
+        </li>
+      </ol>
+      <ul v-if="exp.technologies?.length" class="chips role__tech" :aria-label="uiCopy.sections.technologies">
+        <li v-for="tool in exp.technologies" :key="tool" class="chip"><bdi>{{ tool }}</bdi></li>
+      </ul>
+    </div>
 
-      <div class="job__body">
-        <p class="job__desc">{{ exp.description }}</p>
-        <ul class="bullets">
-          <li v-for="achievement in exp.achievements" :key="achievement">{{ achievement }}</li>
-        </ul>
-        <div v-if="exp.technologies?.length" class="tech-line">
-          <span class="subhead">{{ uiCopy.sections.technologies }}</span>
-          <ul class="tech-list">
-            <li v-for="technology in exp.technologies" :key="technology">{{ technology }}</li>
+    <ul class="role__list">
+      <li v-for="achievement in exp.achievements" :key="achievement">{{ achievement }}</li>
+    </ul>
+
+    <!-- Company projects belong to their role; all of them stay in the page. -->
+    <section v-if="exp.projects?.length" class="role__projects" :aria-labelledby="`${anchor}-projects`">
+      <h4 :id="`${anchor}-projects`" class="tile__title">{{ uiCopy.sections.companyProjects }}</h4>
+      <ul class="mini">
+        <li v-for="project in exp.projects" :key="project.title" class="mini__card">
+          <h5>{{ project.title }}</h5>
+          <p class="mini__meta">
+            <bdi>{{ project.role }}</bdi><template v-if="project.period"> · <bdi>{{ project.period }}</bdi></template>
+          </p>
+          <ul class="mini__outcomes">
+            <li v-for="outcome in project.outcomes" :key="outcome">{{ outcome }}</li>
           </ul>
-        </div>
-
-        <MiniRail v-if="exp.projects?.length" :title="uiCopy.sections.companyProjects" :count="exp.projects.length">
-          <li v-for="project in exp.projects" :key="project.title" class="mini">
-            <h5 class="mini__title">{{ project.title }}</h5>
-            <p class="mini__meta">
-              <bdi>{{ project.role }}</bdi><template v-if="project.period"> · <bdi>{{ project.period }}</bdi></template>
-            </p>
-            <ul class="bullets">
-              <li v-for="outcome in project.outcomes" :key="outcome">{{ outcome }}</li>
-            </ul>
-            <ul class="tech-list" :aria-label="uiCopy.sections.technologies">
-              <li v-for="technology in project.technologies" :key="technology">{{ technology }}</li>
-            </ul>
-          </li>
-        </MiniRail>
-      </div>
-    </article>
-  </li>
+          <ul class="chips" :aria-label="uiCopy.sections.technologies">
+            <li v-for="tool in project.technologies" :key="tool" class="chip"><bdi>{{ tool }}</bdi></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+  </article>
 </template>
 
 <script setup lang="ts">
-import MiniRail from '~/components/experience/MiniRail.vue'
-import RolePostmark from '~/components/experience/RolePostmark.vue'
+import { jobAnchor } from '~/composables/usePlaces'
+import { getBentoCopy } from '~/data/bento'
+import { formatDuration, formatMonthYear } from '~/utils/cvFormat'
 import type { Experience } from '~/types/cv'
-import { jobAnchor, placeOf, type Place, type PlaceCity } from '~/composables/usePlaces'
-import { stationNumber, stationYears } from '~/data/fx/experience'
-import { formatDateRange, formatDuration, formatMonthYear } from '~/utils/cvFormat'
 
-/* One employer: title, company, dates, what the role covered, every
- * achievement, the tools it names, and the company projects where listed.
- * Everything is in the markup; nothing is hidden behind a toggle. The city
- * stamp and the postmark repeat the place and years as decoration. */
-const props = defineProps<{ exp: Experience }>()
+/* One role: employer logo on a white tile, official title, dates as <time>,
+ * every achievement, the tools the role names, and its company projects.
+ * Nothing is collapsed: a reader, a parser and a search engine get the same
+ * text. The current role is the contrast tile (ink by day, paper by night). */
+const props = defineProps<{ exp: Experience; variant: 'featured' | 'half' | 'wide' }>()
 
 const { uiCopy, activeLanguage, referenceDate } = useCvData()
-const places = usePlaces()
-
-// The id is what the globe and the place pictures link to; the place picks the colour.
+const bento = computed(() => getBentoCopy(activeLanguage.value))
 const anchor = computed(() => jobAnchor(props.exp))
-const place = computed(() => placeOf(props.exp.location, uiCopy.value.hero.cities))
-
-// The city this role belongs to, numbered as the places are everywhere else.
-const stop = computed(() => {
-  const order = places.value.findIndex((item: Place) => item.city === place.value)
-  const found = places.value[order]
-  if (!found) return null
-  return {
-    city: found.city,
-    name: uiCopy.value.hero.cities[found.city as PlaceCity],
-    number: stationNumber(order),
-    years: stationYears(found.years, found.current),
-  }
-})
-
-const startLabel = computed(() => formatMonthYear(props.exp.startDate, activeLanguage.value))
-const endLabel = computed(() => (props.exp.endDate ? formatMonthYear(props.exp.endDate, activeLanguage.value) : ''))
+// Lit while its segment of the timeline is pointed at.
+const hot = useState<string>('timeline-hot', () => '')
 const duration = computed(() =>
   formatDuration(props.exp.startDate, props.exp.endDate, uiCopy.value.meta.durationUnits, referenceDate.value, activeLanguage.value),
 )

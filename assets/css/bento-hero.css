@@ -1,0 +1,1164 @@
+/* First screen (the home screen of widgets) and Profile. */
+
+/* ---------- Grid ----------
+ * Laptops and larger: twelve columns, three equal rows and the dock. The
+ * rows follow the height of the screen, so the first screen is filled on a
+ * 768-pixel laptop and on a 1440-pixel monitor alike. */
+.hero {
+  --dock: 136px;
+  --row: clamp(168px, calc((100vh / var(--z) - 94px - 48px - var(--dock) - 20px) / 3), 214px);
+  margin-top: 20px;
+  grid-template-rows: repeat(3, var(--row)) auto;
+}
+.hero:focus {
+  outline: none;
+}
+@media (max-height: 839px) {
+  /* A short laptop: the three rows fill the screen and the dock peeks in. */
+  .hero {
+    --dock: 44px;
+  }
+}
+
+/* ---------- Identity ---------- */
+.t-id {
+  grid-column: 1 / 8;
+  grid-row: 1 / 4;
+  --glow: color-mix(in srgb, var(--brand) 62%, transparent);
+  --name: clamp(60px, min(calc(8.3vw / var(--z)), calc(100vh / var(--z) * 0.132)), 120px);
+  display: flex;
+  flex-direction: column;
+  padding: 38px 44px 38px;
+  color: #fff;
+  background:
+    radial-gradient(110% 80% at 100% 0%, var(--brand-hi) 0%, transparent 60%),
+    linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
+}
+.t-id > * {
+  position: relative;
+}
+/* The three stops of the route, echoed as quiet rings. */
+.t-id .t-id__rings {
+  position: absolute;
+  inset-inline-end: -120px;
+  top: -120px;
+  width: 380px;
+  height: 380px;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .t-id__rings circle {
+    transform-origin: center;
+    animation: ring 7s ease-in-out infinite;
+  }
+  .t-id__rings circle:nth-child(2) {
+    animation-delay: -2.3s;
+  }
+  .t-id__rings circle:nth-child(3) {
+    animation-delay: -4.6s;
+  }
+}
+@keyframes ring {
+  50% {
+    transform: scale(1.06);
+    stroke: rgba(255, 255, 255, 0.28);
+  }
+}
+.status {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 36px;
+  padding: 7px 15px 7px 13px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  font: 600 14.5px/1.2 var(--round);
+}
+.status__sep {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+.status__where {
+  color: rgba(255, 255, 255, 0.86);
+}
+.t-id__name {
+  margin-top: clamp(16px, calc(100vh / var(--z) * 0.03), 28px);
+  margin-inline-start: -0.04em;
+  font: 700 var(--name) / 0.92 var(--round);
+  letter-spacing: -0.045em;
+  text-wrap: nowrap;
+}
+.t-id__name span {
+  display: block;
+}
+.t-id__latin {
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.86);
+  font: 600 17px/1.2 var(--round);
+  letter-spacing: 0;
+  text-align: start;
+}
+[dir="rtl"] .t-id__latin {
+  text-align: end;
+}
+.t-id__headline {
+  margin-top: clamp(14px, calc(100vh / var(--z) * 0.024), 22px);
+  color: var(--sun);
+  font: 700 27px/1.15 var(--round);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+[data-theme="dark"] .t-id__headline {
+  color: #ffd95e;
+}
+.t-id__tagline {
+  max-width: 600px;
+  margin-top: 12px;
+  margin-bottom: 20px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.t-id__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+/* Katakana and Arabic letters are wider and taller than Latin capitals. */
+:lang(ja) .t-id__name {
+  font-size: calc(var(--name) * 0.8);
+  line-height: 1.08;
+  margin-inline-start: 0;
+}
+:lang(ar) .t-id__name {
+  font-size: calc(var(--name) * 0.86);
+  line-height: 1.22;
+  margin-inline-start: 0;
+}
+:lang(ja) .t-id__tagline,
+:lang(ar) .t-id__tagline {
+  line-height: 1.7;
+}
+:lang(ja) .t-id__headline {
+  line-height: 1.3;
+}
+
+/* ---------- Now ---------- */
+.t-now {
+  grid-column: 8 / 13;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+}
+.t-now__role {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+  border-radius: 20px;
+}
+.t-now__logo {
+  width: 80px;
+  height: 80px;
+  box-shadow: 0 0 0 1px rgba(23, 21, 43, 0.09), 0 10px 18px -10px rgba(191, 0, 0, 0.45);
+  transition: transform 0.25s var(--spring);
+}
+.t-now__role:hover .t-now__logo {
+  transform: rotate(-4deg) scale(1.05);
+}
+.t-now__text {
+  display: grid;
+  min-width: 0;
+}
+.t-now__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--good);
+  font: 700 13.5px/1.2 var(--round);
+}
+.t-now__company {
+  margin-top: 8px;
+  font: 700 34px/1 var(--round);
+  letter-spacing: -0.035em;
+}
+.t-now__since {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* The clock. Its face follows the hour in Fukuoka: daylight, dusk, night. */
+.clock {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  /* A fixed width: the tile does not move when the time arrives. */
+  width: 142px;
+  padding: 14px 16px;
+  border-radius: 26px;
+  background: #17152b;
+  color: #fff;
+  --sky-ink: rgba(255, 255, 255, 0.74);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.8s ease, color 0.8s ease;
+}
+[data-theme="dark"] .clock {
+  background: #0a0912;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+.clock > * {
+  position: relative;
+}
+.clock[data-phase="day"] {
+  background: linear-gradient(170deg, #8fd0ff 0%, #c9ecff 100%);
+  color: #17152b;
+  --sky-ink: rgba(23, 21, 43, 0.74);
+  box-shadow: none;
+}
+.clock[data-phase="dusk"] {
+  background: linear-gradient(170deg, #ffb56e 0%, #ff8d7a 100%);
+  color: #17152b;
+  --sky-ink: rgba(23, 21, 43, 0.78);
+  box-shadow: none;
+}
+/* A few stars at night. */
+.clock[data-phase="night"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(1.2px 1.2px at 22% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 38%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 84% 78%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 84%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 10% 30%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
+  opacity: 0.8;
+}
+.clock__sky {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--sky-ink);
+  font: 600 12.5px/1 var(--round);
+}
+.clock__body {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  color: var(--sun);
+}
+.clock__body .icon {
+  grid-area: 1 / 1;
+  transition: opacity 0.5s ease, transform 0.6s var(--settle);
+}
+.clock .clock__sun,
+.clock[data-phase="idle"] .clock__moon {
+  opacity: 0;
+  transform: translateY(8px) rotate(-30deg);
+}
+.clock[data-phase="day"] .clock__body,
+.clock[data-phase="dusk"] .clock__body {
+  color: #fff3b0;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 60, 0.9));
+}
+.clock[data-phase="day"] .clock__sun,
+.clock[data-phase="dusk"] .clock__sun {
+  opacity: 1;
+  transform: none;
+}
+.clock[data-phase="day"] .clock__moon,
+.clock[data-phase="dusk"] .clock__moon {
+  opacity: 0;
+  transform: translateY(-8px) rotate(30deg);
+}
+.clock__time {
+  display: flex;
+  justify-content: flex-start;
+  /* Always the width of five figures, with or without the real time. */
+  min-width: 4.5ch;
+  font: 700 38px/1 var(--round);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+[dir="rtl"] .clock__time {
+  justify-content: flex-end;
+}
+.clock__time span:not(.sr-only) {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: center;
+}
+.clock__time span.clock__colon {
+  min-width: 0;
+  margin-inline: 0.04em;
+  transform: translateY(-0.06em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock:not([data-phase="idle"]) .clock__colon {
+    animation: colon 2s steps(1) infinite;
+  }
+}
+@keyframes colon {
+  50% {
+    opacity: 0.25;
+  }
+}
+.clock__zone {
+  color: var(--sky-ink);
+  font: 500 12.5px/1 var(--text);
+}
+[dir="rtl"] .clock__zone {
+  text-align: end;
+}
+
+/* ---------- Facts: a number and its label ---------- */
+.fact {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.fact .num {
+  font-size: 84px;
+}
+.fact__label {
+  text-wrap: balance;
+  padding-bottom: 3px;
+  font: 700 17px/1.12 var(--round);
+  letter-spacing: -0.01em;
+  max-width: 9em;
+}
+
+/* ---------- Path: three countries as the stops of a line ---------- */
+.t-path {
+  grid-column: 8 / 11;
+  grid-row: 2 / 4;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 26px 22px;
+  background: var(--sun);
+  --glow: rgba(240, 180, 20, 0.7);
+}
+.route {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: clamp(14px, calc(100vh / var(--z) * 0.028), 26px);
+}
+.route::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 12px;
+  bottom: 44px;
+  border-inline-start: 2.5px dotted rgba(23, 21, 43, 0.55);
+}
+.route li {
+  position: relative;
+}
+.route a {
+  display: block;
+  padding-inline-start: 34px;
+  border-radius: 12px;
+  transition: transform var(--fast) var(--spring);
+}
+.route a:hover {
+  transform: translateX(4px);
+}
+[dir="rtl"] .route a:hover {
+  transform: translateX(-4px);
+}
+.route li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 4px var(--tile-ink);
+  transition: transform 0.25s var(--spring);
+}
+.route li:hover::before {
+  transform: scale(1.25);
+}
+.route li.is-here::before {
+  background: var(--tile-ink);
+  box-shadow: 0 0 0 5px rgba(23, 21, 43, 0.16);
+}
+.route b {
+  display: block;
+  font: 700 19px/1.2 var(--round);
+  letter-spacing: -0.015em;
+}
+.route span {
+  display: block;
+  color: var(--tile-ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.route em {
+  color: var(--tile-ink);
+  font-style: normal;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The line is drawn from the first stop to the last, and each stop pops in. */
+  .route::before {
+    animation: draw 1.2s 0.5s var(--settle) backwards;
+    transform-origin: top;
+  }
+  .route li::before {
+    animation: pop 0.5s var(--spring) backwards;
+    animation-delay: calc(0.55s + var(--n, 0) * 0.32s);
+  }
+  .route li.is-here::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(23, 21, 43, 0.35);
+    animation: here 2.6s 1.8s ease-out infinite;
+    pointer-events: none;
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes here {
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgba(23, 21, 43, 0);
+  }
+}
+
+/* ---------- Seven ---------- */
+.t-years {
+  grid-column: 11 / 13;
+  grid-row: 2;
+  padding: 22px 22px 20px;
+  background: var(--tang);
+  --glow: rgba(255, 110, 50, 0.7);
+}
+.t-years__label {
+  position: relative;
+  z-index: 1;
+  max-width: 8.5em;
+  font: 700 16px/1.15 var(--round);
+  letter-spacing: -0.01em;
+}
+.t-years .num {
+  position: absolute;
+  inset-inline-end: 14px;
+  bottom: -0.04em;
+  font-size: min(168px, calc(var(--row) * 0.8));
+  letter-spacing: -0.06em;
+  color: var(--tile-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .t-years .num {
+    animation: numeral 0.9s 0.35s var(--spring) backwards;
+  }
+}
+@keyframes numeral {
+  from {
+    transform: translateY(60%) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Certification ---------- */
+.t-ocp {
+  grid-column: 11 / 13;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 18px;
+  transition: transform 0.25s var(--spring), background-color 0.4s ease, box-shadow 0.4s ease;
+}
+.t-ocp:hover {
+  transform: translateY(-4px);
+}
+.t-ocp:active {
+  transform: scale(0.97);
+}
+.t-ocp img {
+  width: min(76px, calc(var(--row) * 0.38));
+  height: auto;
+  margin-top: -2px;
+  margin-inline-start: -4px;
+  filter: drop-shadow(0 8px 10px rgba(23, 21, 43, 0.2));
+  transition: transform 0.4s var(--spring);
+}
+.t-ocp:hover img {
+  transform: rotate(-8deg) scale(1.06);
+}
+.t-ocp p {
+  margin-top: auto;
+  font: 700 15px/1.18 var(--round);
+  letter-spacing: -0.01em;
+}
+.t-ocp p span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 500 13px/1.3 var(--text);
+  letter-spacing: 0;
+}
+
+/* ---------- Dock ---------- */
+.t-dock {
+  grid-column: 1 / 13;
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-height: 136px;
+  padding: 16px 34px 16px 38px;
+  padding-inline: 38px 34px;
+}
+.t-dock .fact {
+  align-items: center;
+  gap: 18px;
+}
+.t-dock .fact .num {
+  font-size: 92px;
+  color: var(--brand);
+}
+[data-theme="dark"] .t-dock .fact .num {
+  color: #7f9bff;
+}
+.t-dock .fact__label {
+  max-width: 22em;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.t-dock .fact__label span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font: 400 14px/1.35 var(--text);
+  letter-spacing: 0;
+}
+.dock {
+  display: flex;
+  gap: 10px;
+  margin-inline-start: auto;
+  padding: 12px 14px 10px;
+  border-radius: 32px;
+  background: var(--well);
+  box-shadow: inset 0 1px 2px rgba(23, 21, 43, 0.08);
+}
+.dock a {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 92px;
+  border-radius: 18px;
+  color: var(--ink);
+  font: 600 12.5px/1.1 var(--round);
+  white-space: nowrap;
+}
+.dock .app {
+  width: 64px;
+  transition: transform 0.28s var(--spring);
+}
+/* Like a dock: the icon under the pointer lifts, its neighbours follow a little. */
+@media (hover: hover) {
+  .dock li:hover .app {
+    transform: translateY(-9px) scale(1.16);
+  }
+  .dock li:has(+ li:hover) .app,
+  .dock li:hover + li .app {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+.dock a:active .app {
+  transform: scale(0.92);
+}
+.t-dock__go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--canvas);
+  transition: transform 0.25s var(--spring);
+}
+.t-dock__go:hover {
+  transform: scale(1.1) rotate(90deg);
+}
+[dir="rtl"] .t-dock__go:hover {
+  transform: scale(1.1) rotate(-90deg);
+}
+
+/* ---------- Profile ---------- */
+.about {
+  grid-auto-rows: auto;
+}
+.t-profile {
+  grid-column: 1 / 7;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 44px;
+  color: var(--ink-2);
+  font-size: 16.5px;
+  line-height: 1.62;
+}
+.t-profile p:first-child {
+  color: var(--ink);
+  font: 600 22px/1.4 var(--round);
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+}
+:lang(ja) .t-profile p:first-child,
+:lang(ar) .t-profile p:first-child {
+  font-size: 20px;
+  line-height: 1.65;
+}
+.t-focus {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 22px;
+}
+.t-focus h4 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font: 700 17px/1.2 var(--round);
+  letter-spacing: -0.01em;
+}
+.t-focus h4 i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--tone);
+  color: var(--tile-ink);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.3s var(--spring);
+}
+.t-focus:hover h4 i {
+  transform: rotate(-8deg) scale(1.1);
+}
+.t-focus[data-tone="brand"] {
+  --tone: #aab8ff;
+}
+.t-focus[data-tone="sun"] {
+  --tone: var(--sun);
+}
+.t-focus[data-tone="tang"] {
+  --tone: var(--tang);
+}
+.t-focus[data-tone="mint"] {
+  --tone: var(--mint);
+}
+.t-focus p {
+  margin: 12px 0 16px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.t-focus .chips {
+  margin-top: auto;
+}
+
+/* ---------- Compact laptops and tablets held sideways ---------- */
+@media (max-width: 1239px) {
+  .t-id {
+    padding: 32px 34px;
+  }
+  /* Three round buttons beside the CV, so the row never wraps. */
+  .t-id__link {
+    width: 48px;
+    padding: 0;
+  }
+  .t-id__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .t-now {
+    padding: 18px;
+    gap: 12px;
+  }
+  .t-now__role {
+    gap: 12px;
+  }
+  .t-now__logo {
+    width: 60px;
+    height: 60px;
+  }
+  .t-now__company {
+    font-size: 28px;
+  }
+  .t-now__since {
+    font-size: 13px;
+  }
+  .clock {
+    width: 118px;
+    padding: 12px 13px;
+    border-radius: 22px;
+  }
+  .clock__time {
+    font-size: 31px;
+  }
+  .t-path {
+    padding: 22px 20px 20px;
+  }
+  .fact .num {
+    font-size: 68px;
+  }
+  .fact__label {
+    font-size: 15.5px;
+  }
+  .route b {
+    font-size: 17px;
+  }
+  .route span {
+    font-size: 12.5px;
+  }
+  .t-years,
+  .t-ocp {
+    padding: 18px 16px 16px;
+  }
+  .t-years__label {
+    font-size: 14.5px;
+  }
+  .t-ocp p {
+    font-size: 13.5px;
+  }
+  .t-ocp p span {
+    font-size: 12px;
+  }
+  .t-dock {
+    gap: 18px;
+    padding-inline: 26px 22px;
+  }
+  .t-dock .fact .num {
+    font-size: 76px;
+  }
+  .t-dock .fact__label {
+    font-size: 16px;
+  }
+  .t-dock .fact__label span {
+    font-size: 13px;
+  }
+  .dock a {
+    width: 78px;
+  }
+  .dock .app {
+    width: 54px;
+  }
+  .t-profile {
+    padding: 32px 32px;
+    font-size: 15.5px;
+  }
+  .t-profile p:first-child {
+    font-size: 19.5px;
+  }
+  .t-focus {
+    padding: 20px 20px 20px;
+  }
+}
+
+/* ---------- Tablets upright (and a phone held sideways): six columns ---------- */
+@media (max-width: 1023px) {
+  .hero {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: none;
+    --row: 190px;
+  }
+  .t-id {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    --name: clamp(60px, 10.6vw, 104px);
+    padding: 34px 36px 34px;
+  }
+  .t-id__name {
+    margin-top: 22px;
+  }
+  .t-id__headline {
+    margin-top: 18px;
+  }
+  .t-id__tagline {
+    max-width: 640px;
+  }
+  .t-id__actions {
+    margin-top: 6px;
+  }
+  .t-id__link {
+    width: auto;
+    padding: 0 20px;
+  }
+  .t-id__link span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .t-now {
+    grid-column: span 4;
+    grid-row: auto;
+    padding: 20px;
+  }
+  .t-years {
+    grid-column: span 2;
+    grid-row: auto;
+    min-height: 150px;
+  }
+  .t-years .num {
+    font-size: 176px;
+  }
+  /* The route runs across: three stops on one line. */
+  .t-path {
+    grid-column: span 4;
+    grid-row: auto;
+  }
+  .route {
+    flex-direction: row;
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .route::before {
+    inset-inline: 9px 16%;
+    top: 8px;
+    bottom: auto;
+    border-inline-start: 0;
+    border-top: 2.5px dotted rgba(23, 21, 43, 0.55);
+    transform-origin: left;
+  }
+  [dir="rtl"] .route::before {
+    transform-origin: right;
+  }
+  .route li {
+    flex: 1;
+    min-width: 0;
+  }
+  .route a {
+    padding-inline-start: 0;
+    padding-top: 28px;
+  }
+  .route a:hover,
+  [dir="rtl"] .route a:hover {
+    transform: translateY(-3px);
+  }
+  .route li::before,
+  .route li.is-here::after {
+    top: 0;
+  }
+  .t-ocp {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+  .t-ocp img {
+    width: 72px;
+  }
+  .t-ocp p {
+    padding-top: 12px;
+  }
+  .t-dock {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .t-profile {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .t-focus {
+    grid-column: span 6;
+  }
+}
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .route::before {
+    animation-name: draw-x;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  /* Less room beside the dock: the long label moves above it. */
+  .t-dock {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-block: 22px;
+  }
+  .t-dock .fact {
+    flex-basis: 100%;
+  }
+  .dock {
+    margin-inline-start: 0;
+    flex: 1;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Phones: two columns of widgets ---------- */
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+    --row: 168px;
+  }
+  .t-id {
+    --name: clamp(48px, 15.6vw, 70px);
+    padding: 24px 22px 22px;
+  }
+  .t-id .t-id__rings {
+    width: 200px;
+    height: 200px;
+    inset-inline-end: -60px;
+    top: -60px;
+  }
+  .status {
+    font-size: 13.5px;
+    padding: 6px 13px 6px 11px;
+  }
+  .t-id__name {
+    margin-top: 18px;
+    margin-inline-start: -2px;
+  }
+  .t-id__latin {
+    font-size: 15.5px;
+    margin-top: 10px;
+  }
+  .t-id__headline {
+    margin-top: 16px;
+    font-size: 21px;
+  }
+  .t-id__tagline {
+    margin-top: 10px;
+    font-size: 15.5px;
+  }
+  /* The CV button, then three round ones. */
+  .t-id__actions {
+    display: grid;
+    grid-template-columns: 1fr 52px 52px 52px;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .t-id__actions .btn {
+    min-height: 52px;
+    padding: 0 12px;
+  }
+  .t-id__link,
+  .t-id__actions .t-id__link {
+    width: 52px;
+    padding: 0;
+  }
+  .t-id__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .t-id__link .icon {
+    width: 20px;
+    height: 20px;
+  }
+  .t-now {
+    grid-column: 1 / -1;
+    padding: 14px;
+    gap: 10px;
+  }
+  .t-now__role {
+    gap: 12px;
+  }
+  .t-now__logo {
+    width: 52px;
+    height: 52px;
+  }
+  .t-now__company {
+    margin-top: 6px;
+    font-size: 26px;
+  }
+  .t-now__eyebrow {
+    font-size: 12.5px;
+  }
+  .t-now__since {
+    margin-top: 5px;
+    font-size: 12.5px;
+  }
+  .clock {
+    width: 104px;
+    padding: 11px 12px;
+    border-radius: 20px;
+  }
+  .clock__time {
+    font-size: 27px;
+  }
+  .clock__sky,
+  .clock__zone {
+    font-size: 11.5px;
+  }
+  .clock__body {
+    width: 18px;
+    height: 18px;
+  }
+  .clock__body .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .hero > .t-years,
+  .hero > .t-ocp {
+    grid-column: span 1;
+    min-height: 168px;
+  }
+  .t-years {
+    padding: 18px;
+  }
+  .t-years__label {
+    font-size: 15px;
+    max-width: 6.4em;
+  }
+  .t-years .num {
+    font-size: 138px;
+    inset-inline-end: 10px;
+    bottom: -0.06em;
+  }
+  .t-ocp {
+    padding: 16px;
+  }
+  .t-ocp img {
+    width: 66px;
+  }
+  .t-ocp p {
+    font-size: 14px;
+  }
+  .t-ocp p span {
+    font-size: 12.5px;
+  }
+  /* On a phone the route stands upright again. */
+  .t-path {
+    grid-column: 1 / -1;
+    padding: 20px 20px 22px;
+  }
+  .fact .num {
+    font-size: 64px;
+  }
+  .fact__label {
+    font-size: 16.5px;
+  }
+  .route {
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .route::before {
+    inset-inline: 8px auto;
+    top: 12px;
+    bottom: 44px;
+    border-top: 0;
+    border-inline-start: 2.5px dotted rgba(23, 21, 43, 0.55);
+    transform-origin: top;
+  }
+  .route a {
+    padding-top: 0;
+    padding-inline-start: 34px;
+  }
+  .route li::before,
+  .route li.is-here::after {
+    top: 3px;
+  }
+  .route b {
+    font-size: 18px;
+  }
+  .route span {
+    font-size: 13.5px;
+  }
+  .t-dock {
+    display: block;
+    padding: 20px 16px 18px;
+  }
+  .t-dock .fact {
+    padding: 0 4px;
+    gap: 14px;
+  }
+  .t-dock .fact .num {
+    font-size: 64px;
+  }
+  .t-dock .fact__label {
+    font-size: 16.5px;
+  }
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 6px;
+    margin: 16px 0 0;
+    padding: 18px 8px 14px;
+    border-radius: 26px;
+  }
+  .dock a {
+    width: auto;
+    min-height: 44px;
+  }
+  .dock .app {
+    width: 62px;
+  }
+  .t-dock__go {
+    display: none;
+  }
+  .t-profile {
+    padding: 24px 22px;
+    font-size: 15.5px;
+    gap: 14px;
+  }
+  .t-profile p:first-child {
+    font-size: 18.5px;
+  }
+  .about > .t-focus {
+    grid-column: 1 / -1;
+    padding: 20px 18px;
+  }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) and (max-width: 720px) {
+  .route::before {
+    animation-name: draw;
+  }
+}

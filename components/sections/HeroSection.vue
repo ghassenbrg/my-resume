@@ -1,255 +1,181 @@
 <template>
-  <section v-if="hero" id="hero" class="hero" tabindex="-1" aria-labelledby="hero-name">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <div class="hero-line">
-          <p class="eyebrow" :class="{ 'is-covered': board }">
-            <span class="eyebrow__parts">
-              <span class="eyebrow__part"><span class="hero__status" aria-hidden="true"></span>{{ hero.title }}</span>
-              <span v-if="currentEmployer" class="eyebrow__part">{{ uiCopy.hero.currentlyAt }} {{ currentEmployer }}</span>
-              <span class="eyebrow__part">{{ hero.location }}</span>
-            </span>
-          </p>
-          <!-- While the globe replays the route, a copy of the line above
-               flips like a departure line: the city, the years, the employers.
-               The real line stays where it is for readers and parsers. -->
-          <p
-            v-if="board"
-            class="eyebrow hero-board"
-            :class="{ 'hero-board--segments': !flipsLetters }"
-            aria-hidden="true"
-          >
-            <span
-              v-for="line in board"
-              :key="line.id"
-              class="eyebrow__parts hero-board__line"
-              :class="line.leaving ? 'is-out' : 'is-in'"
-              :data-place="line.city"
-            >
-              <span
-                v-for="(part, index) in line.parts"
-                :key="index"
-                class="eyebrow__part"
-                :style="{ '--i': part[0]?.index ?? 0 }"
-              >
-                <span v-if="index === 0" class="hero__status"></span>
-                <span class="hero-board__text">
-                  <span
-                    v-for="cell in part"
-                    :key="cell.index"
-                    class="hero-board__cell"
-                    :style="{ '--i': cell.index }"
-                  >{{ cell.text }}</span>
-                </span>
-              </span>
-            </span>
-          </p>
-        </div>
-        <h1 id="hero-name" class="hero__name"><span class="hero__name-local">{{ hero.name }}</span> <span v-if="hero.latinName" class="hero__name-latin" lang="en" dir="ltr">{{ hero.latinName }}</span></h1>
-        <p v-if="hero.headline" class="hero__headline">{{ hero.headline }}</p>
-        <p v-if="hero.tagline" class="hero__tagline">{{ hero.tagline }}</p>
-
-        <div class="hero__actions">
-          <a
-            v-if="cvLink"
-            class="button button--primary"
-            :href="cvLink"
-            download
-            @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
-          >
-            <AppIcon name="download" :size="16" />
-            {{ uiCopy.actions.downloadCV }}
-          </a>
-          <a
-            v-if="email"
-            class="button button--secondary"
-            :href="`mailto:${email}`"
-            @click="trackFollowUpClick(uiCopy.actions.email, `mailto:${email}`)"
-          >
-            <AppIcon name="mail" :size="16" />
-            {{ uiCopy.actions.email }}
-          </a>
-          <a
-            v-if="social.linkedin"
-            class="button button--secondary"
-            :href="social.linkedin"
-            target="_blank"
-            rel="noopener noreferrer me"
-            @click="trackFollowUpClick(uiCopy.actions.linkedin, social.linkedin)"
-          >
-            <AppIcon name="linkedin" :size="15" />
-            {{ uiCopy.actions.linkedin }}
-          </a>
-          <a
-            v-if="social.github"
-            class="button button--secondary"
-            :href="social.github"
-            target="_blank"
-            rel="noopener noreferrer me"
-            @click="trackFollowUpClick(uiCopy.actions.github, social.github)"
-          >
-            <AppIcon name="github" :size="15" />
-            {{ uiCopy.actions.github }}
-          </a>
-        </div>
+  <section v-if="hero" id="hero" class="bento hero" tabindex="-1" :aria-label="bento.bar.home">
+    <!-- Who: name, official title, what the work is, and the ways to follow up. -->
+    <article class="tile tile--c t-id rise" style="--i: 0">
+      <svg class="t-id__rings" viewBox="0 0 380 380" fill="none" aria-hidden="true">
+        <circle cx="190" cy="190" r="70" />
+        <circle cx="190" cy="190" r="125" />
+        <circle cx="190" cy="190" r="182" />
+      </svg>
+      <p class="status">
+        <span class="dot dot--live" aria-hidden="true" />
+        <bdi>{{ hero.title }}</bdi>
+        <span class="status__sep" aria-hidden="true" />
+        <span class="status__where">{{ hero.location }}</span>
+      </p>
+      <h1 class="t-id__name">
+        <template v-for="(line, index) in nameLines" :key="line">
+          <template v-if="index">{{ ' ' }}</template><span>{{ line }}</span>
+        </template>
+      </h1>
+      <!-- /ja and /ar write the name in their own script; the Latin spelling stays beside it. -->
+      <p v-if="hero.latinName" class="t-id__latin" lang="en" dir="ltr">{{ hero.latinName }}</p>
+      <p v-if="hero.headline" class="t-id__headline">{{ hero.headline }}</p>
+      <p v-if="hero.tagline" class="t-id__tagline">{{ hero.tagline }}</p>
+      <div class="t-id__actions">
+        <a class="btn btn--white" :href="cvLink" download @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)">
+          <AppIcon name="download" :size="18" />
+          {{ uiCopy.actions.downloadCV }}
+        </a>
+        <a
+          v-if="email"
+          class="btn btn--ghost t-id__link"
+          :href="`mailto:${email}`"
+          @click="trackFollowUpClick(uiCopy.actions.email, `mailto:${email}`)"
+        >
+          <AppIcon name="mail" :size="18" />
+          <span>{{ uiCopy.actions.email }}</span>
+        </a>
+        <a
+          v-if="social.linkedin"
+          class="btn btn--ghost t-id__link"
+          :href="social.linkedin"
+          target="_blank"
+          rel="noopener noreferrer me"
+          @click="trackFollowUpClick(uiCopy.actions.linkedin, social.linkedin)"
+        >
+          <AppIcon name="linkedin" :size="18" />
+          <span>{{ uiCopy.actions.linkedin }}</span>
+        </a>
+        <a
+          v-if="social.github"
+          class="btn btn--ghost t-id__link"
+          :href="social.github"
+          target="_blank"
+          rel="noopener noreferrer me"
+          @click="trackFollowUpClick(uiCopy.actions.github, social.github)"
+        >
+          <AppIcon name="github" :size="18" />
+          <span>{{ uiCopy.actions.github }}</span>
+        </a>
       </div>
+    </article>
 
-      <HeroGlobe class="hero__globe" :place="hero.location" @route="onRoute" />
+    <!-- Now: the current employer, and the time it is there. -->
+    <article v-if="current" class="tile t-now rise" style="--i: 1">
+      <a class="t-now__role" :href="`#${jobAnchor(current)}`">
+        <span v-if="current.logo" class="logo t-now__logo">
+          <img :src="`/${current.logo}`" alt="" width="144" height="144" decoding="async">
+        </span>
+        <span class="t-now__text">
+          <span class="t-now__eyebrow"><span class="dot" aria-hidden="true" />{{ uiCopy.hero.currentlyAt }}</span>
+          <strong class="t-now__company">{{ current.company }}</strong>
+          <span class="t-now__since"><bdi>{{ current.position }}</bdi> · {{ since }}</span>
+        </span>
+      </a>
+      <FukuokaClock />
+    </article>
 
-      <!-- In the same grid as the name and the globe, so each screen size can
-           place the four facts where they fit: a row, a list or a side rail. -->
-      <dl v-if="highlights.length" class="facts hero__facts">
-        <div v-for="highlight in highlights" :key="highlight.label" class="fact">
-          <dt class="fact__label">{{ highlight.label }}</dt>
-          <dd class="fact__value">{{ highlight.value }}</dd>
-        </div>
-      </dl>
-    </div>
+    <!-- Three countries, as the stops of one line. Each stop leads to its role. -->
+    <article class="tile tile--c t-path rise" style="--i: 2">
+      <p class="fact">
+        <span class="num">{{ places.length }}</span>
+        <span class="fact__label">{{ bento.facts.countries }}</span>
+      </p>
+      <ol class="route">
+        <li v-for="(place, index) in places" :key="place.city" :class="{ 'is-here': place.current }" :style="{ '--n': index }">
+          <a :href="`#${place.anchor}`">
+            <b>{{ cityName(place.city) }}</b>
+            <span>{{ countryOf(place.location) }} · <bdi>{{ place.years }}</bdi></span>
+            <span><em>{{ place.employers.map(shortCompany).join(listComma) }}</em></span>
+          </a>
+        </li>
+      </ol>
+    </article>
 
-    <div class="container">
-      <div class="hero__rows">
-        <div v-if="employers.length" class="employers">
-          <p class="employers__label">{{ uiCopy.hero.workedWith }}</p>
-          <ul class="employers__list">
-            <li v-for="employer in employers" :key="employer.name" class="employers__item">
-              <span v-if="employer.logo" class="logo-tile">
-                <img :src="`/${employer.logo}`" alt="" width="32" height="32" loading="lazy">
-              </span>
-              {{ employer.name }}
-            </li>
-          </ul>
-        </div>
+    <article class="tile tile--c t-years rise" style="--i: 3">
+      <p class="t-years__label">
+        <span class="sr-only">{{ years }}&nbsp;</span>{{ bento.facts.years }}
+      </p>
+      <span class="num" aria-hidden="true">{{ years }}</span>
+    </article>
 
-        <!-- Shortcuts to the product write-ups further down the page. -->
-        <nav v-if="products.length" class="employers employers--products" :aria-label="uiCopy.hero.products">
-          <p class="employers__label" aria-hidden="true">{{ uiCopy.hero.products }}</p>
-          <ul class="employers__list employers__list--shortcuts">
-            <li v-for="product in products" :key="product.slug">
-              <a class="shortcut" :href="`#work-${product.slug}`" :style="product.accent ? { '--tint': product.accent } : undefined">
-                <img :src="product.icon" alt="" width="28" height="28" loading="lazy">
-                {{ product.title }}
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
+    <a v-if="certification" class="tile t-ocp rise" href="#education" style="--i: 4">
+      <img v-if="certification.image" :src="certification.image" alt="" width="216" height="216" decoding="async">
+      <p>{{ certification.name }}<span>{{ certification.issuer }} · {{ certification.date }}</span></p>
+    </a>
+
+    <!-- Six products, as a dock of their own icons. -->
+    <article v-if="products.length" class="tile t-dock rise" style="--i: 5">
+      <p class="fact">
+        <span class="num">{{ products.length }}</span>
+        <span class="fact__label">{{ bento.facts.products }}<span>{{ bento.facts.productsWhere }}</span></span>
+      </p>
+      <ul class="dock" :aria-label="uiCopy.hero.products">
+        <li v-for="product in products" :key="product.slug">
+          <a :href="`#work-${product.slug}`">
+            <span class="app" :class="`app--${product.slug}`">
+              <img :src="product.icon" alt="" width="192" height="192" decoding="async">
+            </span>
+            <bdi>{{ product.title }}</bdi>
+          </a>
+        </li>
+      </ul>
+      <a class="t-dock__go" href="#projects" :aria-label="bento.facts.seeWork">
+        <AppIcon name="arrow" :size="20" />
+      </a>
+    </article>
   </section>
 </template>
 
 <script setup lang="ts">
+import FukuokaClock from '~/components/hero/FukuokaClock.vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
-import HeroGlobe from '~/components/hero/HeroGlobe.vue'
-import type { Project } from '~/types/cv'
-import type { Place, PlaceCity } from '~/composables/usePlaces'
+import { jobAnchor } from '~/composables/usePlaces'
+import type { PlaceCity } from '~/composables/usePlaces'
+import { fill, getBentoCopy } from '~/data/bento'
+import { formatMonthYear } from '~/utils/cvFormat'
+import type { Experience, Project } from '~/types/cv'
 
-/* Opening screen: who, what, where, the globe of the three countries, the
- * four headline facts, the employers and shortcuts to the products, with the
- * CV download as the primary action. */
+/* The first screen: a home screen of widgets. Each fact of the résumé is a
+ * tile with one job. Everything shown comes from the résumé data; only the
+ * short labels beside the numbers are interface strings (data/bento.ts). */
 const { cvData, cvConfig, cvLink, uiCopy, activeLanguage } = useCvData()
-const places = usePlaces()
 const { trackFollowUpClick } = useAnalytics()
+const bento = computed(() => getBentoCopy(activeLanguage.value))
+const places = usePlaces()
+const cityName = (city: PlaceCity) => uiCopy.value.hero.cities[city]
 
 const hero = computed(() => cvData.value?.hero ?? null)
-const highlights = computed(() => cvData.value?.about.highlights ?? [])
-const social = computed(() => cvConfig.value?.social ?? { github: '', linkedin: '' })
 const email = computed(() => cvConfig.value?.contact.email ?? '')
-const currentEmployer = computed(() => cvData.value?.experience.find((entry) => !entry.endDate)?.company ?? '')
+const social = computed(() => cvConfig.value?.social ?? { github: '', linkedin: '' })
+
+/* The name on two lines: at the space, or after the middle dot of a
+ * katakana name. One heading, read as one name. */
+const nameLines = computed(() => (hero.value?.name ?? '').replace(/・/g, '・ ').split(/\s+/).filter(Boolean))
+
+const current = computed((): Experience | null => cvData.value?.experience.find((entry: Experience) => !entry.endDate) ?? null)
+const since = computed(() =>
+  current.value ? fill(bento.value.now.since, { date: formatMonthYear(current.value.startDate, activeLanguage.value) }) : '',
+)
+
+// Years of experience as the résumé states them (its first key figure).
+const years = computed(() => {
+  const stated = cvData.value?.about.highlights?.[0]?.value
+  return stated && /^\d+$/.test(stated) ? stated : String(cvData.value?.about.stats.yearsExperience ?? '')
+})
+
+const certification = computed(() => cvData.value?.certifications[0] ?? null)
 const products = computed(() =>
-  (cvData.value?.projects ?? [])
-    .filter((project: Project) => project.featured && project.slug && project.icon)
-    .map((project: Project) => ({ slug: project.slug, icon: project.icon, title: project.title, accent: project.accent })),
-)
-// "VERMEG for Banking and Insurance" reads as "VERMEG" beside a logo.
-const shortName = (company: string): string => company.split(' for ')[0]
-const employers = computed(() =>
-  (cvData.value?.experience ?? []).map((entry) => ({
-    name: shortName(entry.company),
-    logo: entry.logo,
-  })),
+  (cvData.value?.projects ?? []).filter((project: Project) => project.featured && project.slug && project.icon),
 )
 
-/* --- The departure line ---
- * While the globe replays the route, the line above the name shows the trip
- * so far: "Tunis / 2019–2024 / VERMEG", then Luxembourg, and when the route
- * lands on the current place it turns back into the real line. Every word of
- * it comes from the résumé data through `usePlaces()`.
- *
- * Latin text flips letter by letter. Arabic letters join and Japanese has no
- * letter rhythm to flip, so there whole words flip instead. */
-interface BoardCell {
-  text: string
-  /** Position along the line, for the stagger. */
-  index: number
+// "Tunis, Tunisia" → "Tunisia"; "福岡（日本）" → "日本"; a city state stays as written.
+const countryOf = (location: string) => {
+  const parts = location.split(/[,،、（(]/).map((part: string) => part.replace(/[）)]/g, '').trim()).filter(Boolean)
+  return parts[parts.length - 1] ?? location
 }
-interface BoardLine {
-  id: number
-  city: PlaceCity | null
-  parts: BoardCell[][]
-  leaving: boolean
-}
-const board = ref<BoardLine[] | null>(null)
-const flipsLetters = computed((): boolean => activeLanguage.value === 'en' || activeLanguage.value === 'fr')
-const RTL_LETTERS = /[\u0590-\u08ff]/
-let lineId = 0
-let boardTimer = 0
-
-const lineOf = (city: PlaceCity | null, texts: string[]): BoardLine => {
-  let index = 0
-  const parts = texts.map((text: string) => {
-    let pieces: string[]
-    if (flipsLetters.value) pieces = Array.from(text)
-    // A Latin name or a range of years inside Arabic stays one piece, in its own order.
-    else if (activeLanguage.value === 'ar' && !RTL_LETTERS.test(text)) pieces = [text]
-    else pieces = text.match(/\S+\s*/g) ?? [text]
-    return pieces.map((piece: string): BoardCell => ({ text: piece, index: index++ }))
-  })
-  lineId += 1
-  return { id: lineId, city, parts, leaving: false }
-}
-/* The same three parts as the real line above, in the same order. */
-const realLine = (): BoardLine =>
-  lineOf(
-    null,
-    [
-      hero.value?.title ?? '',
-      currentEmployer.value ? `${uiCopy.value.hero.currentlyAt} ${currentEmployer.value}` : '',
-      hero.value?.location ?? '',
-    ].filter(Boolean),
-  )
-const placeLine = (place: Place): BoardLine =>
-  lineOf(place.city, [
-    uiCopy.value.hero.cities[place.city],
-    place.years.replace(/\s*–\s*/g, '–'),
-    place.employers.map(shortName).join(' · '),
-  ])
-
-const clearBoard = () => {
-  window.clearTimeout(boardTimer)
-  board.value = null
-}
-const onRoute = (city: PlaceCity | null) => {
-  const place = places.value.find((item: Place) => item.city === city)
-  if (!place) {
-    clearBoard()
-    return
-  }
-  window.clearTimeout(boardTimer)
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (calm) {
-    // No flipping: the line swaps its text, and the last stop is the real line.
-    board.value = place.current ? null : [placeLine(place)]
-    return
-  }
-  const shown: BoardLine = board.value?.[board.value.length - 1] ?? realLine()
-  const next = place.current ? realLine() : placeLine(place)
-  board.value = [{ ...shown, leaving: true }, next]
-  if (!place.current) return
-  // Back on the current place: once the last letter has landed, the copy leaves.
-  const cells = next.parts.reduce((count: number, part: BoardCell[]) => count + part.length, 0)
-  boardTimer = window.setTimeout(clearBoard, cells * (flipsLetters.value ? 18 : 45) + 420)
-}
-// The copy is in one language: a switch mid-replay goes back to the real line.
-watch(activeLanguage, clearBoard)
-onBeforeUnmount(() => window.clearTimeout(boardTimer))
+// "VERMEG for Banking and Insurance" reads as "VERMEG" on a small tile.
+const shortCompany = (company: string) => company.split(' for ')[0]
+const listComma = computed(() => (activeLanguage.value === 'jp' ? '、' : activeLanguage.value === 'ar' ? '، ' : ', '))
 </script>

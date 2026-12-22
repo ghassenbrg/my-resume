@@ -1,0 +1,213 @@
+<template>
+  <header ref="barRef" class="bar no-print">
+    <a class="brand" href="#hero" :aria-label="`${name} — ${uiCopy.actions.backToTop}`" @click="onNav('hero')">
+      <span class="brand__mark" aria-hidden="true">{{ monogram }}</span>
+      <span class="brand__full">{{ name }}</span>
+      <span class="brand__short">{{ firstName }}</span>
+    </a>
+
+    <nav ref="linksRef" class="bar__links" :aria-label="uiCopy.a11y.primaryNav">
+      <span class="bar__glider" :style="gliderStyle" aria-hidden="true" />
+      <a
+        v-for="link in links"
+        :key="link.id"
+        class="bar__link"
+        :href="`#${link.id}`"
+        :aria-current="link.id === current ? 'true' : undefined"
+        @click="onNav(link.id)"
+      >{{ link.label }}</a>
+    </nav>
+
+    <div class="bar__tools">
+      <!-- Each language is an ordinary link to its own page; the click handler
+           swaps the content in place and keeps the section in view. -->
+      <nav class="lang" :aria-label="uiCopy.languageLabel">
+        <a
+          v-for="language in languages"
+          :key="language.code"
+          :href="language.href"
+          :hreflang="language.tag"
+          :lang="language.tag"
+          :title="language.name"
+          :aria-current="language.code === activeLanguage ? 'true' : undefined"
+          @click.prevent="selectLanguage(language.code)"
+        >{{ language.short }}</a>
+      </nav>
+      <button
+        ref="langButton"
+        class="lang-compact"
+        type="button"
+        :aria-label="languageButtonLabel"
+        :aria-expanded="menuOpen"
+        aria-controls="lang-menu"
+        @click="menuOpen = !menuOpen"
+      >
+        <AppIcon name="globe" :size="17" />
+        <span :lang="languageTag(activeLanguage)">{{ compactLabel }}</span>
+      </button>
+      <nav v-if="menuOpen" id="lang-menu" ref="menuRef" class="lang-menu" :aria-label="uiCopy.languageLabel">
+        <a
+          v-for="language in languages"
+          :key="language.code"
+          :href="language.href"
+          :hreflang="language.tag"
+          :lang="language.tag"
+          :aria-current="language.code === activeLanguage ? 'true' : undefined"
+          @click.prevent="selectLanguage(language.code)"
+        >
+          {{ language.name }}
+          <AppIcon v-if="language.code === activeLanguage" name="check" :size="18" :stroke-width="2.4" />
+        </a>
+      </nav>
+      <button class="round-btn theme-btn" type="button" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme($event)">
+        <AppIcon name="moon" :size="19" />
+        <AppIcon name="sun" :size="19" />
+      </button>
+      <a
+        class="btn btn--ink bar__cv"
+        :href="cvLink"
+        download
+        :aria-label="uiCopy.actions.downloadCV"
+        @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
+      >
+        <AppIcon name="download" :size="18" />
+        <bdi>{{ uiCopy.actions.downloadShort }}</bdi>
+      </a>
+    </div>
+  </header>
+</template>
+
+<script setup lang="ts">
+import AppIcon from '~/components/ui/AppIcon.vue'
+import { fill, getBentoCopy } from '~/data/bento'
+import { languageNativeLabels, languagePath, languageTag, languageVisuals } from '~/data/resume-ui'
+import type { AvailableLanguage } from '~/types/cv'
+
+/* The top bar: the name, the section links (on wide screens), the language
+ * switch, the theme button and the CV. On phones the languages move into a
+ * small menu and the section links into the tab bar. */
+const { cvData, cvLink, uiCopy, activeLanguage, availableLanguages, loadAvailableLanguages, setActiveLanguage } = useCvData()
+const { theme, toggleTheme } = useTheme()
+const { trackEvent, trackFollowUpClick } = useAnalytics()
+const { active } = useActiveSection()
+const bento = computed(() => getBentoCopy(activeLanguage.value))
+
+const name = computed(() => cvData.value?.hero.name ?? 'Ghassen Bargougui')
+// The first word of the name, in the page's own script, for narrow bars.
+const firstName = computed(() => name.value.split(/[\s・]/)[0] ?? name.value)
+// Initials always come from the Latin spelling.
+const monogram = computed(() =>
+  (cvData.value?.hero.latinName ?? cvData.value?.hero.name ?? 'Ghassen Bargougui')
+    .split(/\s+/)
+    .map((word: string) => word[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase(),
+)
+
+const links = computed(() =>
+  (['experience', 'projects', 'skills', 'education', 'contact'] as const).map((id) => ({ id, label: uiCopy.value.nav[id] })),
+)
+// The first screen and Profile have no link of their own.
+const current = computed(() => (links.value.some((link: { id: string }) => link.id === active.value) ? active.value : ''))
+
+// Japanese and Arabic show their own name; a two-letter Latin code would not be read as theirs.
+const OWN_SCRIPT: Record<string, string> = { jp: '日本語', ar: 'العربية' }
+const languages = computed(() =>
+  availableLanguages.value.map(({ code }: AvailableLanguage) => ({
+    code,
+    tag: languageTag(code),
+    href: languagePath(code),
+    name: languageNativeLabels[code] ?? code.toUpperCase(),
+    short: OWN_SCRIPT[code] ?? languageVisuals[code]?.shortLabel ?? code.toUpperCase(),
+  })),
+)
+const compactLabel = computed(() => OWN_SCRIPT[activeLanguage.value] ?? languageVisuals[activeLanguage.value]?.shortLabel ?? activeLanguage.value.toUpperCase())
+const languageButtonLabel = computed(() =>
+  fill(bento.value.bar.languageButton, { language: languageNativeLabels[activeLanguage.value] ?? activeLanguage.value }),
+)
+// Until the page is hydrated the server cannot know the theme: the neutral label is used.
+const mounted = ref(false)
+const themeLabel = computed(() =>
+  !mounted.value ? uiCopy.value.a11y.toggleTheme : theme.value === 'dark' ? bento.value.bar.toLight : bento.value.bar.toDark,
+)
+
+/* Swap the content, then put the language in the address bar so the page can
+ * be shared and reloaded in that language. The section in view is kept. */
+const menuOpen = ref(false)
+const langButton = ref<HTMLButtonElement | null>(null)
+const menuRef = ref<HTMLElement | null>(null)
+const barRef = ref<HTMLElement | null>(null)
+const selectLanguage = async (code: string) => {
+  const wasOpen = menuOpen.value
+  menuOpen.value = false
+  if (wasOpen) langButton.value?.focus()
+  if (code === activeLanguage.value) return
+  const hash = active.value === 'hero' ? '' : `#${active.value}`
+  await setActiveLanguage(code)
+  await navigateTo({ path: languagePath(code), hash }, { replace: true })
+}
+
+const onNav = (id: string) => {
+  // The browser scrolls to the anchor itself; focus follows for keyboard and screen-reader users.
+  active.value = id
+  trackEvent('navigation_click', { section: id })
+  void nextTick(() => document.getElementById(id)?.focus({ preventScroll: true }))
+}
+
+// ---------- The highlight that slides between the section links ----------
+const linksRef = ref<HTMLElement | null>(null)
+const glider = reactive({ x: 0, width: 0, shown: false })
+const gliderStyle = computed(() => ({
+  width: `${glider.width}px`,
+  transform: `translateX(${glider.x}px)`,
+  opacity: glider.shown ? 1 : 0,
+}))
+const placeGlider = () => {
+  const row = linksRef.value
+  const link = row?.querySelector<HTMLElement>('.bar__link[aria-current="true"]')
+  glider.shown = Boolean(link)
+  if (!row || !link) return
+  // offsetLeft is measured from the left edge in both directions; the glider
+  // is anchored at the start edge, which is the right one in Arabic.
+  const rtl = getComputedStyle(row).direction === 'rtl'
+  glider.x = rtl ? link.offsetLeft + link.offsetWidth - row.offsetWidth : link.offsetLeft
+  glider.width = link.offsetWidth
+}
+watch([current, activeLanguage], () => void nextTick(placeGlider))
+
+// ---------- The language menu on phones ----------
+const onKeydown = (event: KeyboardEvent) => {
+  if (menuOpen.value && event.key === 'Escape') {
+    menuOpen.value = false
+    langButton.value?.focus()
+  }
+}
+const onPointerDown = (event: PointerEvent) => {
+  const target = event.target as Node | null
+  if (menuOpen.value && target && !menuRef.value?.contains(target) && !langButton.value?.contains(target)) {
+    menuOpen.value = false
+  }
+}
+watch(menuOpen, async (open: boolean) => {
+  if (!open) return
+  await nextTick()
+  menuRef.value?.querySelector<HTMLElement>('a[aria-current="true"]')?.focus()
+})
+
+onMounted(() => {
+  mounted.value = true
+  void loadAvailableLanguages()
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', placeGlider, { passive: true })
+  document.addEventListener('pointerdown', onPointerDown)
+  void nextTick(placeGlider)
+  // Link widths change once the web fonts arrive.
+  void document.fonts?.ready.then(placeGlider)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', placeGlider)
+  document.removeEventListener('pointerdown', onPointerDown)
+})
+</script>

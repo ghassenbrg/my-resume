@@ -170,11 +170,14 @@ describe('initial HTML exposure', () => {
   })
 
   it('renders every outcome of every personal project in the markup', () => {
-    const card = readFileSync(resolve(process.cwd(), 'components/work/ProjectCard.vue'), 'utf8')
+    const card = readFileSync(resolve(process.cwd(), 'components/work/ProductTile.vue'), 'utf8')
     const section = readFileSync(resolve(process.cwd(), 'components/sections/ProjectsSection.vue'), 'utf8')
     expect(card).toContain('v-for="outcome in project.outcomes"')
-    expect(section).toMatch(/v-for="outcome in project\.outcomes"|<ProjectCard/)
+    expect(section).toMatch(/v-for="outcome in project\.outcomes"|<ProductTile/)
     expect(card).not.toMatch(/<details|outcomes\.slice/)
+    // No tag is chosen at run time either, and the section hides no outcome of its own.
+    expect(card).not.toMatch(/<component|v-show/)
+    expect(section).not.toMatch(/<details|<component|v-show|outcomes\.slice/)
   })
 })
 
@@ -239,7 +242,7 @@ describe('Arabic edition', () => {
     expect(arabic).not.toContain('\u0640')
   })
 
-  it('names the three places the way the interface copy does, so roles map to the globe', () => {
+  it('names the three places the way the interface copy does, so roles map to their place', () => {
     expect(datasets.ar.experience.map((entry) => entry.location)).toEqual([
       expect.stringContaining('فوكوكا'),
       expect.stringContaining('لوكسمبورغ'),

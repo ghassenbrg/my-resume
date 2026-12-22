@@ -5,6 +5,11 @@
 </template>
 
 <script setup lang="ts">
+import interUrl from '~/assets/fonts/inter-latin-trim-normal.woff2?url'
+import mplusUrl from '~/assets/fonts/mplus-rounded-1c-ja-bold.woff2?url'
+import rundeBoldUrl from '~/assets/fonts/open-runde-latin-bold.woff2?url'
+import rundeSemiboldUrl from '~/assets/fonts/open-runde-latin-semibold.woff2?url'
+import rubikUrl from '~/assets/fonts/rubik-arabic-bold.woff2?url'
 import { languageDirection, languagePath, languageTag } from '~/data/resume-ui'
 const { cvData, cvConfig, activeLanguage, availableLanguages, loadCvData, refreshMountedCvData } = useCvData()
 const route = useRoute()
@@ -136,14 +141,28 @@ useSeoMeta({
 
 const { theme } = useTheme()
 
+// The faces the first screen is set in are fetched with the page, so the name
+// is drawn in its real letters from the first paint.
+const fontPreloads = computed(() => {
+  const display = activeLanguage.value === 'jp' ? [mplusUrl] : activeLanguage.value === 'ar' ? [rubikUrl] : [rundeSemiboldUrl]
+  return [interUrl, rundeBoldUrl, ...display].map((href: string) => ({
+    rel: 'preload',
+    as: 'font',
+    type: 'font/woff2',
+    href,
+    crossorigin: 'anonymous' as const,
+  }))
+})
+
 useHead(() => ({
   htmlAttrs: {
     lang: htmlLang.value,
     dir: htmlDir.value,
   },
   // Colours the browser's own bars to match the page.
-  meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#0d0f13' : '#f5f3ee' }],
+  meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#0c0b15' : '#eeeef3' }],
   link: [
+    ...fontPreloads.value,
     { rel: 'canonical', href: canonicalUrl.value },
     ...availableLanguages.value.map(({ code }) => ({
       rel: 'alternate',

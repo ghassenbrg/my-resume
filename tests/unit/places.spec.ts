@@ -25,17 +25,13 @@ describe('places worked in', () => {
     expect(new Set(anchors[0]).size).toBe(anchors[0].length)
   })
 
-  it('ships a picture and a globe label for each place', () => {
+  it('names each place in every language, and gives each its colour on the timeline', () => {
+    const css = readFileSync(resolve(process.cwd(), 'assets/css/bento-experience.css'), 'utf8')
     for (const city of PLACE_CITIES) {
-      for (const size of [768, 1536]) {
-        expect(() => readFileSync(resolve(process.cwd(), `public/art/${city}-${size}.webp`))).not.toThrow()
-      }
       for (const language of ['en', 'fr', 'jp', 'ar']) {
         expect(getResumeUiCopy(language).hero.cities[city]).toBeTruthy()
       }
-    }
-    for (const poster of ['tall-light', 'tall-dark', 'wide-light', 'wide-dark']) {
-      expect(() => readFileSync(resolve(process.cwd(), `public/globe/poster-${poster}.webp`))).not.toThrow()
+      expect(css, city).toContain(`[data-place="${city}"]`)
     }
   })
 })

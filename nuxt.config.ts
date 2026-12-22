@@ -36,13 +36,13 @@ export default defineNuxtConfig({
       ],
     },
   },
-  // main.css is the design system; each fx-* file holds one group of set pieces.
+  // main.css is the design system; each bento-* file holds one area of the page.
   css: [
     '~/assets/css/main.css',
-    '~/assets/css/fx-hero.css',
-    '~/assets/css/fx-experience.css',
-    '~/assets/css/fx-work.css',
-    '~/assets/css/fx-voice.css',
+    '~/assets/css/bento-hero.css',
+    '~/assets/css/bento-experience.css',
+    '~/assets/css/bento-work.css',
+    '~/assets/css/bento-skills.css',
   ],
   typescript: {
     strict: true,

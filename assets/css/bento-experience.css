@@ -1,0 +1,633 @@
+/* Experience: the timeline drawn to scale, then every role in full.
+ * Ink and white, strict type. Colour only says which country. */
+
+/* ---------- Timeline ---------- */
+.t-time {
+  grid-column: 1 / -1;
+  padding: 24px 28px 20px;
+}
+.time__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.time__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--ink-2);
+  font: 500 13px/1.2 var(--text);
+}
+.time__legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.time__legend i,
+.time__readout i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--seg);
+}
+[data-place="tunis"],
+[data-tone^="tunis"] {
+  --seg: var(--sun);
+  --seg-ink: var(--tile-ink);
+}
+[data-tone="tunis-a"] {
+  --seg: var(--sun-soft);
+}
+[data-place="luxembourg"],
+[data-tone^="luxembourg"] {
+  --seg: var(--tang);
+  --seg-ink: var(--tile-ink);
+}
+[data-tone="luxembourg-a"] {
+  --seg: var(--tang-soft);
+}
+[data-place="fukuoka"],
+[data-tone^="fukuoka"] {
+  --seg: var(--brand);
+  --seg-ink: #fff;
+}
+[data-tone^="other"] {
+  --seg: var(--mint);
+  --seg-ink: var(--tile-ink);
+}
+.time__track {
+  display: flex;
+  gap: 4px;
+  height: 60px;
+  margin-top: 16px;
+  /* Time runs left to right in every language, like the years under it. */
+  direction: ltr;
+}
+.seg {
+  flex: var(--w) 0 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.seg a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--seg);
+  color: var(--seg-ink);
+  white-space: nowrap;
+  transition: transform 0.25s var(--spring), box-shadow 0.25s ease, filter 0.25s ease;
+}
+.seg:first-child a {
+  border-start-start-radius: 22px;
+  border-end-start-radius: 22px;
+}
+.seg:last-child a {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
+}
+.seg__co {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 15px/1.2 var(--round);
+  letter-spacing: -0.01em;
+}
+.seg__role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  line-height: 1.3;
+  opacity: 0.82;
+}
+/* A short role keeps its colour and drops the words that do not fit. */
+@container (max-width: 118px) {
+  .seg__role {
+    display: none;
+  }
+  .seg a {
+    padding: 0 9px;
+  }
+}
+@container (max-width: 62px) {
+  .seg__co {
+    display: none;
+  }
+}
+.seg.is-on a {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--seg) 80%, #000), inset 0 0 0 2px color-mix(in srgb, var(--seg-ink) 55%, transparent);
+}
+.time__track:hover .seg:not(.is-on) a {
+  filter: saturate(0.75) opacity(0.72);
+}
+.time__years {
+  position: relative;
+  height: 18px;
+  margin-top: 10px;
+  color: var(--ink-3);
+  font: 500 12.5px/1 var(--text);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.time__years span {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  padding-inline-start: 7px;
+}
+.time__years span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 1.5px;
+  height: 18px;
+  background: var(--hair);
+}
+.time__years .is-now {
+  left: auto;
+  right: 0;
+  padding: 0;
+  color: var(--brand);
+  font-weight: 600;
+}
+[data-theme="dark"] .time__years .is-now {
+  color: #8ea6ff;
+}
+.time__years .is-now::before {
+  display: none;
+}
+.time__readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--well);
+  transition: background-color 0.3s ease;
+}
+[data-theme="dark"] .time__readout {
+  background: rgba(255, 255, 255, 0.05);
+}
+.time__readout i {
+  width: 12px;
+  height: 12px;
+  transition: background-color 0.25s ease;
+}
+.time__what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-width: 0;
+  flex: 1;
+}
+.time__what strong {
+  font: 700 15.5px/1.3 var(--round);
+  letter-spacing: -0.01em;
+}
+.time__what > span {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.time__readout .icon {
+  color: var(--ink-2);
+  transition: transform var(--fast) var(--spring);
+}
+.time__readout:hover .icon {
+  transform: translateX(4px);
+}
+[dir="rtl"] .time__readout:hover .icon {
+  transform: scaleX(-1) translateX(4px);
+}
+
+/* ---------- Role ---------- */
+.role {
+  padding: 32px 32px 30px;
+  scroll-margin-top: 12px;
+  transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.35s ease, transform 0.35s var(--settle);
+}
+.role:focus {
+  outline: none;
+}
+.role--half {
+  grid-column: span 6;
+}
+.role--featured,
+.role--wide {
+  grid-column: 1 / -1;
+}
+/* Lit while its segment of the timeline is pointed at. */
+.role.is-hot {
+  box-shadow: var(--shadow-tile), 0 0 0 3px var(--brand);
+  transform: translateY(-2px);
+}
+.role.tile--contrast.is-hot {
+  box-shadow: var(--shadow-colour), 0 0 0 3px var(--brand-hi);
+}
+.role__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.company-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+.role__names {
+  min-width: 0;
+}
+.role__title {
+  font: 700 25px/1.12 var(--round);
+  letter-spacing: -0.025em;
+}
+.role__at {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.role__assignment {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.role__when {
+  margin-top: 18px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  background: var(--chip);
+  font-variant-numeric: tabular-nums;
+}
+.role__duration {
+  opacity: 0.72;
+  font-weight: 600;
+}
+.role__duration::before {
+  content: "·";
+  margin-inline-end: 8px;
+}
+.role__summary {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.role__tech {
+  margin-top: 18px;
+}
+/* The achievements, numbered by the stylesheet: the text is the whole item. */
+.role__list {
+  display: grid;
+  margin-top: 20px;
+  counter-reset: achievement;
+}
+.role__list li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.role__list li::before {
+  counter-increment: achievement;
+  content: counter(achievement, decimal-leading-zero);
+  padding-top: 1px;
+  color: var(--ink-3);
+  font: 700 12.5px/1.6 var(--round);
+  font-variant-numeric: tabular-nums;
+}
+.role__titles {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-in);
+  background: var(--well);
+}
+[data-theme="dark"] .role__titles {
+  background: rgba(255, 255, 255, 0.05);
+}
+.role__titles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+.role__titles b {
+  font: 600 14.5px/1.3 var(--round);
+}
+.role__titles span {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The current role: the contrast tile, text on one side, the record on the other. */
+.role--featured {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px 44px;
+  padding: 40px 40px 36px;
+}
+.role--featured .role__main {
+  display: flex;
+  flex-direction: column;
+}
+.role--featured .company-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+}
+.role--featured .role__title {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+}
+.role--featured .role__at {
+  margin-top: 5px;
+  color: var(--on-contrast-2);
+  font-size: 15.5px;
+}
+.role--featured .role__when {
+  align-self: flex-start;
+  margin-top: 22px;
+  background: var(--contrast-chip);
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+}
+.role--featured .role__summary {
+  margin-top: 20px;
+  font-size: 18.5px;
+  line-height: 1.5;
+}
+.role--featured .role__tech {
+  margin-top: auto;
+  padding-top: 24px;
+}
+.role--featured .role__list {
+  margin-top: 0;
+  align-content: start;
+}
+.role--featured .role__list li {
+  padding: 13px 0;
+  border-color: var(--contrast-hair);
+  color: var(--on-contrast-2);
+  font-size: 15px;
+}
+.role--featured .role__list li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.role--featured .role__list li::before {
+  color: var(--on-contrast-2);
+}
+
+/* A role with company projects: the role on the left, its record beside it,
+ * the projects across the bottom. */
+.role--wide {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 12px 44px;
+  padding: 36px 36px 32px;
+}
+.role--wide .role__list {
+  margin-top: 0;
+  align-content: start;
+}
+.role--wide .role__list li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.role__projects {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.mini__card {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 18px;
+  border-radius: var(--r-in);
+  background: var(--well);
+}
+[data-theme="dark"] .mini__card {
+  background: rgba(255, 255, 255, 0.05);
+}
+/* Five projects: two wide, then three. */
+.mini__card:nth-child(-n + 2):nth-last-child(n + 4) {
+  grid-column: span 3;
+}
+.mini__card h5 {
+  font: 700 16px/1.25 var(--round);
+  letter-spacing: -0.01em;
+}
+.mini__meta {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mini__outcomes {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mini__outcomes li {
+  position: relative;
+  padding-inline-start: 16px;
+}
+.mini__outcomes li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.mini__card .chips {
+  margin-top: auto;
+}
+.mini__card .chip {
+  background: var(--surface);
+  font-size: 12.5px;
+}
+[data-theme="dark"] .mini__card .chip {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Compact laptops and tablets ---------- */
+@media (max-width: 1239px) {
+  .role--featured,
+  .role--wide {
+    gap: 12px 32px;
+    padding: 32px 32px 30px;
+  }
+  .role--featured .role__title {
+    font-size: 30px;
+  }
+  .role--featured .role__summary {
+    font-size: 17px;
+  }
+}
+@media (max-width: 1023px) {
+  .role--featured,
+  .role--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .role--featured .role__list,
+  .role--wide .role__list {
+    margin-top: 12px;
+  }
+  .role--featured .role__tech {
+    margin-top: 0;
+    padding-top: 20px;
+  }
+  .role--half {
+    grid-column: span 6;
+  }
+  .mini__card,
+  .mini__card:nth-child(-n + 2):nth-last-child(n + 4) {
+    grid-column: span 3;
+  }
+  .mini__card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 860px) {
+  .exp > .role--half {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+  .t-time {
+    padding: 18px 16px 16px;
+  }
+  .time__head {
+    display: block;
+  }
+  .time__legend {
+    margin-top: 8px;
+    gap: 4px 14px;
+  }
+  .time__track {
+    height: 46px;
+    gap: 3px;
+    margin-top: 14px;
+  }
+  .seg a {
+    padding: 0 9px;
+    border-radius: 8px;
+  }
+  .seg:first-child a {
+    border-start-start-radius: 16px;
+    border-end-start-radius: 16px;
+  }
+  .seg:last-child a {
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+  }
+  .seg__co {
+    font-size: 13px;
+  }
+  .time__years .is-alt,
+  .time__years .is-late {
+    display: none;
+  }
+  .time__readout {
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+  .time__what {
+    display: grid;
+    gap: 2px;
+  }
+  .role,
+  .role--featured,
+  .role--wide {
+    padding: 22px 18px 20px;
+  }
+  .role__head {
+    gap: 14px;
+  }
+  .company-logo,
+  .role--featured .company-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+  }
+  .role__title,
+  .role--featured .role__title {
+    font-size: 22px;
+  }
+  .role--featured .role__title {
+    font-size: 24px;
+  }
+  .role__at,
+  .role--featured .role__at {
+    font-size: 14px;
+  }
+  .role__summary,
+  .role--featured .role__summary {
+    font-size: 15.5px;
+    margin-top: 16px;
+  }
+  .role--featured .role__when {
+    margin-top: 16px;
+  }
+  .role__list li,
+  .role--featured .role__list li {
+    grid-template-columns: 30px 1fr;
+    font-size: 14.5px;
+    padding: 12px 0;
+  }
+  /* Company projects become a row to swipe through: each card stays whole. */
+  .mini {
+    display: flex;
+    gap: 10px;
+    margin-inline: -18px;
+    padding: 2px 18px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 18px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .mini::-webkit-scrollbar {
+    display: none;
+  }
+  .mini__card,
+  .mini__card:nth-child(-n + 2):nth-last-child(n + 4),
+  .mini__card:last-child:nth-child(odd) {
+    flex: 0 0 min(82%, 320px);
+    scroll-snap-align: start;
+    padding: 18px 16px 16px;
+  }
+}
