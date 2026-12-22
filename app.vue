@@ -97,7 +97,8 @@ const structuredData = computed(() => {
       {
         '@type': 'Person',
         '@id': personId,
-        name: data.hero.name,
+        name: data.hero.latinName ?? data.hero.name,
+        ...(data.hero.latinName ? { alternateName: data.hero.name } : {}),
         url: `${siteUrl.value}/`,
         jobTitle: data.hero.title,
         description: data.hero.tagline,

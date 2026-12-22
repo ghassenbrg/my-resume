@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "Ghassen Bargougui | Application Engineer — Javaバックエンド・クラウド基盤",
+    "title": "ガッセン・バルグーギ（Ghassen Bargougui）| Application Engineer — Javaバックエンド・クラウド基盤",
     "description": "日本・福岡の楽天で働くApplication Engineer。銀行・保険・カード決済分野でJavaバックエンド開発に7年間携わり、API、クラウド移行、性能テストを手がけています。"
   },
   "hero": {
-    "name": "Ghassen Bargougui",
+    "name": "ガッセン・バルグーギ",
+    "latinName": "Ghassen Bargougui",
     "title": "Application Engineer",
     "headline": "Javaバックエンド・クラウド基盤開発",
     "location": "福岡（日本）",

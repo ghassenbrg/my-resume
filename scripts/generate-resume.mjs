@@ -112,6 +112,7 @@ const styles = `${fontFaces}
   body.fr { font-size: 8.5pt; }
   body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 8.6pt; line-height: 1.37; }
   .jp h1 { font-size: 20pt; letter-spacing: 0; }
+  h1 .latin { margin-inline-start: 6pt; font-size: 11pt; font-weight: 500; letter-spacing: 0; color: #454a54; unicode-bidi: isolate; }
   .jp h2 { font-size: 9pt; letter-spacing: 0.6px; }
   .jp h3 { font-size: 9.3pt; }
   .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title { font-weight: 700; }
@@ -128,7 +129,7 @@ const render = (lang, d) => {
   const content = selectPdfContent(d)
   const today = new Date()
   const asOf = lang === 'jp' ? `<div class="doc">${l.document}（${today.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}${l.asOf}）</div>` : ''
-  const header = `<header>${asOf}<h1>${escape(d.hero.name)}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
+  const header = `<header>${asOf}<h1>${escape(d.hero.name)}${d.hero.latinName ? ` <span class="latin" lang="en" dir="ltr">${escape(d.hero.latinName)}</span>` : ''}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
 
   const experience = content.experience.map(e => {
     // Title, employer and dates share one text run per official title: a
@@ -173,7 +174,7 @@ const render = (lang, d) => {
     <h2>${l.languages}</h2><div class="facts"><p>${languages}</p></div>`, lang)
 
   const keywords = content.skills.flatMap(s => s.names).join(', ')
-  return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
+  return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.latinName ?? d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.latinName ?? d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
 // The share image uses the site's own type and colours (assets/fonts) and the
@@ -201,7 +202,7 @@ const renderShareImage = (d) => {
     .globe img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
   </style></head><body><div class="glow"></div><div class="wrap"><div>
     <p class="kicker">${escape(d.hero.title.toUpperCase())} · ${escape(d.hero.location.toUpperCase())}</p>
-    <h1>${escape(d.hero.name).replace(' ', '<br>')}</h1>
+    <h1>${escape(d.hero.latinName ?? d.hero.name).replace(' ', '<br>')}</h1>
     <h2>${escape(d.hero.headline)}</h2>
     <p class="products"><b>PRODUCTS</b>${products}</p>
     <p class="site">${escape(displayUrl(config.meta.siteUrl))}</p>
@@ -244,7 +245,7 @@ try {
       outline: true,
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
-      footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:7.5px;color:#676c78;text-align:center">${escape(d.hero.name)} · ${escape(displayUrl(config.meta.siteUrl))} · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
+      footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:7.5px;color:#676c78;text-align:center">${escape(d.hero.latinName ?? d.hero.name)} · ${escape(displayUrl(config.meta.siteUrl))} · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
       margin: { top: '11mm', bottom: '12mm', left: '13mm', right: '13mm' },
     })
     const text = pdf.toString('latin1')

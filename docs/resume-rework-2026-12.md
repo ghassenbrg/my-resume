@@ -43,6 +43,8 @@ There is no portrait: the globe took its place.
 - `<bdi>` wraps titles, periods and dates that sit inside translated lines, so mixed Arabic and Latin text keeps its order.
 - Adding a language: add the data file, the interface copy, a label in `languageNativeLabels`, a locale in `LANGUAGE_LOCALES`, the PDF labels in `scripts/generate-resume.mjs`, the sitemap entry, and the language lists in the unit tests.
 
+- The name: `hero.name` is the name in the page's own script (`ガッセン・バルグーギ` on `/ja`, `غسان البرقوقي` on `/ar`) and `hero.latinName` keeps "Ghassen Bargougui". The page heading shows both (Latin small, under it); the page title carries both; structured data uses the Latin one as `name` and the other as `alternateName`; the PDF prints both in its heading and keeps the Latin one in the file's title, author and footer. English and French have no `latinName`.
+
 ## The idea: day job, night desk
 
 Scrolling the page is one day. The career travels east in daylight on paper white (Tunis, Luxembourg, Fukuoka); at "Selected work" the page turns to night and the lamp goes on over the workbench, because the products are built after hours. The humour comes from the products doing their own job on the page, and from plain backend wording (`200 OK`).

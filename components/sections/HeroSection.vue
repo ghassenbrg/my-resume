@@ -45,7 +45,7 @@
             </span>
           </p>
         </div>
-        <h1 id="hero-name" class="hero__name">{{ hero.name }}</h1>
+        <h1 id="hero-name" class="hero__name"><span class="hero__name-local">{{ hero.name }}</span> <span v-if="hero.latinName" class="hero__name-latin" lang="en" dir="ltr">{{ hero.latinName }}</span></h1>
         <p v-if="hero.headline" class="hero__headline">{{ hero.headline }}</p>
         <p v-if="hero.tagline" class="hero__tagline">{{ hero.tagline }}</p>
 

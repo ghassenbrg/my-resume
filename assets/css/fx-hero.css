@@ -604,3 +604,28 @@
     opacity: 1;
   }
 }
+
+/* ---------- The name in the page's own script ----------
+ * On /ja and /ar the heading is the name in katakana or Arabic letters; the
+ * Latin spelling sits under it, small, for search and for readers who know
+ * that one. */
+.hero__name-latin {
+  display: block;
+  margin-top: 0.7em;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 0.5rem + 0.6vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-variation-settings: normal;
+}
+/* Katakana is full width: ten letters need the room of seventeen Latin ones. */
+:lang(ja) .hero__name-local {
+  font-size: 0.74em;
+  letter-spacing: 0;
+}
+:lang(ar) .hero__name {
+  line-height: 1.2;
+}

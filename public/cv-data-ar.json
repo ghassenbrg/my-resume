@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "Ghassen Bargougui | Application Engineer — الواجهة الخلفية بلغة Java والمنصات السحابية",
+    "title": "غسان البرقوقي (Ghassen Bargougui) | Application Engineer — الواجهة الخلفية بلغة Java والمنصات السحابية",
     "description": "مهندس تطبيقات (Application Engineer) في Rakuten بمدينة فوكوكا في اليابان. سبع سنوات من العمل على الواجهة الخلفية بلغة Java في مجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات: واجهات API، والترحيل إلى السحابة، واختبار الأداء."
   },
   "hero": {
-    "name": "Ghassen Bargougui",
+    "name": "غسان البرقوقي",
+    "latinName": "Ghassen Bargougui",
     "title": "Application Engineer",
     "headline": "هندسة الواجهة الخلفية بلغة Java والمنصات السحابية",
     "location": "فوكوكا، اليابان",

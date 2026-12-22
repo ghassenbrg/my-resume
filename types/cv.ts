@@ -42,7 +42,10 @@ export interface PageMeta {
 }
 
 export interface Hero {
+  /** The name as written in the page language (katakana on /ja, Arabic on /ar). */
   name: string
+  /** The name in Latin letters, when `name` is in another script. Shown beside it and used for search engines and the PDF. */
+  latinName?: string
   /** Official employment title; never replaced by the functional headline. */
   title: string
   /** Functional descriptor of the work, shown next to the official title. */
