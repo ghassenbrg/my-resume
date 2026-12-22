@@ -19,29 +19,35 @@
         </div>
       </div>
 
-      <div v-if="places.length" class="places-block">
-        <h3 class="subhead">{{ uiCopy.sections.placesTitle }}</h3>
-        <ol class="places">
-          <li v-for="(place, index) in places" :key="place.city" class="place reveal" :data-place="place.city">
-            <a class="place__link" :href="`#${place.anchor}`">
-              <span class="place__art" data-fx="tilt">
-                <img
-                  :src="`/art/${place.city}-768.webp`"
-                  :srcset="`/art/${place.city}-768.webp 768w, /art/${place.city}-1536.webp 1536w`"
-                  sizes="(max-width: 760px) 78vw, 380px"
-                  alt=""
-                  width="768"
-                  height="512"
-                  loading="lazy"
-                  decoding="async"
-                >
+      <!-- The three places as one route: a small picture per stop, joined in the
+           places' colours, each linking to the role there. The pictures ride
+           along at full size in the Experience section. -->
+      <div v-if="places.length" class="places-block route-block reveal">
+        <div class="route-block__head">
+          <h3 class="subhead">{{ uiCopy.sections.placesTitle }}</h3>
+          <p class="route-block__sum">{{ routeSummary }}</p>
+        </div>
+        <ol class="route">
+          <li
+            v-for="(place, index) in places"
+            :key="place.city"
+            class="route__stop"
+            :class="{ 'is-current': place.current }"
+            :data-place="place.city"
+            :style="{ '--i': index }"
+          >
+            <a class="route__link" :href="`#${place.anchor}`">
+              <span class="route__crop">
+                <img :src="`/art/${place.city}-768.webp`" alt="" width="768" height="512" loading="lazy" decoding="async">
               </span>
-              <span class="place__caption">
-                <span class="mono place__index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-                <span class="place__name">{{ place.location }}</span>
-                <span class="mono">{{ place.years }}</span>
+              <span class="route__text">
+                <span class="route__name">
+                  <span class="route__index" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+                  {{ place.location }}
+                </span>
+                <span class="route__years">{{ place.years }}</span>
+                <span class="route__employers">{{ place.employers.join(' · ') }}</span>
               </span>
-              <span class="place__employers">{{ place.employers.join(' · ') }}</span>
             </a>
           </li>
         </ol>
@@ -52,11 +58,22 @@
 
 <script setup lang="ts">
 import SectionHead from '~/components/ui/SectionHead.vue'
+import type { Place } from '~/composables/usePlaces'
+import { fillFx, getExperienceFxCopy } from '~/data/fx/experience'
 
 /* Profile: three paragraphs, the four areas of work with their keywords, and
- * the three places worked in, each with an illustration that links to the
- * role there. The pictures are decoration; the captions are data. */
-const { cvData, uiCopy } = useCvData()
+ * the three places worked in as a route, each stop linking to the role there.
+ * The pictures are decoration; the captions are data. */
+const { cvData, uiCopy, activeLanguage } = useCvData()
 const about = computed(() => cvData.value?.about ?? null)
 const places = usePlaces()
+
+// "3 cities · 4 employers · since 2019", counted from the same entries.
+const routeSummary = computed(() =>
+  fillFx(getExperienceFxCopy(activeLanguage.value).routeSummary, {
+    cities: places.value.length,
+    employers: new Set(places.value.flatMap((place: Place) => place.employers)).size,
+    year: places.value.map((place: Place) => place.years.slice(0, 4)).sort()[0] ?? '',
+  }),
+)
 </script>

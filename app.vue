@@ -5,6 +5,7 @@
 </template>
 
 <script setup lang="ts">
+import { languageDirection, languagePath, languageTag } from '~/data/resume-ui'
 const { cvData, cvConfig, activeLanguage, availableLanguages, loadCvData, refreshMountedCvData } = useCvData()
 const route = useRoute()
 if (!route.matched.length) {
@@ -33,7 +34,9 @@ const seoDescription = computed(() =>
 )
 
 // Document language for SEO / accessibility (jp dataset maps to the ja tag).
-const htmlLang = computed(() => (activeLanguage.value === 'jp' ? 'ja' : activeLanguage.value))
+const htmlLang = computed(() => languageTag(activeLanguage.value))
+// Arabic is laid out right to left; the stylesheet uses start/end, so it mirrors from this.
+const htmlDir = computed(() => languageDirection(activeLanguage.value))
 
 // Site metadata lives in the shared cv-config.json (with SSR-safe fallbacks).
 const siteUrl = computed(() => {
@@ -44,7 +47,6 @@ const siteUrl = computed(() => {
     return 'https://ghassen.io'
   }
 })
-const languagePath = (code: string) => code === 'en' ? '/' : `/${code === 'jp' ? 'ja' : code}`
 const canonicalUrl = computed(() => new URL(languagePath(activeLanguage.value), siteUrl.value).href)
 const ogImage = computed(() => {
   try {
@@ -122,7 +124,7 @@ useSeoMeta({
   ogTitle: () => seoTitle.value,
   ogDescription: () => seoDescription.value,
   ogType: 'website',
-  ogLocale: () => ({ en: 'en_US', fr: 'fr_FR', jp: 'ja_JP' })[activeLanguage.value] ?? htmlLang.value,
+  ogLocale: () => ({ en: 'en_US', fr: 'fr_FR', jp: 'ja_JP', ar: 'ar_AR' })[activeLanguage.value] ?? htmlLang.value,
   ogImage: () => ogImage.value,
   ogUrl: () => canonicalUrl.value,
   twitterCard: 'summary_large_image',
@@ -136,6 +138,7 @@ const { theme } = useTheme()
 useHead(() => ({
   htmlAttrs: {
     lang: htmlLang.value,
+    dir: htmlDir.value,
   },
   // Colours the browser's own bars to match the page.
   meta: [{ name: 'theme-color', content: theme.value === 'dark' ? '#0d0f13' : '#f5f3ee' }],
@@ -143,7 +146,7 @@ useHead(() => ({
     { rel: 'canonical', href: canonicalUrl.value },
     ...availableLanguages.value.map(({ code }) => ({
       rel: 'alternate',
-      hreflang: code === 'jp' ? 'ja' : code,
+      hreflang: languageTag(code),
       href: new URL(languagePath(code), siteUrl.value).href,
     })),
     { rel: 'alternate', hreflang: 'x-default', href: `${siteUrl.value}/` },

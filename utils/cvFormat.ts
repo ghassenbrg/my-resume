@@ -42,7 +42,7 @@ export const tileGradient = (
 }
 
 /* Resume language code → BCP 47 locale for date formatting ('jp' is our alias for Japanese). */
-const DATE_LOCALES: Record<string, string> = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ja: 'ja-JP' }
+const DATE_LOCALES: Record<string, string> = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ja: 'ja-JP', ar: 'ar-u-nu-latn' }
 
 export const formatMonthYear = (iso: string, language = 'en'): string => {
   const date = new Date(`${iso}T00:00:00`)
@@ -79,11 +79,25 @@ const DEFAULT_DURATION_UNITS: DurationUnits = {
 
 /* Human duration between two ISO dates (open-ended = until reference date).
  * Unit labels are localizable so fr/ja cards don't show English "yrs/mos". */
+/* Arabic counts take a different noun form for 1, 2, 3–10 and 11+, and the
+ * forms for 1 and 2 carry no digit. "{n}" is the number. */
+const ARABIC_DURATION = {
+  years: { one: 'سنة', two: 'سنتان', few: '{n} سنوات', other: '{n} سنة' },
+  months: { one: 'شهر', two: 'شهران', few: '{n} أشهر', other: '{n} شهرا' },
+} as const
+
+const arabicCount = (count: number, forms: { one: string; two: string; few: string; other: string }) => {
+  const form = count === 1 ? forms.one : count === 2 ? forms.two : count <= 10 ? forms.few : forms.other
+
+  return form.replace('{n}', String(count))
+}
+
 export const formatDuration = (
   start: string,
   end: string | undefined,
   units: DurationUnits = DEFAULT_DURATION_UNITS,
   referenceDate = new Date(),
+  language = 'en',
 ): string => {
   const startDate = new Date(`${start}T00:00:00`)
   const endDate = end ? new Date(`${end}T00:00:00`) : referenceDate
@@ -100,6 +114,13 @@ export const formatDuration = (
   const years = Math.floor(months / 12)
   const remainingMonths = months % 12
   const parts: string[] = []
+
+  if (language === 'ar') {
+    return [
+      years ? arabicCount(years, ARABIC_DURATION.years) : '',
+      remainingMonths ? arabicCount(remainingMonths, ARABIC_DURATION.months) : '',
+    ].filter(Boolean).join(' و')
+  }
 
   if (years) {
     parts.push(`${years} ${years > 1 ? units.years : units.year}`)

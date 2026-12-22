@@ -21,13 +21,26 @@ const labels = {
   en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education', certifications: 'Certifications', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
   fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation', certifications: 'Certifications', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', cv: 'CV' },
   jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴', certifications: '資格', languages: '語学', present: '現在', companyProjects: '主な業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', cv: '職務経歴書', document: '職務経歴書', asOf: '現在' },
+  ar: { summary: 'الملخص المهني', experience: 'الخبرة المهنية', projects: 'المشاريع الشخصية', skills: 'المهارات التقنية', education: 'التعليم', certifications: 'الشهادات', languages: 'اللغات', present: 'حتى الآن', companyProjects: 'مشاريع مختارة داخل الشركة', technologies: 'التقنيات', more: 'مشاريع شخصية أخرى', verify: 'Oracle CertView', cv: 'السيرة الذاتية' },
 }
-const locale = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP' }
+// Arabic keeps Western digits and the Gregorian month names used across the Arab world.
+const locale = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ar: 'ar-u-nu-latn' }
+const htmlLang = lang => lang === 'jp' ? 'ja' : lang
+const htmlDir = lang => lang === 'ar' ? 'rtl' : 'ltr'
 const month = (iso, lang) => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale[lang], { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const range = (start, end, lang) => `${month(start, lang)} - ${end ? month(end, lang) : labels[lang].present}`
 const link = (url) => `<a href="${escape(url)}">${escape(displayUrl(url))}</a>`
 const bullets = items => items.length ? `<ul>${items.map(x => `<li>${escape(x)}</li>`).join('')}</ul>` : ''
+// Lists of tool names. In Arabic they stay one left-to-right run with Latin
+// commas: a direction mark between the names makes text extractors split and
+// reorder the list, which is the line keyword screens read.
 const sep = lang => lang === 'jp' ? '、' : ', '
+// Lists inside a sentence (languages, institution and place).
+const proseSep = lang => ({ jp: '、', ar: '، ' })[lang] ?? ', '
+// Phone and e-mail form one left-to-right run. In the Arabic CV they also get a
+// line of their own: on a line that holds Arabic words, some extractors read
+// the digit groups of the phone number in reverse order.
+const ltr = html => `<span dir="ltr">${html}</span>`
 // Label punctuation: French takes a (non-breaking) space before the colon.
 const colon = lang => ({ fr: '\u00a0: ', jp: '：' })[lang] ?? ': '
 const paren = (value, lang) => lang === 'jp' ? `（${value}）` : ` (${value})`
@@ -49,8 +62,12 @@ const fontFaces = `
   @font-face { font-family: 'CV Inter'; font-weight: 600; src: url('${fontsDir}/Inter-SemiBold-Latin.woff2') format('woff2'); }
   @font-face { font-family: 'CV Inter'; font-weight: 700; src: url('${fontsDir}/Inter-Bold-Latin.woff2') format('woff2'); }
   @font-face { font-family: 'CV Noto Sans JP'; font-weight: 400; src: url('${fontsDir}/NotoSansJP-Regular-JIS.woff2') format('woff2'); }
-  @font-face { font-family: 'CV Noto Sans JP'; font-weight: 700; src: url('${fontsDir}/NotoSansJP-Bold-JIS.woff2') format('woff2'); }`
-const requiredFonts = { en: ['CV Inter', 3], fr: ['CV Inter', 3], jp: ['CV Noto Sans JP', 2] }
+  @font-face { font-family: 'CV Noto Sans JP'; font-weight: 700; src: url('${fontsDir}/NotoSansJP-Bold-JIS.woff2') format('woff2'); }
+  @font-face { font-family: 'CV Arabic'; font-weight: 400; src: local('Geeza Pro'), local('GeezaPro'), local('Noto Sans Arabic'), local('NotoSansArabic-Regular'); }
+  @font-face { font-family: 'CV Arabic'; font-weight: 700; src: local('Geeza Pro Bold'), local('GeezaPro-Bold'), local('Noto Sans Arabic Bold'), local('NotoSansArabic-Bold'); }`
+// Arabic: no Arabic face is bundled; the letters come from one installed on
+// this machine (see scripts/fonts/README.md) and Latin names stay in Inter.
+const requiredFonts = { en: [['CV Inter', 3]], fr: [['CV Inter', 3]], jp: [['CV Noto Sans JP', 2]], ar: [['CV Inter', 2], ['CV Arabic', 2]] }
 
 const styles = `${fontFaces}
   * { box-sizing: border-box; }
@@ -77,7 +94,7 @@ const styles = `${fontFaces}
   article:last-child { margin-bottom: 0; }
   p { margin-top: 2.5px; }
   article > h3 + p { margin-top: 2px; }
-  ul { margin: 2.5px 0 0; padding-left: 13px; }
+  ul { margin: 2.5px 0 0; padding-inline-start: 13px; }
   li { margin-bottom: 1px; break-inside: avoid; }
   li::marker { color: #0f6a5d; }
   .sub { margin-top: 4px; font-weight: 600; break-after: avoid; }
@@ -97,14 +114,21 @@ const styles = `${fontFaces}
   .jp h1 { font-size: 20pt; letter-spacing: 0; }
   .jp h2 { font-size: 9pt; letter-spacing: 0.6px; }
   .jp h3 { font-size: 9.3pt; }
-  .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title { font-weight: 700; }`
+  .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title { font-weight: 700; }
+
+  /* Arabic: right to left, no letter spacing (it breaks the joins), bold instead of semibold. */
+  body.ar { font-family: 'CV Inter', 'CV Arabic', sans-serif; font-size: 8.9pt; line-height: 1.5; }
+  .ar h2 { font-size: 9.6pt; letter-spacing: 0; }
+  .ar h3 { font-size: 9.6pt; }
+  .ar .org b, .ar .sub, .ar .small b, .ar .skills b, .ar .facts b, .ar .title { font-weight: 700; }
+  .ar li { margin-bottom: 0.5px; }`
 
 const render = (lang, d) => {
   const l = labels[lang]
   const content = selectPdfContent(d)
   const today = new Date()
   const asOf = lang === 'jp' ? `<div class="doc">${l.document}（${today.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}${l.asOf}）</div>` : ''
-  const header = `<header>${asOf}<h1>${escape(d.hero.name)}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)} · ${escape(config.contact.phone)} · ${`<a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
+  const header = `<header>${asOf}<h1>${escape(d.hero.name)}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
 
   const experience = content.experience.map(e => {
     // Title, employer and dates share one text run per official title: a
@@ -132,9 +156,9 @@ const render = (lang, d) => {
     ? `<p class="small"><b>${l.more}${colon(lang)}</b>${content.otherProjects.map(p => `${escape(p.title)}${paren([escape((p.technologies ?? []).join(sep(lang))), ...[p.link, p.repo].filter(Boolean).map(link)].filter(Boolean).join(' · '), lang)}`).join(sep(lang))}</p>`
     : ''
 
-  const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${sep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
+  const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${proseSep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
   const certifications = d.certifications.map(c => `<p><b>${escape(c.name)}</b> · ${escape(c.issuer)} · ${when(c.date)}${c.link ? ` · ${l.verify}${colon(lang)}${link(c.link)}` : ''}</p>`).join('')
-  const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(sep(lang))
+  const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(proseSep(lang))
 
   // Skills come before the experience: recruiters and keyword screens read
   // the first third of page one most closely. Education, certifications and
@@ -149,7 +173,7 @@ const render = (lang, d) => {
     <h2>${l.languages}</h2><div class="facts"><p>${languages}</p></div>`, lang)
 
   const keywords = content.skills.flatMap(s => s.names).join(', ')
-  return `<!doctype html><html lang="${lang === 'jp' ? 'ja' : lang}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
+  return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
 }
 
 // The share image uses the site's own type and colours (assets/fonts) and the
@@ -197,7 +221,7 @@ const launch = async () => {
 const browser = await launch()
 await mkdir('output/pdf', { recursive: true })
 try {
-  for (const lang of ['en', 'fr', 'jp']) {
+  for (const lang of ['en', 'fr', 'jp', 'ar']) {
     const d = JSON.parse(await readFile(`public/cv-data-${lang}.json`, 'utf8'))
     const html = render(lang, d)
     // Load from a file URL so the bundled font files resolve.
@@ -206,9 +230,10 @@ try {
     const page = await browser.newPage()
     await page.goto(pathToFileURL(htmlPath).href)
     await page.evaluate(() => document.fonts.ready)
-    const [family, expected] = requiredFonts[lang]
-    const loaded = await page.evaluate(name => [...document.fonts].filter(f => f.family.includes(name) && f.status === 'loaded').length, family)
-    if (loaded < expected) throw new Error(`${lang} CV fonts did not load (scripts/fonts): ${loaded} of ${expected} ${family} faces.`)
+    for (const [family, expected] of requiredFonts[lang]) {
+      const loaded = await page.evaluate(name => [...document.fonts].filter(f => f.family.includes(name) && f.status === 'loaded').length, family)
+      if (loaded < expected) throw new Error(`${lang} CV fonts did not load (scripts/fonts): ${loaded} of ${expected} ${family} faces.`)
+    }
     const filename = `CV_Ghassen_Bargougui-${lang}.pdf`
     const pdf = await page.pdf({
       path: `public/${filename}`,

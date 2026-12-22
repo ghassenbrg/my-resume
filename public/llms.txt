@@ -12,6 +12,7 @@ This is the personal résumé site of Ghassen Bargougui, Application Engineer at
 - [Web résumé, English](https://ghassen.io/): with screenshots of the personal projects
 - [Web résumé, French](https://ghassen.io/fr)
 - [Web résumé, Japanese](https://ghassen.io/ja)
+- [Web résumé, Arabic](https://ghassen.io/ar)
 
 ## Personal projects
 
@@ -32,3 +33,4 @@ This is the personal résumé site of Ghassen Bargougui, Application Engineer at
 
 - [Résumé as PDF, French](https://ghassen.io/CV_Ghassen_Bargougui-fr.pdf)
 - [Résumé as PDF, Japanese](https://ghassen.io/CV_Ghassen_Bargougui-jp.pdf)
+- [Résumé as PDF, Arabic](https://ghassen.io/CV_Ghassen_Bargougui-ar.pdf)

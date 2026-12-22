@@ -55,6 +55,7 @@ This is the personal résumé site of ${data.hero.name}, ${data.hero.title}${cur
 - [Web résumé, English](${site}/): with screenshots of the personal projects
 - [Web résumé, French](${site}/fr)
 - [Web résumé, Japanese](${site}/ja)
+- [Web résumé, Arabic](${site}/ar)
 
 ## Personal projects
 
@@ -70,6 +71,7 @@ ${featured(data).map((project) => `- [${project.title}](${project.link ?? projec
 
 - [Résumé as PDF, French](${pdfUrl(config, 'fr')})
 - [Résumé as PDF, Japanese](${pdfUrl(config, 'jp')})
+- [Résumé as PDF, Arabic](${pdfUrl(config, 'ar')})
 `
 }
 
@@ -88,7 +90,7 @@ export const renderLlmsFullTxt = (data, config) => {
       `LinkedIn: ${config.social.linkedin}`,
       `GitHub: ${config.social.github}`,
       `Résumé (PDF): ${pdfUrl(config, 'en')}`,
-      `Also in French (${site}/fr) and Japanese (${site}/ja)`,
+      `Also in French (${site}/fr), Japanese (${site}/ja) and Arabic (${site}/ar)`,
       ...(config.meta.lastUpdated ? [`Last updated: ${config.meta.lastUpdated}`] : []),
     ]),
     '',

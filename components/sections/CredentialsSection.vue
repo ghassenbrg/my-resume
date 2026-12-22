@@ -19,7 +19,7 @@
           <ul>
             <li v-for="cert in cvData.certifications" :key="cert.name" class="cert">
               <img v-if="cert.image" class="cert__badge" :src="cert.image" alt="" width="72" height="72" loading="lazy">
-              <div class="cred" style="padding: 0; border: 0">
+              <div class="cred cred--bare">
                 <h4 class="cred__title">{{ cert.name }}</h4>
                 <p class="cred__meta">{{ cert.issuer }} · {{ cert.date }}</p>
                 <p v-if="cert.link">
@@ -41,7 +41,7 @@
 
         <div class="credentials__col reveal">
           <h3 class="subhead">{{ uiCopy.sections.languagesTitle }}</h3>
-          <ul>
+          <ul class="lang-list">
             <li v-for="language in cvData.languages" :key="language.language" class="lang-row">
               <span class="lang-row__name">{{ language.language }}</span>
               <span class="lang-row__level">

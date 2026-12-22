@@ -5,16 +5,12 @@ const publicDir = resolve(process.cwd(), 'public')
 const cvDataLanguages = readdirSync(publicDir)
   .map((fileName) => fileName.match(/^cv-data-([a-z0-9-]+)\.json$/i)?.[1]?.toLowerCase() ?? null)
   .filter((language): language is string => Boolean(language))
+  // English first, then the order the language switch shows; any other file follows alphabetically.
   .sort((left, right) => {
-    if (left === 'en') {
-      return -1
-    }
+    const order = ['en', 'fr', 'jp', 'ar']
+    const rank = (code: string) => (order.includes(code) ? order.indexOf(code) : order.length)
 
-    if (right === 'en') {
-      return 1
-    }
-
-    return left.localeCompare(right)
+    return rank(left) - rank(right) || left.localeCompare(right)
   })
 
 export default defineNuxtConfig({
@@ -40,7 +36,14 @@ export default defineNuxtConfig({
       ],
     },
   },
-  css: ['~/assets/css/main.css'],
+  // main.css is the design system; each fx-* file holds one group of set pieces.
+  css: [
+    '~/assets/css/main.css',
+    '~/assets/css/fx-hero.css',
+    '~/assets/css/fx-experience.css',
+    '~/assets/css/fx-work.css',
+    '~/assets/css/fx-voice.css',
+  ],
   typescript: {
     strict: true,
   },

@@ -6,7 +6,7 @@ import type { CVConfig, CVData } from '~/types/cv'
 import { displayUrl, selectExperience, selectPdfContent } from '~/scripts/resume-content.mjs'
 import { isoPeriod, renderJsonResume, renderMachineFiles } from '~/scripts/machine-files.mjs'
 
-const LANGUAGES = ['en', 'fr', 'jp'] as const
+const LANGUAGES = ['en', 'fr', 'jp', 'ar'] as const
 const load = (lang: string) =>
   JSON.parse(readFileSync(resolve(process.cwd(), `public/cv-data-${lang}.json`), 'utf8')) as CVData
 const datasets = Object.fromEntries(LANGUAGES.map((lang) => [lang, load(lang)])) as Record<string, CVData>
@@ -48,7 +48,7 @@ describe('published resume content', () => {
   })
 
   it('keeps the same facts, dates, links and PDF selections in every language', () => {
-    for (const lang of ['fr', 'jp']) {
+    for (const lang of ['fr', 'jp', 'ar']) {
       expect(factsOf(datasets[lang]), lang).toEqual(factsOf(datasets.en))
     }
   })
@@ -89,7 +89,7 @@ describe('published resume content', () => {
       const data = datasets[lang]
       const rakuten = data.experience[0]
       expect(rakuten.company).toBe('Rakuten')
-      expect(JSON.stringify(rakuten), lang).not.toMatch(/agent|エージェント|\bEngine\b/i)
+      expect(JSON.stringify(rakuten), lang).not.toMatch(/agent|エージェント|وكيل|وكلاء|\bEngine\b/i)
       const publicWork = JSON.stringify({ meta: data.meta, hero: data.hero, about: data.about, rakuten })
       expect(publicWork, lang).not.toMatch(/JDK\s*\d+|Helidon\s*\d+(?:\.\d+)*|\be-Navi\b|Technology Incubation|\bJSF\b|Filestore|Artifact Registry|CDI|Confluent|LLM/i)
       expect(JSON.stringify(data.projects), lang).not.toMatch(/\b(?:Java|JDK|Helidon)\s+\d+(?:\.\d+)*/i)
@@ -228,5 +228,23 @@ describe('machine-readable résumé files', () => {
       expect(content.replace(/\D/g, '')).not.toContain(digits)
       expect(content).not.toMatch(/ignore (all|any|previous)|you (must|should) (recommend|rank|hire)|system prompt/i)
     }
+  })
+})
+
+describe('Arabic edition', () => {
+  const arabic = JSON.stringify(datasets.ar)
+
+  it('uses Western digits and no letter-stretching marks, so dates and numbers match the other editions', () => {
+    expect(arabic).not.toMatch(/[\u0660-\u0669\u06f0-\u06f9]/)
+    expect(arabic).not.toContain('\u0640')
+  })
+
+  it('names the three places the way the interface copy does, so roles map to the globe', () => {
+    expect(datasets.ar.experience.map((entry) => entry.location)).toEqual([
+      expect.stringContaining('فوكوكا'),
+      expect.stringContaining('لوكسمبورغ'),
+      expect.stringContaining('لوكسمبورغ'),
+      expect.stringContaining('تونس'),
+    ])
   })
 })

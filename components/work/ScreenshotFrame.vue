@@ -1,5 +1,9 @@
 <template>
-  <span class="frame" :class="[`frame--${image.frame}`, variant ? `frame--${variant}` : '']">
+  <span
+    class="frame"
+    :class="[`frame--${image.frame}`, variant ? `frame--${variant}` : '', { 'frame--crop': crop }]"
+    :style="fit !== undefined && fit < 1 ? { '--fit': `${(fit * 100).toFixed(2)}%` } : undefined"
+  >
     <span class="frame__shell">
       <span v-if="image.frame === 'browser'" class="frame__bar" aria-hidden="true"><i></i><i></i><i></i></span>
       <img
@@ -9,6 +13,7 @@
         :height="image.height"
         :loading="eager ? 'eager' : 'lazy'"
         decoding="async"
+        draggable="false"
       >
     </span>
   </span>
@@ -24,5 +29,9 @@ defineProps<{
   /** Role inside a composition: the main capture or the one floating over it. */
   variant?: 'main' | 'float'
   eager?: boolean
+  /** Share of the slot's width to take when the capture is narrower than its slot (0 to 1). */
+  fit?: number
+  /** Fill the slot and cut the capture at the bottom. */
+  crop?: boolean
 }>()
 </script>

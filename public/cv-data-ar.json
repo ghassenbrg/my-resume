@@ -1,0 +1,1081 @@
+{
+  "meta": {
+    "title": "Ghassen Bargougui | Application Engineer — الواجهة الخلفية بلغة Java والمنصات السحابية",
+    "description": "مهندس تطبيقات (Application Engineer) في Rakuten بمدينة فوكوكا في اليابان. سبع سنوات من العمل على الواجهة الخلفية بلغة Java في مجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات: واجهات API، والترحيل إلى السحابة، واختبار الأداء."
+  },
+  "hero": {
+    "name": "Ghassen Bargougui",
+    "title": "Application Engineer",
+    "headline": "هندسة الواجهة الخلفية بلغة Java والمنصات السحابية",
+    "location": "فوكوكا، اليابان",
+    "tagline": "أبني خدمات الواجهة الخلفية بلغة Java وأحدّثها لمجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات. في Rakuten، أساهم في نقل الأنظمة المالية إلى السحابة: أصمم عمليات النشر، وأجري عليها اختبارات الحمل، وأجعل تتبع مشكلات بيئة الإنتاج أسهل.",
+    "phone": "+81 70 8502 9039"
+  },
+  "about": {
+    "paragraphs": [
+      "أنا مهندس تطبيقات (Application Engineer) لدي سبع سنوات من الخبرة في تطوير الواجهة الخلفية بلغة Java والتطوير الشامل (Full-Stack) في تونس ولوكسمبورغ واليابان. يشمل عملي مجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات، من فهم متطلبات العمل وتصميم واجهات API إلى نشر التطبيقات وتحليل مشكلات الأداء.",
+      "في Rakuten، أساهم في قيادة أعمال الترحيل إلى السحابة إلى جانب مديري ومدير المشروع، بالتنسيق مع فرق التطوير والبنية التحتية وفرق CI/CD والأمن. أصمم التغييرات على التطبيقات والبنية التحتية، وأتحقق من صحة عمليات النشر، وأحلل نقاط الاختناق في الأداء، وأحسّن تسجيل الأحداث. كما أؤتمت عمليات البناء والنشر المحلية ليتمكن زملائي في الفريق من تشغيل بيئات التطوير الخاصة بهم بسهولة أكبر.",
+      "خارج العمل، أصمم منتجات وأبنيها وأطلقها من البداية إلى النهاية: تطبيق Pockito المالي للأموال الشخصية والمشتركة؛ ومحرك Slide Agent مفتوح المصدر الذي ينشئ عروض PowerPoint قابلة للتعديل؛ ومجموعة Playtime للألعاب الخفيفة على iPhone في App Store؛ ورفيق سطح المكتب Sidefolk لنظام macOS؛ وإضافتي Chrome: SubMate و Downshelf."
+    ],
+    "profile": "مهندس تطبيقات (Application Engineer) بخبرة سبع سنوات في تطوير الواجهة الخلفية بلغة Java والتطوير الشامل (Full-Stack) في مجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات (تونس، لوكسمبورغ، اليابان). في Rakuten، أطور خدمات Java وأساهم في قيادة ترحيل إلى السحابة إلى جانب مديري ومدير المشروع: تصميم عمليات النشر، واختبار الأداء، وقابلية المراقبة. كما أطلق منتجاتي الخاصة من البداية إلى النهاية، من تطبيق مالي يعتمد على Spring Boot و Kubernetes إلى تطبيق iPhone على App Store.",
+    "highlights": [
+      {
+        "value": "7",
+        "label": "سنوات من هندسة البرمجيات بلغة Java في مجالات الخدمات المصرفية والتأمين والمدفوعات بالبطاقات"
+      },
+      {
+        "value": "3",
+        "label": "بلدان عملت فيها: تونس، لوكسمبورغ، اليابان"
+      },
+      {
+        "value": "6",
+        "label": "منتجات شخصية بنيتها من البداية إلى النهاية، على App Store و npm و Chrome Web Store"
+      },
+      {
+        "value": "OCP",
+        "label": "Oracle Certified Professional, Java SE 11 Developer"
+      }
+    ],
+    "focus": [
+      {
+        "title": "هندسة التطبيقات",
+        "text": "خدمات Java وواجهات REST API للخدمات المصرفية والتأمين والمدفوعات بالبطاقات، من متطلبات العمل وعقود API إلى حفظ البيانات والاختبار والتسليم.",
+        "keywords": [
+          "Java",
+          "Spring Boot",
+          "Spring Batch",
+          "Hibernate",
+          "OpenAPI",
+          "Microservices"
+        ]
+      },
+      {
+        "title": "النشر السحابي",
+        "text": "الترحيل إلى السحابة وعمليات النشر على Kubernetes: الشبكات، وإعداد الموارد، والخطط الاحتياطية، ومسارات CI/CD، بالعمل مع فرق البنية التحتية والأمن.",
+        "keywords": [
+          "Kubernetes",
+          "Google Cloud Platform (GCP)",
+          "GKE",
+          "Docker",
+          "GitHub Actions",
+          "Jenkins"
+        ]
+      },
+      {
+        "title": "الأداء وقابلية المراقبة",
+        "text": "اختبارات الحمل باستخدام k6 و JMeter، وتحليل أداء التنفيذ (profiling)، وتحليل نقاط الاختناق، إضافة إلى تسجيل منظم للأحداث يسهّل تتبع مشكلات بيئة الإنتاج.",
+        "keywords": [
+          "k6",
+          "JMeter",
+          "JProfiler",
+          "Cloud Logging",
+          "Log4j2"
+        ]
+      },
+      {
+        "title": "بناء المنتجات",
+        "text": "منتجات خاصة بي للويب وهواتف iPhone ونظام macOS والمتصفح، مع مساعدات ذكاء اصطناعي متصلة عبر Model Context Protocol.",
+        "keywords": [
+          "TypeScript",
+          "Swift",
+          "Flutter",
+          "Nuxt",
+          "Model Context Protocol (MCP)"
+        ]
+      }
+    ]
+  },
+  "skills": {
+    "هندسة Java والواجهة الخلفية": [
+      {
+        "name": "Java",
+        "icon": "java",
+        "highlight": true
+      },
+      {
+        "name": "Spring Boot",
+        "icon": "spring",
+        "highlight": true
+      },
+      {
+        "name": "Spring Batch",
+        "icon": "spring"
+      },
+      {
+        "name": "Hibernate",
+        "icon": "hibernate"
+      },
+      {
+        "name": "تصميم واجهات RESTful API",
+        "icon": "api"
+      },
+      {
+        "name": "OpenAPI",
+        "icon": "openapi"
+      },
+      {
+        "name": "Microservices",
+        "icon": "api"
+      },
+      {
+        "name": "Camunda BPM",
+        "icon": "camunda"
+      },
+      {
+        "name": "Maven",
+        "icon": "maven"
+      },
+      {
+        "name": "Helidon",
+        "icon": "helidon"
+      },
+      {
+        "name": "MicroProfile",
+        "icon": "java"
+      }
+    ],
+    "النشر السحابي و CI/CD": [
+      {
+        "name": "Kubernetes",
+        "icon": "kubernetes",
+        "highlight": true
+      },
+      {
+        "name": "Google Cloud Platform (GCP)",
+        "icon": "gcp",
+        "highlight": true
+      },
+      {
+        "name": "Google Kubernetes Engine (GKE)",
+        "icon": "gke"
+      },
+      {
+        "name": "Docker",
+        "icon": "docker"
+      },
+      {
+        "name": "GitHub Actions",
+        "icon": "githubactions"
+      },
+      {
+        "name": "Jenkins",
+        "icon": "jenkins"
+      }
+    ],
+    "الأداء وقابلية المراقبة": [
+      {
+        "name": "k6",
+        "icon": "k6"
+      },
+      {
+        "name": "JMeter",
+        "icon": "jmeter"
+      },
+      {
+        "name": "JProfiler",
+        "icon": "jprofiler"
+      },
+      {
+        "name": "Cloud Logging",
+        "icon": "gcp"
+      },
+      {
+        "name": "Log4j2",
+        "icon": "log4j"
+      }
+    ],
+    "البيانات والمراسلة": [
+      {
+        "name": "PostgreSQL",
+        "icon": "postgres"
+      },
+      {
+        "name": "Oracle (PL/SQL)",
+        "icon": "oracle"
+      },
+      {
+        "name": "Redis",
+        "icon": "redis"
+      },
+      {
+        "name": "Kafka / Confluent",
+        "icon": "kafka"
+      },
+      {
+        "name": "ActiveMQ",
+        "icon": "activemq"
+      }
+    ],
+    "تطبيقات الويب والجوال وسطح المكتب": [
+      {
+        "name": "Angular",
+        "icon": "angular",
+        "highlight": true
+      },
+      {
+        "name": "TypeScript",
+        "icon": "typescript"
+      },
+      {
+        "name": "JavaScript",
+        "icon": "javascript"
+      },
+      {
+        "name": "Vue.js",
+        "icon": "vuejs"
+      },
+      {
+        "name": "Nuxt",
+        "icon": "nuxtjs"
+      },
+      {
+        "name": "Node.js",
+        "icon": "node"
+      },
+      {
+        "name": "Flutter",
+        "icon": "flutter"
+      },
+      {
+        "name": "Swift",
+        "icon": "swift"
+      },
+      {
+        "name": "SwiftUI",
+        "icon": "swift"
+      },
+      {
+        "name": "Chrome Extensions (MV3)",
+        "icon": "chrome"
+      }
+    ],
+    "الذكاء الاصطناعي وأدوات الوكلاء": [
+      {
+        "name": "Model Context Protocol (MCP)",
+        "icon": "mcp"
+      },
+      {
+        "name": "التكامل مع واجهات LLM API",
+        "icon": "ai"
+      }
+    ],
+    "الجودة والأمن": [
+      {
+        "name": "JUnit",
+        "icon": "junit"
+      },
+      {
+        "name": "Mockito",
+        "icon": "mockito"
+      },
+      {
+        "name": "SonarQube",
+        "icon": "sonarqube"
+      },
+      {
+        "name": "Keycloak (OAuth2, OIDC, JWT)",
+        "icon": "keycloak"
+      },
+      {
+        "name": "Git",
+        "icon": "git"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "company": "Rakuten",
+      "position": "Application Engineer",
+      "location": "فوكوكا، اليابان",
+      "startDate": "2025-12-01",
+      "logo": "rakuten_logo.png",
+      "description": "تطوير تطبيقات Java للأنظمة المالية والمساهمة في قيادة ترحيلها إلى السحابة إلى جانب مديري ومدير المشروع، مع التنسيق بين فرق التطوير والبنية التحتية وفرق CI/CD والأمن.",
+      "achievements": [
+        "تطوير واجهات REST API بلغة Java وعمليات التكامل بين الخدمات، بما يشمل إدارة الجلسات.",
+        "تحديث خدمات Java: حل مشكلات الاعتماديات والتوافق، وتحديث الاختبارات، وتوثيق عملية التسليم.",
+        "تصميم عمليات النشر السحابي للخدمات التي تم ترحيلها والتحقق من صحتها، بما يشمل الشبكات وإعداد الموارد والخطط الاحتياطية، بالعمل مع فرق البنية التحتية والأمن.",
+        "إجراء اختبارات الحمل على الخدمات باستخدام k6 و JMeter، وتحليل نقاط الاختناق، وتعديل تصميم التطبيقات أو تخصيص الموارد بناء على النتائج.",
+        "إعادة هيكلة سجلات التطبيقات وسجلات التتبع في مخرجات منظمة تسهّل مراقبة مشكلات بيئة الإنتاج وتشخيصها.",
+        "بناء مسارات CI/CD وحل مشكلات النشر والاتصال بالتعاون مع الفرق الشريكة.",
+        "أتمتة عمليات البناء والنشر المحلية ليجهّز أعضاء الفريق بيئة التطوير بالطريقة نفسها في كل مرة."
+      ],
+      "technologies": [
+        "Java",
+        "REST API",
+        "CI/CD",
+        "k6",
+        "JMeter"
+      ],
+      "pdf": {
+        "achievements": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "company": "Sogeti",
+      "assignment": "مهمة لدى العميل BGL BNP Paribas",
+      "position": "Software Engineer",
+      "location": "لوكسمبورغ",
+      "startDate": "2025-02-01",
+      "endDate": "2025-11-30",
+      "logo": "sogeti_logo.png",
+      "description": "تطوير وصيانة تطبيقات Java و Angular للخدمات المصرفية للأفراد.",
+      "achievements": [
+        "تنفيذ مسارات عمل تفويضات العملاء من البداية إلى النهاية: مهام Spring Batch، وخدمات Spring Boot، وشاشات Angular Material.",
+        "بناء واجهات REST API وطبقات حفظ البيانات باستخدام Hibernate على PostgreSQL و Oracle.",
+        "أتمتة عمليات البناء والنشر باستخدام Maven و Jenkins؛ وصيانة اختبارات الوحدات وفحوص SonarQube، ومراجعة الشيفرة البرمجية مع الزملاء."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Spring Batch",
+        "Angular",
+        "Hibernate",
+        "PostgreSQL",
+        "Oracle",
+        "Maven",
+        "Jenkins",
+        "SonarQube"
+      ],
+      "pdf": {
+        "achievements": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "company": "CBTW",
+      "position": "Java Full-Stack Engineer",
+      "location": "لوكسمبورغ",
+      "startDate": "2024-09-01",
+      "endDate": "2025-01-31",
+      "logo": "cbtw_logo.png",
+      "description": "تطوير تطبيقات ويب شاملة (Full-Stack) وتحديث خدمات Java باستخدام Spring Boot و Angular و PostgreSQL.",
+      "achievements": [
+        "إعادة هيكلة مكونات من تطبيق أحادي البنية (monolithic) إلى خدمات مصغرة (microservices) مبنية على Spring Boot.",
+        "بناء واجهات REST API بإصدارات مرقمة وتوثيقها لتكامل الخدمات، بما يتوافق مع متطلبات الأمن.",
+        "تقليص خطوات الإصدار اليدوية عبر أتمتة عمليات النشر باستخدام Jenkins و Docker."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Angular",
+        "PostgreSQL",
+        "REST API",
+        "Docker",
+        "Jenkins"
+      ],
+      "pdf": {
+        "achievements": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "company": "VERMEG for Banking and Insurance",
+      "position": "Analyst Developer",
+      "roles": [
+        {
+          "position": "Analyst Developer",
+          "startDate": "2023-01-01",
+          "endDate": "2024-08-31"
+        },
+        {
+          "position": "Software Developer",
+          "startDate": "2019-10-01",
+          "endDate": "2022-12-31"
+        }
+      ],
+      "location": "تونس، تونس",
+      "startDate": "2019-10-01",
+      "endDate": "2024-08-31",
+      "logo": "vermeg_logo.png",
+      "description": "التدرج من Software Developer إلى Analyst Developer: تطوير الواجهة الخلفية لتطبيقات التأمين والتطبيقات المالية، ثم تحليل المتطلبات وتصميم الحلول وقيادة ترحيل مسارات العمل إلى Camunda BPM.",
+      "achievements": [
+        "تحويل متطلبات العمل إلى تصاميم للواجهة الخلفية وعقود API بالعمل مع فرق الأعمال والمعمارية وإطار العمل (framework)، مع توثيقها في مخططات تسلسل UML.",
+        "تحسين أزمنة استجابة واجهات API عبر تحسين الاستعلامات والتخزين المؤقت.",
+        "تنفيذ المصادقة والتحكم في الوصول المبني على الأدوار (RBAC) باستخدام Keycloak.",
+        "صيانة مسارات CI/CD وإجراءات التراجع."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Camunda BPM",
+        "ActiveMQ",
+        "Keycloak",
+        "Angular",
+        "JProfiler",
+        "Apache POI",
+        "UML"
+      ],
+      "projects": [
+        {
+          "title": "تحديث مسارات عمل التأمين",
+          "kind": "professional",
+          "role": "مطور رئيسي",
+          "company": "VERMEG",
+          "period": "2023 – 2024",
+          "summary": "تحديث مسارات عمل التأمين باستخدام Camunda BPM.",
+          "outcomes": [
+            "قيادة ترحيل مسارات عمل التأمين إلى بنية قائمة على Camunda BPM لتقليل المعالجة اليدوية.",
+            "إجراء التحليل الوظيفي وورش عمل مع العملاء، وتنفيذ معالجة دفعية متعددة الخيوط.",
+            "دمج ActiveMQ لأتمتة مسارات عمل المعالجة المجمعة."
+          ],
+          "technologies": [
+            "Java",
+            "Spring Boot",
+            "Camunda",
+            "ActiveMQ",
+            "REST API",
+            "Batch Processing"
+          ]
+        },
+        {
+          "title": "إعداد منتجات التأمين",
+          "kind": "professional",
+          "role": "مطور واجهة خلفية",
+          "company": "VERMEG",
+          "period": "2022 – 2023",
+          "summary": "منصة لإعداد منتجات التأمين.",
+          "outcomes": [
+            "بناء واجهات API لإعداد منتجات التأمين وإعادة هيكلة الشيفرة البرمجية القديمة لتسهيل صيانتها.",
+            "تحليل أداء تنفيذ Java واستخدام الذاكرة باستخدام JProfiler وتحسين نقاط الاختناق التي تم رصدها."
+          ],
+          "technologies": [
+            "Java",
+            "REST API",
+            "JProfiler"
+          ]
+        },
+        {
+          "title": "بوابات وسطاء التأمين",
+          "kind": "professional",
+          "role": "مطور Full-Stack",
+          "company": "VERMEG",
+          "summary": "تطبيقات ويب لوسطاء التأمين.",
+          "outcomes": [
+            "تطوير واجهات Angular وخدمات الواجهة الخلفية بلغة Java لوسطاء التأمين.",
+            "دمج تسجيل الدخول الموحد عبر Keycloak ومسارات المستخدم المعتمدة على BPMN."
+          ],
+          "technologies": [
+            "Angular",
+            "Java",
+            "Keycloak",
+            "BPMN"
+          ]
+        },
+        {
+          "title": "معالجة المستندات والنماذج",
+          "kind": "professional",
+          "role": "مطور واجهة خلفية",
+          "company": "VERMEG",
+          "summary": "معالجة المستندات والنماذج الرقمية لمسارات عمل التأمين.",
+          "outcomes": [
+            "بناء خدمات Java لمعالجة المستندات، مع استخدام ActiveMQ لتدفقات الأحداث المجمعة.",
+            "دمج صلاحيات الوصول (authorization) عبر Keycloak وتحليل استخدام ذاكرة heap في Java باستخدام JProfiler."
+          ],
+          "technologies": [
+            "Java",
+            "ActiveMQ",
+            "Keycloak",
+            "JProfiler"
+          ]
+        },
+        {
+          "title": "تسعير التأمين",
+          "kind": "professional",
+          "role": "مطور Full-Stack",
+          "company": "VERMEG",
+          "period": "2020 – 2021",
+          "summary": "تسعير منتجات التأمين وحساب الأقساط.",
+          "outcomes": [
+            "تطوير خصائص إعداد المنتجات وحساب الأقساط مع التحقق من صحة البيانات في جهة العميل (client-side).",
+            "معالجة قوالب التسعير بصيغة Excel باستخدام Apache POI لتحسين تكامل البيانات."
+          ],
+          "technologies": [
+            "Java",
+            "Apache POI",
+            "Excel",
+            "Spring Boot"
+          ]
+        }
+      ],
+      "pdf": {
+        "achievements": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "projects": [
+          {
+            "index": 0,
+            "outcomes": [
+              0,
+              1
+            ]
+          },
+          {
+            "index": 1,
+            "outcomes": [
+              1
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "title": "Pockito",
+      "slug": "pockito",
+      "kind": "personal",
+      "period": "2025 – 2026",
+      "featured": true,
+      "icon": "/work/pockito/icon.webp",
+      "accent": "#6a4df4",
+      "link": "https://pockito.ghassen.io",
+      "linkLabel": "فتح التطبيق",
+      "role": "المنشئ ومهندس Full-Stack",
+      "status": "في بيئة الإنتاج · استخدام خاص",
+      "platforms": "هاتف iPhone · الويب · مساعدات الذكاء الاصطناعي (MCP)",
+      "summary": "تطبيق مالي لشخص واحد أو لأسرة، يعمل في بيئة الإنتاج: واجهة API مبنية على Spring Boot تعمل على Kubernetes، مع عميلين هما Flutter (iPhone) و Nuxt (الويب)، وواجهة MCP لمساعدات الذكاء الاصطناعي.",
+      "outcomes": [
+        "بناء واجهة خلفية على Spring Boot تخدم عميلي Flutter و Nuxt عبر REST ومساعدات الذكاء الاصطناعي عبر MCP انطلاقا من منطق الأعمال نفسه.",
+        "دمج المصادقة عبر Keycloak، واكتشاف OAuth لعملاء MCP، وإشعارات مبنية على الأحداث باستخدام Redis Streams.",
+        "أتمتة النشر على Kubernetes والتراجع عنه، بشرط اجتياز الاختبارات الآلية وفحوص الإصدار من طرف إلى طرف.",
+        "إضافة مساعد داخل التطبيق يجيب عن الأسئلة المطروحة بلغة عادية حول سجل المعاملات برسوم بيانية وجداول، وخادم MCP يتيح لكل من ChatGPT و Claude العمل على البيانات نفسها.",
+        "تصميم مساحات مشتركة تتضمن الفواتير المتكررة وتسوية الحسابات والرحلات متعددة العملات؛ وتوفير التطبيق بالإنجليزية والفرنسية واليابانية والعربية مع تخطيط من اليمين إلى اليسار."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "Flutter",
+        "Nuxt",
+        "PostgreSQL",
+        "Redis",
+        "Keycloak",
+        "Kubernetes",
+        "MCP",
+        "Claude API"
+      ],
+      "pdf": {
+        "outcomes": [
+          0,
+          2
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/pockito/web-today.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1174,
+          "alt": "لوحة التحكم في نسخة الويب من Pockito تعرض المبلغ المتبقي للإنفاق وميزانية رحلة والفواتير القادمة",
+          "caption": "لوحة التحكم على الويب"
+        },
+        {
+          "src": "/work/pockito/phone-today.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "شاشة «اليوم» في Pockito على iPhone تعرض المبلغ المتبقي حتى يوم الراتب وفاتورة مستحقة الدفع",
+          "caption": "شاشة «اليوم» على iPhone"
+        },
+        {
+          "src": "/work/pockito/phone-ask.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "مساعد Pockito يجيب عن سؤال «أين ذهب المال؟» برسم بياني حلقي حسب الفئة",
+          "caption": "اسأل Pockito"
+        },
+        {
+          "src": "/work/pockito/phone-shared.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1688,
+          "alt": "مساحة مشتركة في Pockito تعرض الرصيد بين شخصين وزر تسوية الحساب",
+          "caption": "مساحة مشتركة"
+        },
+        {
+          "src": "/work/pockito/web-trip.webp",
+          "frame": "browser",
+          "width": 1440,
+          "height": 1392,
+          "alt": "صفحة الرحلة في نسخة الويب من Pockito تعرض الميزانية ومن دفع ماذا والإنفاق حسب اليوم",
+          "caption": "الرحلة على الويب"
+        }
+      ]
+    },
+    {
+      "title": "Slide Agent",
+      "slug": "slide-agent",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/slide-agent/icon.webp",
+      "accent": "#2f6bff",
+      "link": "https://slide-agent.ghassen.io",
+      "linkLabel": "زيارة الموقع",
+      "repo": "https://github.com/ghassenbrg/slide-agent",
+      "extraLinks": [
+        {
+          "url": "https://www.npmjs.com/package/@slide-agent/core",
+          "label": "حزمة npm"
+        }
+      ],
+      "role": "المنشئ والقائم على الصيانة",
+      "status": "مفتوح المصدر (MIT) · v1.0 على npm",
+      "platforms": "واجهة CLI · مكتبة TypeScript · خادم MCP",
+      "summary": "مجموعة أدوات مفتوحة المصدر لإنشاء عروض PowerPoint قابلة للتعديل انطلاقا من الشيفرة البرمجية وأدوات الذكاء الاصطناعي.",
+      "outcomes": [
+        "بناء محرك بلغة TypeScript ينشئ مخططات وجداول وسمات PowerPoint أصلية (native) وخطوطا مضمنة انطلاقا من تخطيطات منظمة.",
+        "تنفيذ قياس النصوص اعتمادا على الخطوط، وفحوص التخطيط والتباين، والتحقق من صحة OOXML دون اتصال بالإنترنت.",
+        "نشر الحزمة @slide-agent/core على npm مع واجهة CLI وواجهة API للمكتبة وخادم MCP؛ وإضافة تعبئة القوالب انطلاقا من ملفات CSV.",
+        "الاختبار على Linux و macOS و Windows باستخدام GitHub Actions؛ والمدخل نفسه ينتج دائما عرضا مطابقا بايتا ببايت."
+      ],
+      "technologies": [
+        "TypeScript",
+        "Node.js",
+        "MCP",
+        "OOXML",
+        "LLM APIs",
+        "Vitest",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          2,
+          3
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/slide-agent/powerpoint.webp",
+          "frame": "window",
+          "width": 1800,
+          "height": 1071,
+          "alt": "عرض من خمس شرائح أنشأه Slide Agent، مفتوح وقابل للتعديل في PowerPoint",
+          "caption": "العرض المنشأ في PowerPoint"
+        },
+        {
+          "src": "/work/slide-agent/slide-architecture.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "شريحة معمارية منشأة تتضمن مخططا داكنا للخدمات ومخازن البيانات",
+          "caption": "بيانات نموذجية"
+        },
+        {
+          "src": "/work/slide-agent/slide-dashboard.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "شريحة منشأة لتقرير الحالة التنفيذي تتضمن حلقات تقدم ومحطات رئيسية وخطرا رئيسيا",
+          "caption": "بيانات نموذجية"
+        },
+        {
+          "src": "/work/slide-agent/slide-data-story.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "شريحة منشأة لعرض قصة البيانات تتضمن مخططات أصلية بالأعمدة والخطوط والقمع",
+          "caption": "بيانات نموذجية"
+        },
+        {
+          "src": "/work/slide-agent/slide-keynote.webp",
+          "frame": "plain",
+          "width": 1600,
+          "height": 900,
+          "alt": "شريحة منشأة لعرض تقديمي لمنتج تتضمن عنوانا رئيسيا ونموذجا تصوريا للمنتج",
+          "caption": "بيانات نموذجية"
+        }
+      ]
+    },
+    {
+      "title": "Playtime",
+      "slug": "playtime",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/playtime/icon.webp",
+      "accent": "#f08a5d",
+      "link": "https://apps.apple.com/app/id6838186344",
+      "linkLabel": "App Store",
+      "extraLinks": [
+        {
+          "url": "https://playtime.ghassen.io",
+          "label": "زيارة الموقع"
+        }
+      ],
+      "role": "المنشئ والمطور",
+      "status": "متاح على App Store",
+      "platforms": "هاتف iPhone · نسخة Android قيد التطوير",
+      "summary": "تطبيق iPhone على App Store: 36 لعبة خفيفة وأحجية للعب منفردا، أو معا على هاتف واحد، أو عن قرب عبر Wi-Fi، أو عبر الإنترنت مع صديق.",
+      "outcomes": [
+        "الإصدار على App Store بدعم 10 لغات، ومن ضمن الألعاب لعبتا الورق التونسيتان Chkobba و Rami؛ وتدعم 19 لعبة منها لاعبين اثنين على هاتف واحد.",
+        "كتابة منطق الألعاب في حزمة Swift واحدة مشتركة بين تطبيق SwiftUI وعميل Android قيد التطوير، حيث يتم تصريفها إلى شيفرة أصلية (native) وربطها عبر JNI مع Jetpack Compose.",
+        "تنفيذ اللعب عن قرب عبر Bonjour دون حسابات، واللعب عبر الإنترنت من خلال مرحّل (relay) يعمل عبر WebSocket ومبني على SwiftNIO يمرر رسائل مختومة لا يستطيع قراءتها."
+      ],
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "SwiftNIO",
+        "WebSocket",
+        "Kotlin",
+        "Jetpack Compose",
+        "Docker"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/playtime/phone-home.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "الشاشة الرئيسية في Playtime مع التميمة Mochi ولعبة مختارة لك",
+          "caption": "الرئيسية"
+        },
+        {
+          "src": "/work/playtime/phone-chkobba.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "لعبة الورق التونسية Chkobba في مواجهة Mochi داخل فناء دار",
+          "caption": "Chkobba"
+        },
+        {
+          "src": "/work/playtime/phone-daily-word.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "أحجية Daily Word مع شبكة حروف ولوحة مفاتيح على الشاشة",
+          "caption": "Daily Word"
+        },
+        {
+          "src": "/work/playtime/phone-kakuro.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "أحجية الأرقام Kakuro مع شبكة ولوحة أرقام",
+          "caption": "Kakuro"
+        },
+        {
+          "src": "/work/playtime/phone-memory.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "لعبة Memory Pairs في مواجهة Mochi على لوحة من أربعة في أربعة",
+          "caption": "Memory Pairs"
+        },
+        {
+          "src": "/work/playtime/phone-together.webp",
+          "frame": "phone",
+          "width": 720,
+          "height": 1280,
+          "alt": "شاشة اللاعبين الاثنين لاختيار لعبة للعب معا على هاتف واحد",
+          "caption": "لاعبان"
+        }
+      ]
+    },
+    {
+      "title": "Sidefolk",
+      "slug": "sidefolk",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/sidefolk/icon.webp",
+      "accent": "#2aa7a1",
+      "link": "https://getsidefolk.com",
+      "linkLabel": "زيارة الموقع",
+      "repo": "https://github.com/ghassenbrg/sidefolk",
+      "role": "المنشئ والمطور",
+      "status": "إصدارات تجريبية عامة · الشيفرة المصدرية متاحة للاطلاع",
+      "platforms": "macOS (Apple silicon)",
+      "summary": "رفيق سطح مكتب أصلي (native) لنظام macOS للملاحظات والتذكيرات وعمليات المراقبة التي تبلغ عن التغييرات في صفحات الويب والملفات والأوامر، مع خادم MCP مدمج يتيح لوكلاء البرمجة بالذكاء الاصطناعي الوصول إليك وفق قواعد موافقة ثابتة.",
+      "outcomes": [
+        "بناء تطبيق أصلي بلغة Swift يضم ملاحظات وتذكيرات ومراقبة للتغييرات في صفحات الويب والملفات والأوامر، تعمل محليا أولا (local-first) وتخزن في SQLite دون حساب أو قياس عن بعد (telemetry).",
+        "إضافة خادم MCP مدمج يتيح لوكلاء الذكاء الاصطناعي ترك ملاحظات وضبط تذكيرات وطرح أسئلة، مع قواعد موافقة ثابتة وسجل للإجراءات وإمكانية التراجع.",
+        "إنشاء معرض ملحقات موقّعة يضم الرفقاء والإضافات والسمات، مع تشغيل الإضافات في بيئة معزولة (sandbox)، ومسار GitHub Actions يصدر نسخا موقّعة وموثقة (notarized)."
+      ],
+      "technologies": [
+        "Swift",
+        "SwiftUI",
+        "SQLite",
+        "MCP",
+        "three.js",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/sidefolk/today.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "عرض «اليوم» في Sidefolk يتضمن طلب موافقة من وكيل ذكاء اصطناعي وجدول اليوم وعمليات مراقبة جارية",
+          "caption": "اليوم"
+        },
+        {
+          "src": "/work/sidefolk/desktop.webp",
+          "frame": "plain",
+          "width": 1000,
+          "height": 1040,
+          "alt": "الرفيق Mochi على سطح المكتب مع إشعارات متراصة، من بينها سؤال من وكيل برمجة",
+          "caption": "على سطح المكتب"
+        },
+        {
+          "src": "/work/sidefolk/on-duty.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "عرض «في الخدمة» في Sidefolk يسرد عمليات المراقبة والتذكيرات المتكررة والوكلاء قيد التشغيل والقيم الحية",
+          "caption": "في الخدمة"
+        },
+        {
+          "src": "/work/sidefolk/today-dark.webp",
+          "frame": "window",
+          "width": 1600,
+          "height": 1000,
+          "alt": "عرض «اليوم» في Sidefolk بالسمة الداكنة",
+          "caption": "السمة الداكنة"
+        }
+      ]
+    },
+    {
+      "title": "SubMate",
+      "slug": "submate",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/submate/icon.webp",
+      "accent": "#2d7ff9",
+      "link": "https://submate.ghassen.io",
+      "linkLabel": "زيارة الموقع",
+      "repo": "https://github.com/ghassenbrg/SubMate",
+      "extraLinks": [
+        {
+          "url": "https://chromewebstore.google.com/detail/submate-subtitle-translat/mlicblenihgiaecmjambacoechbeceje",
+          "label": "Chrome Web Store"
+        }
+      ],
+      "role": "المنشئ والقائم على الصيانة",
+      "status": "مفتوح المصدر (MIT) · Chrome Web Store",
+      "platforms": "متصفح Chrome على الحاسوب",
+      "summary": "إضافة لمتصفح Chrome تترجم نصوص الترجمة المصاحبة (subtitles) على Netflix و TVer و Prime Video، مع ترجمة على الجهاز وترجمة سحابية اختيارية.",
+      "outcomes": [
+        "تنفيذ الترجمة على الجهاز والتخزين المؤقت المحلي باستخدام Translator API في Chrome، دون واجهة خلفية مخصصة أو حسابات مستخدمين.",
+        "تصميم نواة مشتركة لمعالجة الترجمة المصاحبة مع محولات (adapters) لكل منصة وطبقات عرض متزامنة في وضع ملء الشاشة.",
+        "إضافة مزودين سحابيين اختياريين باستخدام مفتاح API الخاص بالمستخدم، وتوفير الواجهة بالإنجليزية واليابانية والفرنسية والعربية مع دعم الاتجاه من اليمين إلى اليسار."
+      ],
+      "technologies": [
+        "TypeScript",
+        "Chrome Extensions (MV3)",
+        "Translator API",
+        "LLM APIs",
+        "IndexedDB",
+        "Vitest"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/submate/settings-dark.webp",
+          "frame": "browser",
+          "width": 1600,
+          "height": 1000,
+          "alt": "صفحة إعدادات SubMate مع معاينة حية لترجمة مصاحبة ثنائية اللغة فوق مشهد غروب",
+          "caption": "مظهر الترجمة المصاحبة"
+        },
+        {
+          "src": "/work/submate/popup.webp",
+          "frame": "panel",
+          "width": 792,
+          "height": 1300,
+          "alt": "النافذة المنبثقة لإضافة SubMate تترجم ترجمة مصاحبة يابانية إلى الإنجليزية، مع خيارات العرض والمحرك",
+          "caption": "النافذة المنبثقة"
+        },
+        {
+          "src": "/work/submate/settings-light.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "الإعدادات العامة في SubMate بالسمة الفاتحة مع اللغة الهدف واللغة المصدر",
+          "caption": "الإعدادات العامة"
+        }
+      ]
+    },
+    {
+      "title": "Downshelf",
+      "slug": "downshelf",
+      "kind": "personal",
+      "period": "2026",
+      "featured": true,
+      "icon": "/work/downshelf/icon.webp",
+      "accent": "#5b5bd6",
+      "repo": "https://github.com/ghassenbrg/downshelf",
+      "role": "المنشئ والقائم على الصيانة",
+      "status": "مفتوح المصدر (MIT) · v1.0",
+      "platforms": "متصفح Chrome على الحاسوب",
+      "summary": "إضافة لمتصفح Chrome تضع كل ملف يتم تنزيله في المجلد المناسب، باستخدام قواعد مرتبة يمكنك اختبارها قبل تطبيقها.",
+      "outcomes": [
+        "بناء محرك قواعد يطابق التنزيلات حسب الموقع أو مسار URL أو اسم الملف أو نوعه، مع أحرف البدل (wildcards) ومتغيرات المجلدات.",
+        "إضافة أداة لاختبار التنزيلات تبين أي قاعدة طابقت ولماذا، إلى جانب تحذيرات وإصلاح بنقرة واحدة للقواعد التي لا يمكن أن تنطبق أبدا.",
+        "إبقاء الإضافة خالية من الاعتماديات: وحدات JavaScript عادية، وثلاثة أذونات، ودون طلبات شبكة أو تحليلات، ومحرك قواعد مشترك تغطيه اختبارات node:test."
+      ],
+      "technologies": [
+        "JavaScript",
+        "Chrome Extensions (MV3)",
+        "HTML",
+        "CSS",
+        "node:test",
+        "GitHub Actions"
+      ],
+      "pdf": {
+        "outcomes": [
+          0
+        ]
+      },
+      "images": [
+        {
+          "src": "/work/downshelf/rules.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "صفحة القواعد في Downshelf مع قواعد مرتبة وأداة اختبار تبين القاعدة التي يطابقها التنزيل",
+          "caption": "القواعد وأداة الاختبار"
+        },
+        {
+          "src": "/work/downshelf/editor.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "محرر القواعد في Downshelf يجمع بين شرط URL ونوع ملف، مع قالب للمجلد",
+          "caption": "محرر القواعد"
+        },
+        {
+          "src": "/work/downshelf/rules-dark.webp",
+          "frame": "browser",
+          "width": 1280,
+          "height": 800,
+          "alt": "واجهة Downshelf بالسمة الداكنة مع تحذير على قاعدة لا تستخدم أبدا",
+          "caption": "السمة الداكنة"
+        }
+      ]
+    },
+    {
+      "title": "Orbit Ways",
+      "kind": "personal",
+      "role": "مطور ألعاب Full-Stack",
+      "status": "قابلة للعب",
+      "summary": "لعبة لوحية استراتيجية متعددة اللاعبين تعمل في المتصفح، مع حالة لعب آنية عبر WebSockets.",
+      "link": "https://ghassen.io/orbitways",
+      "linkLabel": "العب",
+      "featured": false,
+      "outcomes": [
+        "بناء خدمات Spring Boot للجلسات وحالة اللعبة والمطابقة بين اللاعبين (matchmaking)، مع تحديثات عبر WebSocket وواجهة Angular/Ionic.",
+        "تحويل التطبيق إلى حاويات باستخدام Docker خلف وكيل عكسي (reverse proxy) من Nginx."
+      ],
+      "technologies": [
+        "Spring Boot",
+        "WebSocket",
+        "Angular",
+        "Ionic",
+        "Docker",
+        "Nginx"
+      ]
+    },
+    {
+      "title": "Traffic Forward",
+      "kind": "personal",
+      "role": "المنشئ",
+      "period": "2026",
+      "status": "مشروع جانبي",
+      "summary": "أداة لتمرير طلبات HTTP مبنية على Spring Boot، مع توجيه (routing) قابل للإعداد وتشخيص للطلبات والاستجابات.",
+      "repo": "https://github.com/ghassenbrg/traffic-forward",
+      "featured": false,
+      "outcomes": [
+        "تنفيذ تمرير HTTP بمسارات توجيه معرفة في YAML تدعم المسارات المطابقة تماما والمتغيرات وأحرف البدل، مع الحفاظ على بيانات الطلب.",
+        "إضافة تسجيل للطلبات والاستجابات مع التوقيت ومعاينات لمحتوى الجسم (body)، وتجهيز الخدمة للتشغيل عبر Docker Compose."
+      ],
+      "technologies": [
+        "Java",
+        "Spring Boot",
+        "YAML",
+        "Docker"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "شهادة مهندس (Diplôme d'ingénieur) في معمارية البرمجيات",
+      "institution": "ESPRIT (المدرسة العليا الخاصة للهندسة والتكنولوجيا)",
+      "location": "تونس، تونس",
+      "period": "سبتمبر 2019 – يوليو 2023"
+    },
+    {
+      "degree": "إجازة (بكالوريوس) في علوم الحاسوب",
+      "institution": "ISIMM (المعهد العالي للإعلامية والرياضيات)",
+      "location": "المنستير، تونس",
+      "period": "سبتمبر 2015 – يونيو 2019"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Oracle Certified Professional, Java SE 11 Developer",
+      "date": "سبتمبر 2022",
+      "issuer": "Oracle",
+      "link": "https://bit.ly/ocp11gb",
+      "image": "/ocp11.png"
+    }
+  ],
+  "languages": [
+    {
+      "language": "العربية",
+      "code": "AR",
+      "level": "اللغة الأم",
+      "percentage": 100
+    },
+    {
+      "language": "الإنجليزية",
+      "code": "EN",
+      "level": "طلاقة",
+      "percentage": 85
+    },
+    {
+      "language": "الفرنسية",
+      "code": "FR",
+      "level": "طلاقة",
+      "percentage": 85
+    },
+    {
+      "language": "اليابانية",
+      "code": "JA",
+      "level": "أساسي",
+      "percentage": 10
+    }
+  ]
+}

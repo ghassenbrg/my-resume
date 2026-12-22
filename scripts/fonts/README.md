@@ -37,3 +37,25 @@ variable font as Type 3 glyph procedures. The static instances embed as CID
 TrueType with a Unicode map, which text extractors read reliably. The
 generator fails if any CV contains a Type 3 font, and it checks that all three
 faces loaded before printing.
+
+# Arabic CV font
+
+No Arabic face is bundled. `scripts/generate-resume.mjs` takes the Arabic
+letters from a font installed on the machine that runs it, named through
+`local()` in this order: Geeza Pro (ships with macOS), then Noto Sans Arabic.
+Latin names and digits in the Arabic CV stay in the bundled Inter. The PDF
+embeds only the subset of glyphs it uses; the font file itself is not in the
+repository.
+
+- On macOS nothing needs installing. On Linux, install Noto Sans Arabic
+  (`fonts-noto-core` on Debian and Ubuntu) before running `npm run resume:pdf`.
+  The run fails if neither face loads.
+- Geeza Pro embeds as CID TrueType with a Unicode map (checked with
+  `pdffonts`), so the same Type 3 guard applies.
+- Text extraction: Apple PDFKit and `pdftotext` both return the Arabic CV in
+  reading order. `pdftotext` (Poppler) swaps the two letters of the lam-alef
+  ligature ("لا" comes out as "ال"); that is a Poppler limit with every Arabic
+  font, not a fault in the file.
+- Lists of tool names use Latin commas and stay one left-to-right run, and the
+  phone number sits on a line without Arabic words: with direction marks or
+  mixed lines, extractors split the lists and reverse the digit groups.

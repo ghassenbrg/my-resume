@@ -59,7 +59,6 @@ export interface ResumeUiCopy {
     /** Label above the product shortcuts. */
     products: string
     /** Globe: hint, link to the role, and the spoken label before a clock time. */
-    dragHint: string
     viewRole: string
     localTime: string
     /** City labels on the hero globe. */
@@ -161,7 +160,6 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       currentlyAt: 'Currently at',
       workedWith: 'Experience with',
       products: 'Products I built',
-      dragHint: 'Drag to turn',
       viewRole: 'See the role',
       localTime: 'Local time:',
       cities: { tunis: 'Tunis', luxembourg: 'Luxembourg', fukuoka: 'Fukuoka' },
@@ -249,7 +247,6 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       currentlyAt: 'Actuellement chez',
       workedWith: 'Expérience chez',
       products: 'Mes produits',
-      dragHint: 'Glissez pour tourner',
       viewRole: 'Voir le poste',
       localTime: 'Heure locale :',
       cities: { tunis: 'Tunis', luxembourg: 'Luxembourg', fukuoka: 'Fukuoka' },
@@ -337,7 +334,6 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       currentlyAt: '現在の勤務先',
       workedWith: 'これまでの勤務先',
       products: '個人開発プロダクト',
-      dragHint: 'ドラッグで回転',
       viewRole: '職歴を見る',
       localTime: '現地時間：',
       cities: { tunis: 'チュニス', luxembourg: 'ルクセンブルク', fukuoka: '福岡' },
@@ -390,18 +386,107 @@ const resumeUiByLanguage: Record<string, ResumeUiCopy> = {
       jsonResume: 'JSON Resume',
     },
   },
+  ar: {
+    languageLabel: 'اللغة',
+    a11y: {
+      skipToContent: 'انتقل إلى المحتوى الرئيسي',
+      openMenu: 'فتح القائمة',
+      closeMenu: 'إغلاق القائمة',
+      toggleTheme: 'تبديل المظهر',
+      primaryNav: 'الرئيسية',
+    },
+    nav: {
+      about: 'نبذة',
+      experience: 'الخبرة',
+      projects: 'الأعمال',
+      skills: 'المهارات',
+      education: 'التعليم',
+      contact: 'التواصل',
+    },
+    actions: {
+      downloadCV: 'تحميل السيرة الذاتية',
+      downloadShort: 'السيرة',
+      github: 'GitHub',
+      linkedin: 'LinkedIn',
+      email: 'البريد',
+      backToTop: 'العودة إلى الأعلى',
+      viewProject: 'عرض المشروع',
+      sourceCode: 'الشيفرة المصدرية',
+      viewCredential: 'عرض الشهادة',
+      available: 'منفتح على فرص جديدة',
+      copyEmail: 'نسخ',
+      copied: 'تم النسخ',
+    },
+    hero: {
+      currentlyAt: 'أعمل حاليا في',
+      workedWith: 'خبرة لدى',
+      products: 'منتجات من تطويري',
+      viewRole: 'عرض الوظيفة',
+      localTime: 'التوقيت المحلي:',
+      cities: { tunis: 'تونس', luxembourg: 'لوكسمبورغ', fukuoka: 'فوكوكا' },
+    },
+    sections: {
+      aboutTitle: 'نبذة',
+      focusTitle: 'مجالات عملي',
+      placesTitle: 'أين عملت',
+      experienceTitle: 'الخبرة المهنية',
+      experienceLead: 'القطاع المصرفي والتأمين والدفع بالبطاقات، بين تونس ولوكسمبورغ واليابان.',
+      companyProjects: 'مشاريع مختارة',
+      technologies: 'التقنيات',
+      projectsTitle: 'أعمال مختارة',
+      projectsLead: 'منتجات أصممها وأطورها وأنشرها في وقتي الخاص، من الواجهة الخلفية إلى الإصدار.',
+      moreProjectsTitle: 'مشاريع أخرى',
+      skillsTitle: 'المهارات',
+      skillsLead: 'مصنفة حسب المجال، مع تمييز نقاط القوة الأساسية.',
+      educationTitle: 'التعليم والشهادات',
+      educationHeading: 'التعليم',
+      certificationsTitle: 'الشهادات',
+      languagesTitle: 'اللغات',
+      contactTitlePre: 'لنبن معا شيئا ',
+      contactTitleAccent: 'موثوقا',
+      contactTitlePost: '.',
+      contactLead: 'لوظيفة أو مشروع أو حديث عن الأنظمة، البريد الإلكتروني أسرع وسيلة للتواصل معي.',
+    },
+    gallery: {
+      open: 'عرض لقطات الشاشة ({n})',
+      label: 'لقطات شاشة من {title}',
+      close: 'إغلاق',
+      previous: 'اللقطة السابقة',
+      next: 'اللقطة التالية',
+      position: '{i} من {n}',
+    },
+    meta: {
+      present: 'حتى الآن',
+      highlighted: 'نقاط القوة الأساسية',
+      skillsHint: 'اختر مهارة لترى أين استخدمتها.',
+      usedIn: 'استخدمت في',
+      role: 'الدور',
+      platforms: 'المنصات',
+      durationUnits: { year: 'سنة', years: 'سنوات', month: 'شهر', months: 'أشهر' },
+    },
+    footer: {
+      rights: 'جميع الحقوق محفوظة.',
+      languages: 'اقرأ هذه السيرة الذاتية بلغة أخرى',
+      updated: 'آخر تحديث',
+      machineReadable: 'للمساعدين الأذكياء وأدوات التحليل',
+      plainText: 'نص عادي',
+      jsonResume: 'JSON Resume',
+    },
+  },
 }
 
 export const languageNativeLabels: Record<string, string> = {
   en: 'English',
   fr: 'Français',
   jp: '日本語',
+  ar: 'العربية',
 }
 
 export const languageVisuals: Record<string, { flag: string; shortLabel: string }> = {
   en: { flag: '🇬🇧', shortLabel: 'EN' },
   fr: { flag: '🇫🇷', shortLabel: 'FR' },
   jp: { flag: '🇯🇵', shortLabel: 'JA' },
+  ar: { flag: '🇹🇳', shortLabel: 'AR' },
 }
 
 export const normalizeUiLanguageCode = (languageCode?: string | null) => {
@@ -420,6 +505,18 @@ export const getResumeUiCopy = (languageCode?: string | null) => {
   return resumeUiByLanguage[normalized] ?? resumeUiByLanguage.en
 }
 
-/* Site path for a résumé language: English is the root, Japanese uses the
- * standard "ja" tag even though its data file is cv-data-jp.json. */
-export const languagePath = (code: string) => (code === 'en' ? '/' : `/${code === 'jp' ? 'ja' : code}`)
+/* BCP 47 tag of a résumé language: Japanese uses the standard "ja" tag even
+ * though its data file is cv-data-jp.json. */
+export const languageTag = (code: string) => (code === 'jp' ? 'ja' : code)
+
+/* Site path for a résumé language: English is the root. */
+export const languagePath = (code: string) => (code === 'en' ? '/' : `/${languageTag(code)}`)
+
+/* Languages written right to left. The page sets `dir` on <html> from this. */
+const RTL_LANGUAGES = new Set(['ar'])
+export const languageDirection = (code: string): 'ltr' | 'rtl' => (RTL_LANGUAGES.has(code) ? 'rtl' : 'ltr')
+
+/* Locale for dates, times and numbers. Arabic keeps Western digits and the
+ * Gregorian month names used across the Arab world (يناير، فبراير…). */
+const LANGUAGE_LOCALES: Record<string, string> = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ar: 'ar-u-nu-latn' }
+export const languageLocale = (code: string) => LANGUAGE_LOCALES[code] ?? 'en-US'

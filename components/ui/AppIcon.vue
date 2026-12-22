@@ -147,6 +147,8 @@ export default defineComponent({
     }
 
     const base = {
+      // The name is a hook for the stylesheet (arrows are mirrored in right-to-left pages).
+      class: `icon icon--${this.name}`,
       width: this.size,
       height: this.size,
       viewBox: '0 0 24 24',

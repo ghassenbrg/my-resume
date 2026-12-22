@@ -36,6 +36,16 @@ describe('cvFormat helpers', () => {
   it('formats French and Japanese dates with their own month names', () => {
     expect(formatDateRange('2025-12-01', undefined, 'À ce jour', 'fr')).toBe('déc. 2025 — À ce jour')
     expect(formatDateRange('2025-12-01', undefined, '現在', 'jp')).toBe('2025年12月 — 現在')
+    expect(formatDateRange('2025-12-01', undefined, 'حتى الآن', 'ar')).toBe('ديسمبر 2025 — حتى الآن')
+  })
+
+  it('counts Arabic durations with the right noun form and no digit for one and two', () => {
+    const reference = new Date('2026-12-22T00:00:00')
+    const arabic = (start: string, end?: string) => formatDuration(start, end, undefined, reference, 'ar')
+    expect(arabic('2025-12-01', '2026-12-01')).toBe('سنة')
+    expect(arabic('2024-10-01', '2026-12-01')).toBe('سنتان وشهران')
+    expect(arabic('2019-10-01', '2024-08-31')).toBe('4 سنوات و11 شهرا')
+    expect(arabic('2025-02-01', '2025-11-30')).toBe('10 أشهر')
   })
 
   it('computes a human-readable duration', () => {

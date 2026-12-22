@@ -37,7 +37,7 @@ describe('resume content contract', () => {
     expect(reference.some((project) => project.kind === 'personal')).toBe(true)
     expect(reference.every((project) => project.kind === 'personal' || project.kind === 'professional')).toBe(true)
 
-    for (const lang of ['fr', 'jp']) {
+    for (const lang of ['fr', 'jp', 'ar']) {
       expect(signature(projectsFor(lang))).toEqual(signature(reference))
     }
   })
@@ -73,13 +73,13 @@ describe('section implementation guards', () => {
 
     const groupSizes = (lang: string) =>
       Object.values((JSON.parse(readSource(`public/cv-data-${lang}.json`)) as CVData).skills).map((items) => items.length)
-    for (const lang of ['fr', 'jp']) {
+    for (const lang of ['fr', 'jp', 'ar']) {
       expect(groupSizes(lang), lang).toEqual(groupSizes('en'))
     }
   })
 
   it('features six personal products and associates company projects with their roles', () => {
-    for (const lang of ['en', 'fr', 'jp']) {
+    for (const lang of ['en', 'fr', 'jp', 'ar']) {
       const data = JSON.parse(readSource(`public/cv-data-${lang}.json`)) as CVData
       expect(data.projects.filter(project => project.featured).map(project => project.title)).toEqual([
         'Pockito', 'Slide Agent', 'Playtime', 'Sidefolk', 'SubMate', 'Downshelf',

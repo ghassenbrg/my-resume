@@ -12,6 +12,7 @@ import {
   DoubleSide,
   Group,
   LineBasicMaterial,
+  Matrix4,
   LineSegments,
   Mesh,
   PerspectiveCamera,
@@ -57,6 +58,14 @@ export interface GlobeHandle {
   dragEnd: () => void
   /** Turns the globe to face one city and marks it; null returns to the overview. */
   focusCity: (city: GlobeCity | null) => void
+  /** Replays the career: the route rewinds to Tunis, then draws itself city by
+   * city while the globe follows. `onCity` fires as each city is reached. The
+   * promise settles when the route is whole again, finished or cancelled. */
+  playRoute: (onCity?: (city: GlobeCity) => void) => Promise<void>
+  /** Stops a replay and shows the finished route at once. */
+  cancelRoute: () => void
+  /** Without animation: the route as far as one city; null is the whole route. */
+  showRoute: (upTo: GlobeCity | null) => void
   setRunning: (running: boolean) => void
   /** Renders the resting pose at a given size and returns it as a PNG data URL. */
   snapshot: (width: number, height: number, dark: boolean) => string
@@ -105,6 +114,30 @@ const PALETTE_KEYS = Object.keys(PALETTES.light) as PaletteKey[]
 const radians = (degrees: number) => (degrees * Math.PI) / 180
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+/* The page's --ease-standard, cubic-bezier(0.4, 0, 0.2, 1), solved for x. */
+const easeStandard = (x: number) => {
+  if (x <= 0) return 0
+  if (x >= 1) return 1
+  const at = (t: number, a: number, b: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t
+  let low = 0
+  let high = 1
+  for (let step = 0; step < 18; step += 1) {
+    const middle = (low + high) / 2
+    if (at(middle, 0.4, 0.2) < x) low = middle
+    else high = middle
+  }
+  return at((low + high) / 2, 0, 1)
+}
+/* The page's --ease-settle: lands a little past the mark, then rests. */
+const SETTLE: [number, number][] = [[0, 0], [0.12, 0.55], [0.28, 0.98], [0.4, 1.06], [0.58, 1.01], [1, 1]]
+const easeSettle = (x: number) => {
+  if (x <= 0) return 0
+  if (x >= 1) return 1
+  const next = SETTLE.findIndex(([at]) => at >= x)
+  const [fromAt, from] = SETTLE[next - 1]
+  const [toAt, to] = SETTLE[next]
+  return from + ((to - from) * (x - fromAt)) / (toAt - fromAt)
+}
 
 const onSphere = (latitude: number, longitude: number, radius = 1) => {
   const phi = radians(latitude)
@@ -203,7 +236,7 @@ const dotMaterial = (ring: boolean) =>
   })
 
 /* The route line, shaded from one city's colour to the next; a short gold
- * tail follows the travelling dot. */
+ * tail follows the travelling dot. Only the part up to uReveal is drawn. */
 const routeMaterial = () =>
   new ShaderMaterial({
     uniforms: {
@@ -211,6 +244,7 @@ const routeMaterial = () =>
       uTo: { value: new Color() },
       uGold: { value: new Color() },
       uHead: { value: -1 },
+      uReveal: { value: 1 },
     },
     vertexShader: /* glsl */ `
       varying float vAlong;
@@ -223,8 +257,10 @@ const routeMaterial = () =>
       uniform vec3 uTo;
       uniform vec3 uGold;
       uniform float uHead;
+      uniform float uReveal;
       varying float vAlong;
       void main() {
+        if (vAlong > uReveal) discard;
         float behind = uHead - vAlong;
         float tail = step(0.0, behind) * (1.0 - smoothstep(0.0, 0.3, behind)) * step(0.0, uHead) * step(uHead, 1.0);
         vec3 line = mix(uFrom, uTo, smoothstep(0.08, 0.92, vAlong));
@@ -346,17 +382,38 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     }),
   )
   const pulse = new Mesh(track(new RingGeometry(0.026, 0.031, 48)), pulseMaterial)
-  pulse.position.copy(cityPositions.fukuoka)
-  pulse.lookAt(cityPositions.fukuoka.clone().multiplyScalar(2))
   globe.add(pulse)
 
   /* The city that carries the ripple: the selected one, else the current one. */
   let marked: GlobeCity = 'fukuoka'
+  const FORWARD = new Vector3(0, 0, 1)
+  const outward = new Vector3()
   const placePulse = () => {
     pulse.position.copy(cityPositions[marked])
-    pulse.lookAt(cityPositions[marked].clone().multiplyScalar(2))
+    pulse.quaternion.setFromUnitVectors(FORWARD, outward.copy(cityPositions[marked]).normalize())
     pulseMaterial.uniforms.uColor.value.copy(markers[marked].uniforms.uColor.value)
   }
+  placePulse()
+
+  /* The tip of the route while it draws: a small dart lying on the globe,
+   * nose first, like a folded paper plane seen from above. */
+  const dartGeometry = track(new BufferGeometry())
+  dartGeometry.setAttribute(
+    'position',
+    new BufferAttribute(
+      new Float32Array([0, 0, 0.58, -0.31, 0, -0.42, 0, 0, -0.24, 0, 0, 0.58, 0, 0, -0.24, 0.31, 0, -0.42]),
+      3,
+    ),
+  )
+  const dartMaterial = track(pulseMaterial.clone())
+  dartMaterial.uniforms.uOpacity.value = 1
+  dartMaterial.transparent = false
+  dartMaterial.depthWrite = true
+  const dart = new Mesh(dartGeometry, dartMaterial)
+  dart.renderOrder = 4
+  dart.visible = false
+  dart.frustumCulled = false
+  globe.add(dart)
 
   /* --- Theme --- */
   const colorTargets: Record<PaletteKey, { value: Color }[]> = {
@@ -367,7 +424,7 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     tunis: [markers.tunis.uniforms.uColor, routes[0].uniforms.uFrom],
     luxembourg: [markers.luxembourg.uniforms.uColor, routes[0].uniforms.uTo, routes[1].uniforms.uFrom],
     fukuoka: [markers.fukuoka.uniforms.uColor, routes[1].uniforms.uTo],
-    gold: [...routes.map((material) => material.uniforms.uGold), traveller.uniforms.uColor],
+    gold: [...routes.map((material) => material.uniforms.uGold), traveller.uniforms.uColor, dartMaterial.uniforms.uColor],
   }
   const palette = {
     from: PALETTES[options.dark ? 'dark' : 'light'],
@@ -414,6 +471,7 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     const marker = clamp(size.globeRadiusPx * 0.05, 7, 12) * pixelRatio
     for (const city of cityKeys) markers[city].uniforms.uSize.value = marker
     traveller.uniforms.uSize.value = marker * 0.62
+    dart.scale.setScalar(((marker / pixelRatio) * 1.6) / size.globeRadiusPx)
   }
 
   /* --- Motion state --- */
@@ -444,10 +502,138 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
   let journeyStart = 0.6
   let themeStart = -Infinity
 
+  /* --- The route as drawn so far, and the replay that redraws it --- */
+  /* How much of each leg is drawn and how present each marker is, 0 to 1. */
+  const drawn = [1, 1]
+  const present: Record<GlobeCity, number> = { tunis: 1, luxembourg: 1, fukuoka: 1 }
+  const landedAt: Record<GlobeCity, number> = { tunis: -Infinity, luxembourg: -Infinity, fukuoka: -Infinity }
+  /* Seconds: back to Tunis, a breath, leg one, a breath, leg two. */
+  const REPLAY = { rewind: 0.75, hold: 0.35, first: 0.7, second: 1.4, land: 0.42 }
+  /* Leg one's share of the whole route, so the rewind runs at one speed. */
+  const legLengths = legs.map((curve) => curve.getLength())
+  const FIRST_SHARE = legLengths[0] / (legLengths[0] + legLengths[1])
+  interface Replay {
+    start: number
+    stage: number
+    from: { yaw: number; pitch: number }
+    drawn: number
+    present: Record<GlobeCity, number>
+    onCity?: (city: GlobeCity) => void
+    resolve: () => void
+  }
+  let replay: Replay | null = null
+  const replayPose = { yaw: 0, pitch: 0 }
+  const between = (from: { yaw: number; pitch: number }, to: { yaw: number; pitch: number }, t: number) => {
+    replayPose.yaw = from.yaw + (to.yaw - from.yaw) * t
+    replayPose.pitch = from.pitch + (to.pitch - from.pitch) * t
+  }
+  const applyRoute = () => {
+    routes.forEach((material, index) => (material.uniforms.uReveal.value = drawn[index]))
+  }
+  const wholeRoute = () => {
+    drawn[0] = drawn[1] = 1
+    for (const city of cityKeys) {
+      present[city] = 1
+      landedAt[city] = -Infinity
+    }
+    dart.visible = false
+    applyRoute()
+  }
+
   /* Seconds: leg one, pause, leg two, then the cycle rests before repeating. */
   const JOURNEY = { first: 0.8, pause: 0.3, second: 1.7, rest: 7.5 }
   const TICK = 0.36
   const tick = (since: number) => (since >= 0 && since <= TICK ? 1 + 0.38 * Math.sin((Math.PI * since) / TICK) : 1)
+
+  const dartAt = new Vector3()
+  const dartAhead = new Vector3()
+  const dartSide = new Vector3()
+  const dartBasis = new Matrix4()
+  const setDart = (leg: number, t: number) => {
+    const along = clamp(t, 0, 1)
+    legs[leg].getPointAt(along, dartAt)
+    legs[leg].getTangentAt(along, dartAhead)
+    outward.copy(dartAt).normalize()
+    dartSide.crossVectors(outward, dartAhead).normalize()
+    dartAhead.crossVectors(dartSide, outward)
+    dart.quaternion.setFromRotationMatrix(dartBasis.makeBasis(dartSide, outward, dartAhead))
+    dart.position.copy(dartAt).addScaledVector(outward, 0.004)
+    dart.visible = true
+  }
+  const arrive = (city: GlobeCity) => {
+    present[city] = 1
+    landedAt[city] = clock
+    marked = city
+    placePulse()
+    replay?.onCity?.(city)
+  }
+
+  /* One frame of the replay. Returns false once the route is whole again. */
+  const stepReplay = (current: Replay) => {
+    const t = clock - current.start
+    const legOne = REPLAY.rewind + REPLAY.hold
+    const stopOne = legOne + REPLAY.first
+    const legTwo = stopOne + REPLAY.hold
+    const end = legTwo + REPLAY.second
+    if (current.stage === 0) {
+      current.stage = 1
+      marked = 'tunis'
+      placePulse()
+      current.onCity?.('tunis')
+    }
+    if (t < REPLAY.rewind) {
+      /* The line runs back to Tunis while the globe turns to face it. */
+      const u = easeStandard(t / REPLAY.rewind)
+      const left = current.drawn * (1 - u)
+      drawn[0] = clamp(left / FIRST_SHARE, 0, 1)
+      drawn[1] = clamp((left - FIRST_SHARE) / (1 - FIRST_SHARE), 0, 1)
+      present.fukuoka = current.present.fukuoka * (1 - clamp(u * 3, 0, 1))
+      present.luxembourg = current.present.luxembourg * (drawn[1] > 0 ? 1 : drawn[0])
+      dart.visible = false
+      between(current.from, facing('tunis'), u)
+    } else if (t < legOne) {
+      if (current.stage === 1) {
+        current.stage = 2
+        drawn[0] = drawn[1] = 0
+        present.luxembourg = present.fukuoka = 0
+        landedAt.tunis = clock
+      }
+      between(facing('tunis'), facing('tunis'), 0)
+    } else if (t < stopOne) {
+      const v = easeStandard((t - legOne) / REPLAY.first)
+      drawn[0] = v
+      setDart(0, v)
+      between(facing('tunis'), facing('luxembourg'), v)
+    } else if (t < legTwo) {
+      if (current.stage < 3) {
+        current.stage = 3
+        drawn[0] = 1
+        dart.visible = false
+        arrive('luxembourg')
+      }
+      between(facing('luxembourg'), facing('luxembourg'), 0)
+    } else if (t < end) {
+      const v = easeStandard((t - legTwo) / REPLAY.second)
+      drawn[1] = v
+      setDart(1, v)
+      between(facing('luxembourg'), rest, v)
+    } else {
+      wholeRoute()
+      arrive('fukuoka')
+      marked = motion.focus ?? 'fukuoka'
+      placePulse()
+      return false
+    }
+    applyRoute()
+    return true
+  }
+  const endReplay = () => {
+    const ended = replay
+    replay = null
+    /* The idle travelling dot waits a full rest before it sets off again. */
+    journeyStart = clock + JOURNEY.rest
+    ended?.resolve()
+  }
 
   const travellerPosition = new Vector3()
   const setTraveller = (leg: number, t: number, opacity: number) => {
@@ -472,7 +658,12 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       label.x = ((world.x + 1) / 2) * size.width
       label.y = ((1 - world.y) / 2) * size.height
       label.visible =
-        facing > 0.22 && label.x > 8 && label.x < size.width - 8 && label.y > 8 && label.y < size.height - 8
+        present[label.city] > 0.5 &&
+        facing > 0.22 &&
+        label.x > 8 &&
+        label.x < size.width - 8 &&
+        label.y > 8 &&
+        label.y < size.height - 8
     })
     options.onLabels(labels)
   }
@@ -488,10 +679,18 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     motion.pitch = target.pitch
     pose(target.yaw, target.pitch)
     routes.forEach((material) => (material.uniforms.uHead.value = -1))
+    applyRoute()
     setTraveller(1, 1, 0)
+    dart.visible = false
+    /* The city in focus is drawn larger; so is the latest stop of a stepped route. */
+    const stop = present.fukuoka < 1 ? marked : null
     for (const city of cityKeys) {
       markers[city].uniforms.uSize.value =
-        clamp(size.globeRadiusPx * 0.05, 7, 12) * size.pixelRatio * (city === motion.focus ? 1.35 : 1)
+        clamp(size.globeRadiusPx * 0.05, 7, 12) *
+        size.pixelRatio *
+        (city === motion.focus || city === stop ? 1.35 : 1) *
+        present[city]
+      markers[city].uniforms.uOpacity.value = present[city] > 0.02 ? 1 : 0
     }
     pulse.scale.setScalar(1.5)
     pulseMaterial.uniforms.uOpacity.value = 0.34
@@ -510,10 +709,14 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       applyPalette()
     }
 
+    /* The replay, when one is running, owns the route and the camera. */
+    const replaying = replay !== null
+    if (replay && !stepReplay(replay)) endReplay()
+
     /* Travelling dot along the two legs. */
     const cycle = JOURNEY.first + JOURNEY.pause + JOURNEY.second + JOURNEY.rest
     if (clock - journeyStart > cycle) journeyStart = clock
-    const since = clock - journeyStart
+    const since = replay ? -1 : clock - journeyStart
     const secondStart = JOURNEY.first + JOURNEY.pause
     const arrival = secondStart + JOURNEY.second
     let travelling = false
@@ -539,9 +742,14 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     }
     const marker = clamp(size.globeRadiusPx * 0.05, 7, 12) * size.pixelRatio
     const grow = (city: GlobeCity) => (city === motion.focus ? 1.35 : 1)
-    markers.tunis.uniforms.uSize.value = marker * tick(since) * grow('tunis')
-    markers.luxembourg.uniforms.uSize.value = marker * tick(since - JOURNEY.first) * grow('luxembourg')
-    markers.fukuoka.uniforms.uSize.value = marker * tick(since - arrival) * grow('fukuoka')
+    /* A marker reached by the replay lands with a small overshoot. */
+    const landing = (city: GlobeCity) =>
+      present[city] * (city === 'tunis' ? tick(clock - landedAt.tunis) : easeSettle((clock - landedAt[city]) / REPLAY.land))
+    markers.tunis.uniforms.uSize.value = marker * tick(since) * grow('tunis') * landing('tunis')
+    markers.luxembourg.uniforms.uSize.value =
+      marker * tick(since - JOURNEY.first) * grow('luxembourg') * landing('luxembourg')
+    markers.fukuoka.uniforms.uSize.value = marker * tick(since - arrival) * grow('fukuoka') * landing('fukuoka')
+    for (const city of cityKeys) markers[city].uniforms.uOpacity.value = present[city] > 0.02 ? 1 : 0
 
     /* Slow ripple on the current city. */
     const ripple = (clock % 2.8) / 2.8
@@ -550,8 +758,8 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
 
     /* Pose: rest + slow sway + pointer + scroll + drag, eased. */
     if (!motion.dragging && clock - motion.dragReleasedAt > 1.2) motion.drag *= Math.exp(-delta / 0.32)
-    const base = motion.focus ? facing(motion.focus) : rest
-    const loose = motion.focus ? 0.35 : 1
+    const base = replay ? replayPose : motion.focus ? facing(motion.focus) : rest
+    const loose = replay ? 0 : motion.focus ? 0.35 : 1
     const targetYaw =
       base.yaw +
       radians(4) * loose * Math.sin((clock / 14) * Math.PI * 2) -
@@ -559,7 +767,7 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       radians(18) * loose * motion.scroll -
       motion.drag
     const targetPitch = base.pitch + radians(5) * loose * motion.pointerY
-    const ease = 1 - Math.exp(-delta / 0.35)
+    const ease = 1 - Math.exp(-delta / (replay ? 0.14 : 0.35))
     const moving =
       Math.abs(targetYaw - motion.yaw) > 0.0015 || Math.abs(targetPitch - motion.pitch) > 0.0015 || motion.dragging
     motion.yaw += (targetYaw - motion.yaw) * ease
@@ -567,7 +775,7 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     pose(motion.yaw, motion.pitch)
 
     /* Idle frames run at about 30 fps; movement gets every frame. */
-    if (!travelling && !moving && palette.mix >= 1 && time - lastRender < 30) return
+    if (!travelling && !moving && !replaying && palette.mix >= 1 && time - lastRender < 30) return
     lastRender = time
     renderer.render(scene, camera)
     reportLabels()
@@ -586,6 +794,15 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
     options.onContextLost()
   }
   canvas.addEventListener('webglcontextlost', onContextLost)
+
+  const cancelRoute = () => {
+    if (!replay) return
+    wholeRoute()
+    marked = motion.focus ?? 'fukuoka'
+    placePulse()
+    endReplay()
+    if (!running) drawStill()
+  }
 
   return {
     resize(width, height) {
@@ -610,6 +827,7 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       motion.scroll = clamp(progress, 0, 1)
     },
     dragBy(amount) {
+      if (replay) cancelRoute()
       motion.dragging = true
       motion.drag = clamp(motion.drag + amount, -radians(38), radians(38))
     },
@@ -618,10 +836,57 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       motion.dragReleasedAt = clock
     },
     focusCity(city) {
+      if (replay) cancelRoute()
+      if (options.still) wholeRoute()
       motion.focus = city
       motion.drag = 0
       marked = city ?? 'fukuoka'
       placePulse()
+      if (options.still || !running) drawStill()
+    },
+    playRoute(onCity) {
+      /* Starting again while one runs picks up from what is drawn now. */
+      const previous = replay
+      replay = null
+      previous?.resolve()
+      if (options.still || disposed) {
+        wholeRoute()
+        return Promise.resolve()
+      }
+      motion.focus = null
+      motion.drag = 0
+      motion.dragging = false
+      return new Promise<void>((resolve) => {
+        replay = {
+          start: clock,
+          stage: 0,
+          from: { yaw: motion.yaw, pitch: motion.pitch },
+          drawn: FIRST_SHARE * drawn[0] + (1 - FIRST_SHARE) * drawn[1],
+          present: { ...present },
+          onCity,
+          resolve,
+        }
+        if (!running) {
+          /* Nothing is animating (off screen, hidden tab): do not leave it hanging. */
+          cancelRoute()
+        }
+      })
+    },
+    cancelRoute,
+    showRoute(upTo) {
+      if (replay) cancelRoute()
+      wholeRoute()
+      if (upTo === 'tunis') {
+        drawn[0] = drawn[1] = 0
+        present.luxembourg = present.fukuoka = 0
+      } else if (upTo === 'luxembourg') {
+        drawn[1] = 0
+        present.fukuoka = 0
+      }
+      motion.focus = null
+      marked = upTo ?? 'fukuoka'
+      placePulse()
+      applyRoute()
       if (options.still || !running) drawStill()
     },
     setRunning(next) {
@@ -637,6 +902,12 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       const previous = { ...size }
       const previousPalette = { ...palette }
       const previousFocus = motion.focus
+      const previousMarked = marked
+      const previousDrawn = [...drawn]
+      const previousPresent = { ...present }
+      /* The picture is always the finished route. */
+      drawn[0] = drawn[1] = 1
+      for (const city of cityKeys) present[city] = 1
       motion.focus = null
       marked = 'fukuoka'
       placePulse()
@@ -650,7 +921,10 @@ export function createGlobe(options: GlobeOptions): GlobeHandle {
       applyPalette()
       frame(previous.width, previous.height, previous.pixelRatio)
       motion.focus = previousFocus
-      marked = previousFocus ?? 'fukuoka'
+      marked = previousMarked
+      drawn[0] = previousDrawn[0]
+      drawn[1] = previousDrawn[1]
+      Object.assign(present, previousPresent)
       placePulse()
       drawStill()
       return image

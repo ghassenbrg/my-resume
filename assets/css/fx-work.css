@@ -1,0 +1,1243 @@
+/* Styles for the work set pieces. Registered in nuxt.config.ts after main.css.
+ *
+ * "After hours": Selected work is the night desk. As the section scrolls in,
+ * its backdrop travels from the page colour to night and the lamp in the
+ * heading picture goes on; text, cards and controls use the night colours
+ * from the start, so only the backdrop changes. "Live windows": each product
+ * shows its screenshots in a lit window that changes by itself, one card at a
+ * time (components/work/ProjectCard.vue, utils/projectMedia.ts).
+ *
+ * Contents: 1 night colours · 2 backdrop and dusk · 3 heading · 4 cards
+ * · 5 window and stage · 6 controls under the window · 7 text · 8 layouts
+ * · 9 more projects · 10 viewer · 11 print */
+
+/* ---------- 1. Night colours ----------
+ * Screen only: the printed page stays black on white. */
+@media screen {
+  #projects.night-desk {
+    --night-bg: #0f1f2a;
+    --pane-base: #0b1820;
+    --horizon-1: rgba(232, 164, 116, 0.42);
+    --horizon-2: rgba(132, 104, 138, 0.38);
+    --lamp-pool: rgba(246, 188, 104, 0.1);
+    --flush: rgba(200, 122, 88, 0.3);
+    /* Outline of a round control: 3:1 against the card. */
+    --ctl-line: #6b7b86;
+
+    --bg: #0f1f2a;
+    --bg-tint: #13242f;
+    --surface: #162a36;
+    --surface-2: #1c3240;
+    --ink: #f4efe4;
+    --ink-2: #c6ced3;
+    --ink-3: #93a1a9;
+    --line: #293f4c;
+    --line-strong: #3e5565;
+    --accent: #74d6c6;
+    --accent-strong: #9fe6da;
+    --accent-soft: #17383a;
+    --gold: #f0b65c;
+    --gold-soft: #3a2d14;
+    --c-teal: #74d6c6;
+    --c-blue: #9cc0fa;
+    --c-coral: #ff9f85;
+    --c-gold: #f0b65c;
+    --c-violet: #c2aef7;
+    --on-solid: #0f1f2a;
+    --shadow-card: 0 2px 0 rgba(3, 9, 13, 0.5), 0 26px 44px -30px rgba(0, 0, 0, 0.8);
+    --shadow-frame: 0 0 0 1px rgba(8, 16, 22, 0.5), 0 3px 0 rgba(3, 9, 13, 0.35), 0 22px 36px -20px rgba(0, 0, 0, 0.7);
+    color: var(--ink);
+  }
+  /* Dark theme: the page is already near black, so the desk is the warm one. */
+  [data-theme="dark"] #projects.night-desk {
+    --night-bg: #19140f;
+    --pane-base: #110d09;
+    --horizon-1: rgba(232, 164, 116, 0.1);
+    --horizon-2: rgba(240, 182, 92, 0.07);
+    --lamp-pool: rgba(246, 188, 104, 0.13);
+    --flush: rgba(214, 128, 84, 0.16);
+    --ctl-line: #7a705f;
+
+    --bg: #19140f;
+    --bg-tint: #1e1812;
+    --surface: #221c15;
+    --surface-2: #29221a;
+    --ink: #f5eee2;
+    --ink-2: #d1c8ba;
+    --ink-3: #a59b8a;
+    --line: #382f24;
+    --line-strong: #504535;
+    --accent-soft: #1d2f2a;
+    --gold-soft: #3a2c14;
+    --on-solid: #19140f;
+    --shadow-card: 0 2px 0 rgba(0, 0, 0, 0.5), 0 26px 44px -30px rgba(0, 0, 0, 0.9);
+    --shadow-frame: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 3px 0 rgba(0, 0, 0, 0.35), 0 22px 36px -20px rgba(0, 0, 0, 0.8);
+  }
+  /* Screenshots are the light in the room: never dimmed here. */
+  #projects.night-desk :is(.frame, .thumb) img {
+    filter: none;
+  }
+}
+
+/* ---------- 2. Backdrop and dusk ---------- */
+#projects.night-desk {
+  /* Height of the soft edges where the page meets the night. */
+  --edge-top: clamp(110px, 26vh, 250px);
+  --edge-top: clamp(110px, 26svh, 250px);
+  --edge-bottom: clamp(90px, 18vh, 170px);
+  --edge-bottom: clamp(90px, 18svh, 170px);
+}
+@media screen {
+  #projects.night-desk {
+    position: relative;
+    isolation: isolate;
+    /* The lamp light may reach past the screen edge on phones. */
+    overflow-x: clip;
+    padding-top: var(--edge-top);
+    padding-bottom: calc(var(--edge-bottom) + clamp(36px, 5vw, 64px));
+  }
+  /* The night itself, with the page's paper grain kept (twice, so it still
+   * shows on the dark). Its top and bottom fade into the page. */
+  #projects.night-desk::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-color: var(--night-bg);
+    background-image: url("../img/grain.png"), url("../img/grain.png");
+    background-size: 128px 128px;
+    background-position: 0 0, 61px 37px;
+    --fade-in: transparent 0, rgba(0, 0, 0, 0.03) calc(var(--edge-top) * 0.15), rgba(0, 0, 0, 0.12) calc(var(--edge-top) * 0.3),
+      rgba(0, 0, 0, 0.3) calc(var(--edge-top) * 0.45), rgba(0, 0, 0, 0.55) calc(var(--edge-top) * 0.6),
+      rgba(0, 0, 0, 0.8) calc(var(--edge-top) * 0.75), rgba(0, 0, 0, 0.95) calc(var(--edge-top) * 0.9), #000 var(--edge-top);
+    --fade-out: #000 calc(100% - var(--edge-bottom)), rgba(0, 0, 0, 0.95) calc(100% - var(--edge-bottom) * 0.9),
+      rgba(0, 0, 0, 0.8) calc(100% - var(--edge-bottom) * 0.75), rgba(0, 0, 0, 0.55) calc(100% - var(--edge-bottom) * 0.6),
+      rgba(0, 0, 0, 0.3) calc(100% - var(--edge-bottom) * 0.45), rgba(0, 0, 0, 0.12) calc(100% - var(--edge-bottom) * 0.3),
+      rgba(0, 0, 0, 0.03) calc(100% - var(--edge-bottom) * 0.15), transparent 100%;
+    -webkit-mask-image: linear-gradient(to bottom, var(--fade-in), var(--fade-out));
+    mask-image: linear-gradient(to bottom, var(--fade-in), var(--fade-out));
+  }
+  /* The last warm light on the horizon, where day turns to night. */
+  #projects.night-desk::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(var(--edge-top) * 1.15);
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      var(--horizon-1) 38%,
+      var(--horizon-2) 62%,
+      transparent 100%
+    );
+  }
+}
+
+/* Halfway between paper and night the plain mix is a dull grey: a warm
+ * flush crosses the page (and the picture) at that moment and is gone again
+ * by night. It lies over the backdrop and the picture, under all text. */
+#projects .dusk-flush {
+  display: none;
+}
+@media screen {
+  #projects .dusk-flush {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--flush);
+    opacity: 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--edge-top), #000 62%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--edge-top), #000 62%, transparent 100%);
+    /* Only the part of the section that can be on screen during the change. */
+    height: 220vh;
+    max-height: 100%;
+  }
+  #projects :is(.dusk-head .section__head, .works, .more-projects) {
+    position: relative;
+    z-index: 1;
+  }
+}
+@keyframes dusk-flush {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 1;
+  }
+}
+
+/* Scroll-linked where the browser can. The workbench comes into view by day;
+ * over the next 60% of a screen the backdrop turns to night and the lamp
+ * goes on (the night picture fades in over the day one). The heading waits
+ * until it is dark enough to be read, so light text never sits on a light
+ * page. Opacity only, so it runs off the main thread. */
+@keyframes dusk-on {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #projects.night-desk {
+      view-timeline: --dusk block;
+    }
+    #projects.night-desk::before,
+    #projects.night-desk::after,
+    #projects.night-desk .dusk-art__night,
+    #projects.night-desk .dusk-art::before,
+    [data-theme="dark"] #projects.night-desk .dusk-art {
+      animation: dusk-on cubic-bezier(0.4, 0, 0.6, 1) both;
+      animation-timeline: --dusk;
+      animation-range: entry 22% entry 84%;
+    }
+    #projects.night-desk .dusk-flush {
+      animation: dusk-flush linear both;
+      animation-timeline: --dusk;
+      animation-range: entry 22% entry 84%;
+    }
+    #projects.night-desk .dusk-head .section__head {
+      animation: dusk-on linear both;
+      animation-timeline: --dusk;
+      animation-range: entry 60% entry 80%;
+    }
+    [data-theme="dark"] #projects.night-desk .dusk-art__night,
+    [data-theme="dark"] #projects.night-desk .dusk-art::before {
+      animation: none;
+    }
+  }
+  /* Elsewhere the section turns when it comes into view (class set in
+   * ProjectsSection.vue; without JavaScript it is simply night). */
+  @supports not (animation-timeline: view()) {
+    #projects.night-desk.is-watched::before,
+    #projects.night-desk.is-watched::after,
+    #projects.night-desk.is-watched .dusk-art__night,
+    #projects.night-desk.is-watched .dusk-art::before,
+    [data-theme="dark"] #projects.night-desk.is-watched .dusk-art {
+      transition: opacity var(--dur-beat) var(--ease-standard);
+    }
+    #projects.night-desk.is-watched.is-night .dusk-flush {
+      animation: dusk-flush var(--dur-beat) var(--ease-standard) both;
+    }
+    #projects.night-desk.is-watched .dusk-head .section__head {
+      transition: opacity var(--dur-base) var(--ease-out) calc(var(--dur-beat) * 0.6), transform 0.7s var(--ease);
+    }
+    #projects.night-desk.is-watched:not(.is-night) .dusk-head .section__head,
+    #projects.night-desk.is-watched:not(.is-night)::before,
+    #projects.night-desk.is-watched:not(.is-night)::after,
+    :root:not([data-theme="dark"]) #projects.night-desk.is-watched:not(.is-night) .dusk-art__night,
+    :root:not([data-theme="dark"]) #projects.night-desk.is-watched:not(.is-night) .dusk-art::before,
+    [data-theme="dark"] #projects.night-desk.is-watched:not(.is-night) .dusk-art {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- 3. Heading: the workbench, day then night ---------- */
+#projects .dusk-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: clamp(24px, 4vw, 44px);
+}
+#projects .dusk-head .section__head {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 0;
+}
+#projects .dusk-head .section__side {
+  display: block;
+}
+#projects .dusk-head .section__lead {
+  max-width: 40ch;
+}
+/* Phones: a band from edge to edge. */
+#projects .dusk-art {
+  position: relative;
+  /* Under the warm flush of the transition, over the backdrop. */
+  z-index: -1;
+  margin-inline: calc(var(--gutter) * -1);
+  aspect-ratio: 3 / 2;
+}
+/* Lamp light spilling past the picture onto the desk. */
+#projects .dusk-art::before {
+  content: "";
+  position: absolute;
+  inset: -16% -12%;
+  background: radial-gradient(closest-side, var(--lamp-pool), transparent 78%);
+  pointer-events: none;
+}
+/* The picture's own backdrop is the night colour: soft edges let it melt in. */
+#projects .dusk-art__frame {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 90%, transparent);
+  mask-composite: intersect;
+}
+#projects .dusk-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media screen {
+  /* Dark theme: there is no day picture; the desk comes out of the dark. */
+  [data-theme="dark"] #projects .dusk-art__day {
+    display: none;
+  }
+  /* Its backdrop is a cold blue, the desk here is warm: only what the lamp
+   * lights is kept (anything darker than the desk gives way to it). */
+  [data-theme="dark"] #projects .dusk-art {
+    mix-blend-mode: lighten;
+  }
+  [data-theme="dark"] #projects .dusk-art__night {
+    filter: brightness(0.8) contrast(1.24);
+  }
+}
+@media (min-width: 700px) {
+  #projects .dusk-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(52%, 560px));
+    align-items: end;
+    gap: 12px clamp(20px, 4vw, 56px);
+  }
+  #projects .dusk-art {
+    order: 2;
+    margin-inline: 0;
+  }
+  /* The heading stands on the same ground as the things in the picture. */
+  #projects .dusk-head .section__head {
+    margin-bottom: clamp(18px, 3.4vw, 44px);
+  }
+}
+
+/* ---------- 4. Cards ---------- */
+#projects .works {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 28px);
+}
+/* Default (phones): one column, name first, then the window, then the text. */
+#projects .work {
+  --lamp: color-mix(in oklab, var(--tint) 60%, #ffdfa6);
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 16px 14px 20px;
+  border-radius: var(--r-lg);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), border-color var(--dur-base) var(--ease-standard);
+}
+#projects .work > * {
+  min-width: 0;
+}
+/* The card whose screenshots are playing carries the highlight (on touch
+ * screens there is no hover to do it). */
+#projects .work[data-live] {
+  border-color: color-mix(in srgb, var(--tint) 46%, var(--line));
+}
+@media (hover: hover) {
+  #projects .work:hover {
+    border-color: color-mix(in srgb, var(--tint) 46%, var(--line));
+    box-shadow: var(--shadow-card);
+  }
+}
+#projects .work__media {
+  order: 0;
+  padding: 0;
+  background: none;
+}
+#projects .work__media-inner {
+  position: static;
+  display: grid;
+  gap: 10px;
+  container: deck / inline-size;
+}
+
+/* ---------- 5. The lit window and its stage ---------- */
+/* The product's colour is the light inside the room. */
+#projects .pane {
+  position: relative;
+  padding: clamp(10px, 4.6cqw, 30px);
+  border-radius: calc(var(--r-lg) - 6px);
+  background-color: color-mix(in srgb, var(--tint) 26%, var(--pane-base, #f1efe9));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 34%, var(--line)), inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  overflow: clip;
+}
+#projects .pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    78% 72% at 50% 46%,
+    color-mix(in srgb, var(--lamp) 62%, transparent) 0%,
+    color-mix(in srgb, var(--lamp) 30%, transparent) 44%,
+    transparent 82%
+  );
+  opacity: 0.72;
+  transition: opacity var(--dur-beat) var(--ease-standard);
+  pointer-events: none;
+}
+#projects .work[data-live] .pane::before {
+  opacity: 1;
+}
+
+/* One 16:10 box on every screen: the card keeps its height whatever plays. */
+#projects .stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(min(52vh, 420px) * 1.6);
+  max-width: calc(min(52svh, 420px) * 1.6);
+  margin-inline: auto;
+  padding: 0;
+  aspect-ratio: 16 / 10;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#projects .stage:focus-visible {
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+#projects .slot {
+  position: relative;
+  flex: none;
+  display: grid;
+  width: calc(var(--w, 1) * 100%);
+  aspect-ratio: var(--ratio);
+  transition: scale var(--dur-base) var(--ease-standard), translate var(--dur-base) var(--ease-settle),
+    opacity var(--dur-base) var(--ease-out);
+}
+#projects .slot > .frame {
+  grid-area: 1 / 1;
+  place-self: center;
+  width: var(--fit, 100%);
+  min-width: 0;
+}
+/* A longer page in the same window: cut at the bottom, not squeezed. */
+#projects .slot > .frame--crop {
+  height: 100%;
+}
+#projects .frame--crop .frame__shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+#projects .frame--crop img {
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* The browser bar scales with its frame (see BROWSER_BAR in projectMedia.ts). */
+#projects .frame--browser .frame__bar {
+  flex: none;
+  gap: 1cqw;
+  height: 4.4cqw;
+  padding: 0 1.9cqw;
+}
+#projects .frame--browser .frame__bar i {
+  width: 1.3cqw;
+  height: 1.3cqw;
+}
+#projects .frame--browser .frame__shell,
+#projects .frame--window .frame__shell,
+#projects .frame--plain .frame__shell,
+#projects .frame--panel .frame__shell {
+  border-radius: clamp(5px, 1.8cqw, 10px);
+  /* While a capture is still on its way: a dim pane, not a white flash. */
+  background: color-mix(in srgb, var(--tint) 16%, var(--surface-2, #fff));
+}
+
+/* Cross-fade: the new capture comes in over the old one. */
+#projects .shot-enter-active {
+  z-index: 1;
+  transition: opacity var(--dur-base) var(--ease-standard);
+}
+#projects .shot-leave-active {
+  transition: opacity var(--dur-base) var(--ease-standard) calc(var(--dur-base) * 0.3);
+}
+#projects .shot-enter-from,
+#projects .shot-leave-to {
+  opacity: 0;
+}
+
+/* Duo: the tall capture stands over the corner of the wide one. The one in
+ * focus comes a step forward. */
+#projects .stage--duo {
+  padding: 0;
+}
+#projects .stage--duo .slot--main {
+  transform-origin: 0 50%;
+}
+#projects .stage--duo .slot--main:not(.is-focus) {
+  scale: 0.97;
+}
+#projects .stage--duo .slot--float {
+  z-index: 1;
+  align-self: flex-end;
+  /* The stage is always laid out left to right (screenshots are not mirrored). */
+  margin-inline-start: -7%;
+  transform-origin: 100% 100%;
+  transition-delay: 0s, 90ms, 90ms;
+}
+#projects .stage--duo .slot--float.is-focus {
+  scale: 1.14;
+}
+#projects .stage--duo .slot .frame--float {
+  position: static;
+  width: var(--fit, 100%);
+  transform: none;
+}
+/* Trio: three phones; the one in focus steps up. */
+#projects .stage--trio {
+  gap: 3.5%;
+  padding: 0;
+  align-items: center;
+}
+#projects .stage.stage--trio .slot .frame:nth-child(n) {
+  flex: none;
+  transform: none;
+}
+#projects .stage--trio .slot--phone {
+  translate: 0 2.5%;
+}
+#projects .stage--trio .slot--phone.is-focus {
+  translate: 0 -2.5%;
+}
+#projects .stage--trio .slot--phone:nth-child(2) {
+  transition-delay: 45ms;
+}
+#projects .stage--trio .slot--phone:nth-child(3) {
+  transition-delay: 90ms;
+}
+/* A press answers on touch screens too. */
+#projects .stage:active .slot {
+  opacity: 0.86;
+  transition-duration: var(--dur-fast);
+  transition-delay: 0s;
+}
+
+/* First time in view: the wide frame settles, the tall one slides up after
+ * it. Once (the page marks revealed cards with .in and never unmarks them),
+ * and only when scripts run. */
+@media (prefers-reduced-motion: no-preference) {
+  #projects.is-watched .work.reveal:not(.in) .slot {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  #projects.is-watched .work.reveal:not(.in) .slot--float {
+    translate: 0 26%;
+  }
+  #projects.is-watched .work.reveal:not(.in) .slot--phone {
+    translate: 0 12%;
+  }
+}
+
+/* ---------- 6. Controls under the window ---------- */
+#projects .deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "thumbs toggle"
+    "where count";
+  align-items: center;
+  gap: 6px 12px;
+  padding-inline: 4px;
+}
+#projects .deck__row {
+  display: contents;
+}
+#projects .thumbs {
+  grid-area: thumbs;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding-block: 4px;
+}
+#projects .thumb {
+  position: relative;
+  flex: 0 1 60px;
+  min-width: 0;
+  height: 42px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  opacity: 0.5;
+  transition: opacity var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
+}
+#projects .thumb img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+#projects .thumb.is-shown {
+  opacity: 0.78;
+}
+#projects .thumb:hover,
+#projects .thumb:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+#projects .thumb.is-current {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
+}
+/* Time left before the next capture. */
+#projects .thumb__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: rgba(9, 18, 24, 0.62);
+}
+#projects .thumb__bar::before,
+#projects .deck__segments b {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  animation: shot-progress 3500ms linear both;
+}
+[dir="rtl"] #projects .thumb__bar::before,
+[dir="rtl"] #projects .deck__segments b {
+  transform-origin: 100% 50%;
+}
+@keyframes shot-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #projects .thumb__bar,
+  #projects .deck__segments b {
+    display: none;
+  }
+}
+/* Narrow cards: no thumbnails, one thin line of segments instead. */
+#projects .deck__segments {
+  grid-area: segs;
+  display: none;
+  gap: 4px;
+}
+#projects .deck__segments i {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+#projects .deck__segments i.is-current {
+  background: var(--ink-3);
+}
+#projects .deck__toggle-slot {
+  grid-area: toggle;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+#projects .deck__toggle {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--ctl-line, var(--line-strong));
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+#projects .deck__toggle:hover {
+  border-color: var(--ink-3);
+  background: var(--surface-2);
+}
+#projects .deck__where {
+  grid-area: where;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+#projects .deck__position {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+#projects .deck__caption {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#projects .thumbs__count {
+  grid-area: count;
+  margin-inline-start: 0;
+  padding: 6px 2px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+#projects .thumbs__count:hover {
+  color: var(--ink);
+}
+@container deck (max-width: 439px) {
+  #projects .deck {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "segs segs segs"
+      "toggle where count";
+    gap: 8px 10px;
+    padding-inline: 2px;
+  }
+  #projects .thumbs {
+    display: none;
+  }
+  #projects .deck__segments {
+    display: flex;
+  }
+  /* The label stays for screen readers; the icon alone is shown. */
+  #projects .thumbs__count {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--ctl-line, var(--line-strong));
+    border-radius: 50%;
+    color: var(--ink);
+  }
+  #projects .thumbs__count-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (pointer: coarse) {
+  #projects .thumb {
+    flex-basis: 64px;
+    height: 46px;
+  }
+  #projects .deck__toggle-slot,
+  #projects .thumbs__count {
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  #projects .deck__toggle-slot {
+    width: 44px;
+  }
+}
+
+/* ---------- 7. Text ---------- */
+#projects .work__head {
+  gap: 12px;
+}
+#projects .work__icon {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 0 rgba(3, 9, 13, 0.45);
+}
+#projects .work__title {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+}
+#projects .badge {
+  margin-top: 4px;
+}
+#projects .work__summary {
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+/* Role and platforms side by side, on the smallest phone too. */
+#projects .work__meta {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding: 10px 0;
+}
+#projects .work__meta > div:only-child {
+  grid-column: 1 / -1;
+}
+#projects .work__detail {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+#projects .work__detail .bullets {
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+#projects .work__links {
+  margin-top: 2px;
+}
+/* SubMate's own switch: subtitles for this page. A toggle, so it is drawn
+ * as one (outlined when off, filled when on), not as a link. */
+#projects .work__cc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding-block: 0;
+  padding-inline: 9px 14px;
+  border: 1px dashed var(--ctl-line, var(--line-strong));
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 0.86rem;
+  font-weight: 560;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+#projects .work__cc-mark {
+  padding: 2px 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+#projects .work__cc[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--lamp, var(--ink));
+  background: color-mix(in srgb, var(--lamp, var(--ink)) 22%, var(--surface));
+  color: var(--ink);
+}
+#projects .work__cc:active {
+  background: var(--surface-2);
+}
+@media (hover: hover) {
+  #projects .work__cc:not([aria-pressed="true"]):hover {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+}
+@media (pointer: coarse) {
+  #projects .work__cc {
+    min-height: 44px;
+  }
+}
+/* The stack as one line of plain mono text. */
+#projects .stack {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.75;
+  color: var(--ink-3);
+}
+#projects .stack li {
+  display: inline;
+}
+#projects .stack li:not(:last-child)::after {
+  content: "\00a0\00b7  ";
+  color: var(--line-strong);
+}
+/* Latin names keep their order on a right-to-left page. */
+[dir="rtl"] #projects .stack {
+  direction: ltr;
+  text-align: end;
+}
+/* Japanese: break between phrases, never inside a word. */
+#projects :is(.work__summary, .bullets > li, .mini > p):lang(ja) {
+  word-break: auto-phrase;
+  line-break: strict;
+  text-wrap: pretty;
+}
+
+/* ---------- 8. Layouts ---------- */
+/* Tablet upright, and very wide screens (two cards per row): the window on
+ * top at a generous size, the text in two columns under it. */
+@media (min-width: 700px) and (max-width: 959px) and (min-height: 521px), (min-width: 2200px) {
+  #projects .work {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    gap: 14px clamp(22px, 3.4vw, 36px);
+    padding: 14px 14px 26px;
+    border-radius: var(--r-xl);
+  }
+  #projects .work__media {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 6px;
+  }
+  #projects .pane {
+    border-radius: calc(var(--r-xl) - 10px);
+  }
+  #projects .work__head,
+  #projects .work__summary,
+  #projects .work__meta,
+  #projects .work__links {
+    grid-column: 1;
+    margin-inline-start: 10px;
+  }
+  #projects .work__head {
+    grid-row: 2;
+  }
+  #projects .work__summary {
+    grid-row: 3;
+  }
+  #projects .work__meta {
+    grid-row: 4;
+  }
+  #projects .work__links {
+    grid-row: 5;
+  }
+  #projects .work__detail {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    margin-inline-end: 10px;
+    padding-top: 6px;
+  }
+}
+@media (min-width: 2200px) {
+  #projects .work {
+    grid-column: span 3;
+  }
+}
+
+/* Laptop, tablet on its side, phone on its side: the window beside the text.
+ * The window follows the reader down a long card. */
+@media (min-width: 960px) and (max-width: 2199px), (min-width: 700px) and (max-width: 959px) and (max-height: 520px) {
+  #projects .work {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    /* Free rows above and below centre the text when it is the shorter side. */
+    grid-template-rows: 1fr repeat(5, auto) 1fr;
+    gap: 14px clamp(22px, 3.2vw, 44px);
+    padding: 12px;
+    padding-inline-end: clamp(20px, 3vw, 40px);
+    border-radius: var(--r-xl);
+  }
+  #projects .pane {
+    border-radius: calc(var(--r-xl) - 10px);
+  }
+  #projects .work__media {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #projects .work__media-inner {
+    position: sticky;
+    top: calc(var(--nav-h) + 16px);
+  }
+  #projects .work__head,
+  #projects .work__summary,
+  #projects .work__meta,
+  #projects .work__detail,
+  #projects .work__links {
+    grid-column: 2;
+  }
+  #projects .work__head {
+    grid-row: 2;
+  }
+  #projects .work__summary {
+    grid-row: 3;
+  }
+  #projects .work__meta {
+    grid-row: 4;
+  }
+  #projects .work__detail {
+    grid-row: 5;
+  }
+  #projects .work__links {
+    grid-row: 6;
+  }
+  /* Every second full card mirrors. */
+  #projects .work:not([data-size="compact"]):nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    padding-inline: clamp(20px, 3vw, 40px) 12px;
+  }
+  #projects .work:not([data-size="compact"]):nth-child(even) .work__media {
+    grid-column: 2;
+  }
+  #projects .work:not([data-size="compact"]):nth-child(even) > :not(.work__media) {
+    grid-column: 1;
+  }
+}
+/* A phone on its side: the whole window must fit under the bar. */
+@media (min-width: 700px) and (max-height: 520px) {
+  #projects .work,
+  #projects .work:not([data-size="compact"]):nth-child(even) {
+    grid-template-columns: 42% minmax(0, 1fr);
+    padding-inline: 12px clamp(20px, 3vw, 40px);
+  }
+  #projects .work:not([data-size="compact"]):nth-child(even) .work__media {
+    grid-column: 1;
+  }
+  #projects .work:not([data-size="compact"]):nth-child(even) > :not(.work__media) {
+    grid-column: 2;
+  }
+  #projects .work__media {
+    justify-content: flex-start;
+  }
+  #projects .work__media-inner {
+    top: calc(var(--nav-h) + 8px);
+  }
+  #projects .stage {
+    max-width: calc((100vh - var(--nav-h) - 132px) * 1.6);
+    max-width: calc((100svh - var(--nav-h) - 132px) * 1.6);
+  }
+}
+
+/* Wide screens: the last three products share a row. Their parts sit on
+ * shared rows, so names, summaries and lists line up across the three. */
+@media (min-width: 1200px) and (max-width: 2199px) {
+  #projects .work[data-size="compact"] {
+    grid-column: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr auto;
+    gap: 12px;
+    padding: 12px 12px 22px;
+    border-radius: var(--r-lg);
+  }
+  @supports (grid-template-rows: subgrid) {
+    #projects .work[data-size="compact"] {
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+      row-gap: 12px;
+    }
+  }
+  #projects .work[data-size="compact"] .pane {
+    border-radius: calc(var(--r-lg) - 8px);
+  }
+  #projects .work[data-size="compact"] > * {
+    grid-column: 1;
+    margin-inline: 10px;
+  }
+  #projects .work[data-size="compact"] .work__media {
+    grid-row: 1;
+    display: block;
+    margin-inline: 0;
+  }
+  #projects .work[data-size="compact"] .work__media-inner {
+    position: static;
+  }
+  #projects .work[data-size="compact"] .work__head {
+    grid-row: 2;
+    margin-top: 4px;
+  }
+  #projects .work[data-size="compact"] .work__summary {
+    grid-row: 3;
+    font-size: 0.95rem;
+  }
+  #projects .work[data-size="compact"] .work__meta {
+    grid-row: 4;
+    align-self: start;
+  }
+  #projects .work[data-size="compact"] .work__detail {
+    grid-row: 5;
+  }
+  #projects .work[data-size="compact"] .work__detail .bullets {
+    font-size: 0.88rem;
+  }
+  #projects .work[data-size="compact"] .work__links {
+    grid-row: 6;
+    align-self: end;
+  }
+  #projects .work[data-size="compact"] .work__title {
+    font-size: 1.5rem;
+  }
+  #projects .work[data-size="compact"]:nth-child(3n + 2) {
+    transition-delay: 0.08s;
+  }
+  #projects .work[data-size="compact"]:nth-child(3n) {
+    transition-delay: 0.16s;
+  }
+}
+
+/* ---------- 9. More projects ---------- */
+#projects .more-projects__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+#projects .more-projects__count {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+#projects .mini {
+  box-shadow: var(--shadow-card);
+}
+/* Phones, upright or on their side: one row that scrolls sideways, so two
+ * entries cost the height of one. Every entry stays in the page. */
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) {
+  #projects .more-projects__count {
+    display: block;
+  }
+  #projects .more-projects__grid {
+    display: flex;
+    gap: 12px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #projects .more-projects__grid::-webkit-scrollbar {
+    display: none;
+  }
+  #projects .more-projects__grid > .mini {
+    flex: 0 0 min(82vw, 420px);
+    scroll-snap-align: start;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 10. Screenshot viewer ---------- */
+.lightbox__zoom {
+  margin-inline-start: auto;
+}
+.lightbox__zoom + .lightbox__close {
+  margin-inline-start: 0;
+}
+.lightbox__zoom[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+/* Enlarged: the capture takes the full height and moves sideways. */
+.lightbox__figure.is-zoomed {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+.lightbox__figure.is-zoomed img {
+  position: static;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  animation: none;
+}
+/* A phone on its side: the capture takes the whole height; the bar and the
+ * caption lie over it. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lightbox__inner {
+    position: relative;
+    display: block;
+  }
+  .lightbox__stage {
+    position: absolute;
+    inset: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 6px clamp(8px, 2vw, 24px);
+  }
+  .lightbox__nav {
+    position: static;
+  }
+  .lightbox__bar,
+  .lightbox__caption {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .lightbox__bar {
+    top: 0;
+    padding-block: 8px 22px;
+    background: linear-gradient(to bottom, rgba(13, 15, 19, 0.86), transparent);
+  }
+  .lightbox__bar > * {
+    pointer-events: auto;
+  }
+  .lightbox__caption {
+    bottom: 0;
+    padding: 22px 76px 8px;
+    font-size: 0.84rem;
+    background: linear-gradient(to top, rgba(13, 15, 19, 0.88), transparent);
+  }
+}
+
+/* ---------- 11. Print ---------- */
+@media print {
+  /* On paper each product is a plain text block: no screenshots, no night,
+     and several products to a page. */
+  #projects .dusk-art,
+  #projects .dusk-flush,
+  #projects .deck,
+  #projects .work__media,
+  #projects .more-projects__count {
+    display: none !important;
+  }
+  #projects.night-desk,
+  #projects.night-desk::before,
+  #projects.night-desk::after {
+    background: none !important;
+    color: inherit;
+  }
+  #projects.night-desk::before,
+  #projects.night-desk::after {
+    display: none !important;
+  }
+  #projects .dusk-head {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    margin: 0 0 12pt;
+  }
+  #projects .works,
+  #projects .more-projects__grid {
+    display: block !important;
+    overflow: visible !important;
+  }
+  #projects .work,
+  #projects .mini {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0 0 10pt !important;
+    padding: 10pt 12pt !important;
+    border: 1px solid #ccc !important;
+    border-radius: 6pt;
+    background: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  #projects .work > *,
+  #projects .work__body {
+    position: static !important;
+    max-width: none !important;
+    margin-block: 0 6pt;
+  }
+  #projects .pane {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #projects .pane::before {
+    display: none;
+  }
+}

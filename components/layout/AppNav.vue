@@ -2,7 +2,7 @@
   <header
     ref="barRef"
     class="topbar no-print"
-    :class="{ 'is-scrolled': scrolled, 'is-open': menuOpen }"
+    :class="{ 'is-scrolled': scrolled, 'is-open': menuOpen, 'is-away': away && !menuOpen, 'is-night': overNight && !menuOpen }"
   >
     <div class="container topbar__inner">
       <a class="brand" href="#hero" @click="handleNavClick('hero')">
@@ -43,6 +43,20 @@
           </a>
         </nav>
 
+        <!-- Narrow screens: one button names the current language; the list is in the menu. -->
+        <button
+          v-if="availableLanguages.length > 1"
+          class="lang-toggle"
+          type="button"
+          :aria-label="uiCopy.languageLabel"
+          :aria-expanded="menuOpen"
+          aria-controls="mobile-navigation"
+          @click="toggleLanguages"
+        >
+          <AppIcon name="globe" :size="15" />
+          <span :lang="languageTag(activeLanguage)">{{ compactLabel(activeLanguage) }}</span>
+        </button>
+
         <button
           class="icon-button"
           type="button"
@@ -62,7 +76,7 @@
           @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
         >
           <AppIcon name="download" :size="14" />
-          {{ uiCopy.actions.downloadShort }}
+          <span class="button__label">{{ uiCopy.actions.downloadShort }}</span>
         </a>
 
         <button
@@ -98,6 +112,21 @@
         {{ uiCopy.nav[id] }}
       </a>
     </nav>
+    <!-- The same language links as the bar, with full names, for screens where the bar has no room. -->
+    <nav v-if="availableLanguages.length > 1" class="mobile-menu__langs" :aria-label="uiCopy.languageLabel">
+      <a
+        v-for="language in availableLanguages"
+        :key="language.code"
+        class="mobile-menu__lang"
+        :href="languagePath(language.code)"
+        :hreflang="languageTag(language.code)"
+        :lang="languageTag(language.code)"
+        :aria-current="language.code === activeLanguage ? 'true' : undefined"
+        @click.prevent="selectLanguageFromMenu(language.code)"
+      >
+        {{ language.label }}
+      </a>
+    </nav>
     <div class="mobile-menu__foot">
       <a v-if="cvLink" class="button button--primary" :href="cvLink" download @click="onMobileCvClick">
         <AppIcon name="download" :size="16" />
@@ -113,7 +142,7 @@
 
 <script setup lang="ts">
 import AppIcon from '~/components/ui/AppIcon.vue'
-import { NAV_SECTION_IDS, SECTION_IDS, languagePath, languageVisuals, type NavSectionId } from '~/data/resume-ui'
+import { NAV_SECTION_IDS, SECTION_IDS, languagePath, languageTag, languageVisuals, type NavSectionId } from '~/data/resume-ui'
 
 /* Fixed top bar: section links, language switch, theme toggle and the CV
  * download. Below 1080px the section links move into a menu. */
@@ -137,6 +166,10 @@ const name = computed(() => cvData.value?.hero.name ?? 'Ghassen Bargougui')
 const email = computed(() => cvConfig.value?.contact.email ?? '')
 
 const scrolled = ref(false)
+// On short screens (a phone held sideways) the bar slides away while reading down.
+const away = ref(false)
+// The bar takes night colours while it lies over the dark part of Selected work.
+const overNight = ref(false)
 const menuOpen = ref(false)
 const activeSection = ref<string>('hero')
 const barRef = ref<HTMLElement | null>(null)
@@ -145,8 +178,12 @@ const menuRef = ref<HTMLElement | null>(null)
 const toggleRef = ref<HTMLButtonElement | null>(null)
 const trackedSections = new Set<string>()
 
-const shortLabel = (code: string) => (code === 'jp' ? '日本語' : languageVisuals[code]?.shortLabel ?? code.toUpperCase())
-const languageTag = (code: string) => (code === 'jp' ? 'ja' : code)
+// Japanese and Arabic show their own name; a two-letter Latin code would not be read as theirs.
+const OWN_SCRIPT_LABELS: Record<string, string> = { jp: '日本語', ar: 'العربية' }
+const shortLabel = (code: string) => OWN_SCRIPT_LABELS[code] ?? languageVisuals[code]?.shortLabel ?? code.toUpperCase()
+// The one-button form: a short code, or the language's own short name.
+const COMPACT_LABELS: Record<string, string> = { jp: '日本語', ar: 'عربي' }
+const compactLabel = (code: string) => COMPACT_LABELS[code] ?? languageVisuals[code]?.shortLabel ?? code.toUpperCase()
 
 // Swap the content, then put the language in the address bar so the page can
 // be shared and reloaded in that language. The section in view is kept.
@@ -165,6 +202,23 @@ const handleNavClick = (id: string) => {
   activeSection.value = id
   trackEvent('navigation_click', { section: id })
   void nextTick(() => document.getElementById(id)?.focus({ preventScroll: true }))
+}
+
+// The language button opens the menu with the language list in view and focused.
+const toggleLanguages = async () => {
+  menuOpen.value = !menuOpen.value
+  if (!menuOpen.value) {
+    return
+  }
+  await nextTick()
+  const current = menuRef.value?.querySelector<HTMLElement>('.mobile-menu__lang[aria-current="true"]')
+  current?.scrollIntoView({ block: 'nearest' })
+  current?.focus({ preventScroll: true })
+}
+
+const selectLanguageFromMenu = async (code: string) => {
+  menuOpen.value = false
+  await selectLanguage(code)
 }
 
 const onMobileCvClick = () => {
@@ -216,9 +270,28 @@ const updateActiveSection = () => {
   }
 }
 
+let lastY = 0
+const SHORT_SCREEN = '(max-height: 500px)'
+
 const evaluateScroll = () => {
   scrollFrame = 0
   const y = window.scrollY
+
+  const nightStart = document.querySelector<HTMLElement>('#projects.night-desk .section__head')
+  const nightEnd = document.getElementById('projects')
+  const barBottom = barRef.value?.offsetHeight ?? 64
+  overNight.value = Boolean(
+    nightStart &&
+      nightEnd &&
+      nightStart.getBoundingClientRect().top < barBottom &&
+      nightEnd.getBoundingClientRect().bottom > barBottom + 140,
+  )
+
+  // Short screens only: away when moving down past the first screen, back on any move up.
+  if (Math.abs(y - lastY) > 6) {
+    away.value = y > lastY && y > 160 && window.matchMedia(SHORT_SCREEN).matches
+    lastY = y
+  }
 
   if (!scrolled.value && y > SCROLL_ON) {
     scrolled.value = true
@@ -271,8 +344,19 @@ watch(menuOpen, (open: boolean) => {
   }
 })
 
+// On tablets the menu is a small panel: a press anywhere else closes it.
+const onPointerDown = (event: PointerEvent) => {
+  if (!menuOpen.value) {
+    return
+  }
+  const target = event.target as Node | null
+  if (target && !barRef.value?.contains(target) && !menuRef.value?.contains(target)) {
+    menuOpen.value = false
+  }
+}
+
 const onResize = () => {
-  if (menuOpen.value && window.matchMedia('(min-width: 1081px)').matches) {
+  if (menuOpen.value && window.matchMedia('(min-width: 1181px)').matches) {
     menuOpen.value = false
   }
   updateActiveSection()
@@ -286,6 +370,7 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onResize)
   window.addEventListener('keydown', onKeydown)
+  document.addEventListener('pointerdown', onPointerDown)
   void nextTick(placePill)
   // Link widths change once the web fonts arrive.
   void document.fonts?.ready.then(placePill)
@@ -295,6 +380,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('pointerdown', onPointerDown)
   cancelAnimationFrame(scrollFrame)
 
   if (import.meta.client) {

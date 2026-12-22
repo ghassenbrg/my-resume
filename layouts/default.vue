@@ -8,6 +8,8 @@
     <AppFooter />
     <AppBackToTop />
     <ScreenshotViewer />
+    <SubtitleStrip />
+    <AppToast />
   </div>
 </template>
 
@@ -16,6 +18,8 @@ import AppNav from '~/components/layout/AppNav.vue'
 import AppFooter from '~/components/layout/AppFooter.vue'
 import AppBackToTop from '~/components/layout/AppBackToTop.vue'
 import ScreenshotViewer from '~/components/work/ScreenshotViewer.vue'
+import AppToast from '~/components/fx/AppToast.vue'
+import SubtitleStrip from '~/components/fx/SubtitleStrip.vue'
 
 const { uiCopy, activeLanguage, cvData, cvConfig, loadConfig } = useCvData()
 const { theme, hasStoredPreference } = useTheme()
@@ -30,6 +34,8 @@ useRevealObserver(
 
 // Load the shared config after the first paint.
 usePointerFx()
+// The Downshelf and Sidefolk notes (see composables/useFxNotes.ts).
+useFxNotes()
 
 onMounted(async () => {
   await loadConfig()
