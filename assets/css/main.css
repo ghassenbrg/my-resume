@@ -1008,12 +1008,14 @@ section:focus-visible {
 }
 
 /* ---------- Theme change: the new theme opens as a circle from the button ---------- */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Scoped to a theme change (`data-vt="theme"`, set in useTheme.ts), so other
+ * view transitions on the page keep their own motion. */
+html[data-vt="theme"]::view-transition-old(root),
+html[data-vt="theme"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+html[data-vt="theme"]::view-transition-new(root) {
   animation: theme-reveal 0.55s var(--settle) both;
 }
 @keyframes theme-reveal {
@@ -1397,7 +1399,7 @@ section:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  ::view-transition-new(root) {
+  html[data-vt="theme"]::view-transition-new(root) {
     animation: none;
   }
 }

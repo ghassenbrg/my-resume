@@ -39,10 +39,15 @@ export default defineNuxtConfig({
   // main.css is the design system; each bento-* file holds one area of the page.
   css: [
     '~/assets/css/main.css',
+    '~/assets/css/motion-core.css',
     '~/assets/css/bento-hero.css',
     '~/assets/css/bento-experience.css',
     '~/assets/css/bento-work.css',
     '~/assets/css/bento-skills.css',
+    // Motion: one file per area, after the layout it moves.
+    '~/assets/css/motion-hero.css',
+    '~/assets/css/motion-work.css',
+    '~/assets/css/motion-flow.css',
   ],
   typescript: {
     strict: true,

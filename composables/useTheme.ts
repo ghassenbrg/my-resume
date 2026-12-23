@@ -42,7 +42,7 @@ export const useTheme = () => {
   const toggleTheme = (event?: Event) => {
     const next: ThemeName = theme.value === 'dark' ? 'light' : 'dark'
     const root = document.documentElement
-    const start = (document as Document & { startViewTransition?: (update: () => void) => unknown }).startViewTransition
+    const start = (document as Document & { startViewTransition?: (update: () => void) => { finished: Promise<unknown> } }).startViewTransition
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!start || reduced) {
       setTheme(next)
@@ -51,10 +51,16 @@ export const useTheme = () => {
     const origin = event?.currentTarget instanceof HTMLElement ? event.currentTarget.getBoundingClientRect() : null
     root.style.setProperty('--vt-x', origin ? `${origin.left + origin.width / 2}px` : '100%')
     root.style.setProperty('--vt-y', origin ? `${origin.top + origin.height / 2}px` : '0%')
-    start.call(document, () => {
+    // The circle's rules apply only while this mark is on (see main.css).
+    root.setAttribute('data-vt', 'theme')
+    const transition = start.call(document, () => {
       setTheme(next)
       applyDataTheme(next)
     })
+    const done = () => {
+      if (root.getAttribute('data-vt') === 'theme') root.removeAttribute('data-vt')
+    }
+    transition.finished.then(done, done)
   }
 
   onMounted(() => {

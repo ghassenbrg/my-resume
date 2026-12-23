@@ -24,12 +24,30 @@ export const useRevealObserver = (dep?: MaybeRefOrGetter<unknown>) => {
 
   const reveal = (element: Element) => {
     arrivals?.unobserve(element)
+    // Shown while the language is changing: in place at once, no second entrance.
+    if (document.documentElement.hasAttribute('data-swap')) element.setAttribute('data-still', '')
     element.setAttribute('data-in', '')
   }
   // On screen, or above it: the reader is here or has been.
   const reached = (element: Element) => element.getBoundingClientRect().top < window.innerHeight * 0.94
 
+  /* Loops (a clock's sky, a travelling dot) live in elements marked `data-amb`.
+   * They get `data-live` only while on screen, and <html> gets `data-away`
+   * while the tab is hidden: the stylesheet pauses every loop otherwise
+   * (motion-core.css), so nothing animates where nobody is looking. */
+  let presence: IntersectionObserver | null = null
+  const present = new WeakSet<Element>()
+  const onVisibility = () => document.documentElement.toggleAttribute('data-away', document.hidden)
+
   const scan = () => {
+    if (presence) {
+      document.querySelectorAll('[data-amb]').forEach((element: Element) => {
+        if (!present.has(element)) {
+          present.add(element)
+          presence?.observe(element)
+        }
+      })
+    }
     document.querySelectorAll('.reveal:not([data-in])').forEach((element: Element) => {
       if (!arrivals || reached(element)) {
         reveal(element)
@@ -59,6 +77,13 @@ export const useRevealObserver = (dep?: MaybeRefOrGetter<unknown>) => {
         { threshold: 0.06, rootMargin: '0px 0px -5% 0px' },
       )
     }
+    if ('IntersectionObserver' in window) {
+      presence = new IntersectionObserver((entries: IntersectionObserverEntry[]) => {
+        entries.forEach((entry: IntersectionObserverEntry) => entry.target.toggleAttribute('data-live', entry.isIntersecting))
+      })
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    onVisibility()
     if ('MutationObserver' in window) {
       // Only tiles that are added or removed matter here.
       changes = new MutationObserver(scan)
@@ -73,6 +98,9 @@ export const useRevealObserver = (dep?: MaybeRefOrGetter<unknown>) => {
     arrivals = null
     changes?.disconnect()
     changes = null
+    presence?.disconnect()
+    presence = null
+    document.removeEventListener('visibilitychange', onVisibility)
     window.removeEventListener('scroll', onScroll)
     window.removeEventListener('resize', onScroll)
     cancelAnimationFrame(frame)

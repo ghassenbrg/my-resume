@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { prefersReducedMotion } from '~/composables/useMotion'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import { fill, getBentoCopy } from '~/data/bento'
 import { languageNativeLabels, languagePath, languageTag, languageVisuals } from '~/data/resume-ui'
@@ -161,34 +162,54 @@ const restorePlace = (place: Place) => {
   const top = window.scrollY + rect.top + place.ratio * rect.height - window.innerHeight * READING_LINE
   window.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
 }
-/* The new language's text and fonts settle over a few frames: put the reader
- * back on their spot until they move the page themselves. */
+/* The new language's text, fonts and pictures settle over a moment (longer on
+ * a slow connection): each time the page's height changes, put the reader back
+ * on their spot, until they move the page themselves. */
 const keepPlace = (place: Place) => {
   let moved = false
-  const stop = () => { moved = true }
   const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
-  for (const event of events) window.addEventListener(event, stop, { passive: true, once: true })
+  const main = document.querySelector('main')
+  const sizes = main && 'ResizeObserver' in window ? new ResizeObserver(() => restore()) : null
+  const end = () => {
+    moved = true
+    sizes?.disconnect()
+    for (const event of events) window.removeEventListener(event, end)
+  }
   const restore = () => { if (!moved) restorePlace(place) }
+  for (const event of events) window.addEventListener(event, end, { passive: true, once: true })
+  if (main) sizes?.observe(main)
   restore()
   requestAnimationFrame(restore)
-  for (const delay of [120, 400, 900]) window.setTimeout(restore, delay)
   void document.fonts?.ready.then(restore)
-  window.setTimeout(() => {
-    for (const event of events) window.removeEventListener(event, stop)
-  }, 1000)
+  window.setTimeout(end, 4000)
 }
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 const selectLanguage = async (code: string) => {
   const wasOpen = menuOpen.value
   menuOpen.value = false
   if (wasOpen) langButton.value?.focus({ preventScroll: true })
   if (code === activeLanguage.value) return
+  const root = document.documentElement
   const place = window.scrollY > 0 ? readPlace() : null
   const hash = active.value === 'hero' ? '' : `#${active.value}`
-  await setActiveLanguage(code)
-  // The page does not scroll on a language change (see pages/index.vue).
-  await navigateTo({ path: languagePath(code), hash }, { replace: true })
-  await nextTick()
-  if (place) keepPlace(place)
+  // The text dissolves across (motion-core.css). While `data-swap` is on, tiles
+  // that are shown again skip their entrance (useReveal.ts).
+  const animated = !prefersReducedMotion()
+  root.setAttribute('data-swap', 'out')
+  root.setAttribute('data-swapped', '')
+  try {
+    if (animated) await wait(140)
+    await setActiveLanguage(code)
+    // The page does not scroll on a language change (see pages/index.vue).
+    await navigateTo({ path: languagePath(code), hash }, { replace: true })
+    await nextTick()
+    if (place) keepPlace(place)
+  } finally {
+    root.setAttribute('data-swap', 'in')
+    window.setTimeout(() => {
+      if (root.getAttribute('data-swap') === 'in') root.removeAttribute('data-swap')
+    }, 360)
+  }
 }
 
 const onNav = (id: string) => {

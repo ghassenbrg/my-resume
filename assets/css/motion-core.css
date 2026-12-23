@@ -1,0 +1,69 @@
+/* The motion language of the page. Three curves, one duration scale, one
+ * stagger rule, so everything that moves reads as one family:
+ *
+ *   --settle  arriving and coming to rest: tiles, text, wipes, flights
+ *   --spring  small things that land (under ~120px): icons, chips, dots, numerals
+ *   --glide   travelling from A to B while staying on screen, and every loop
+ *
+ *   120ms press · 180ms feedback (--fast) · 320ms state change
+ *   560ms tile or flight · 900ms first screen and drawings
+ *
+ * Lanes, so effects add up instead of overriding each other:
+ *   transform                 entrances (keyframes) and simple hover lifts
+ *   translate / rotate / scale  pointer-driven motion, loops, scroll depth
+ *   opacity                   entrances
+ *
+ * Nothing here hides text: only `.reveal` rests at opacity 0 (main.css), and
+ * children animate with `backwards` keyframes under `[data-in]`. */
+:root {
+  --glide: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Multiplies every sideways offset: 1 left-to-right, -1 right-to-left. */
+  --dir: 1;
+  /* Loops run only where the page says they are on screen (see useReveal.ts). */
+  --play: paused;
+}
+[dir="rtl"] {
+  --dir: -1;
+}
+
+/* ---------- Loops: on screen, tab in front ---------- */
+/* An element with `data-amb` holds loops. It gets `data-live` while it is on
+ * screen; every loop inside declares `animation-play-state: var(--play)`. */
+[data-live] {
+  --play: running;
+}
+html[data-away] [data-live] {
+  --play: paused;
+}
+
+/* ---------- Stagger: 45ms between siblings, 8 steps at most ---------- */
+.seq > :nth-child(1) { --k: 0; }
+.seq > :nth-child(2) { --k: 1; }
+.seq > :nth-child(3) { --k: 2; }
+.seq > :nth-child(4) { --k: 3; }
+.seq > :nth-child(5) { --k: 4; }
+.seq > :nth-child(6) { --k: 5; }
+.seq > :nth-child(7) { --k: 6; }
+.seq > :nth-child(8) { --k: 7; }
+.seq > :nth-child(n + 9) { --k: 8; }
+
+/* ---------- Language change ---------- */
+/* The page is rendered again in the new language. Its text dissolves across;
+ * nothing plays its entrance a second time: tiles shown during the change carry
+ * `data-still` (useReveal.ts), and the first screen's entrance is off for good
+ * once a change has happened (`data-swapped` on <html>). */
+html[data-swapped] .rise,
+.reveal[data-still] {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-swap] main {
+    transition: opacity 0.14s ease-in;
+  }
+  html[data-swap="out"] main {
+    opacity: 0;
+  }
+  html[data-swap="in"] main {
+    transition: opacity 0.32s var(--settle);
+  }
+}
