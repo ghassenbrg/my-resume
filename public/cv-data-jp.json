@@ -748,50 +748,50 @@
         {
           "src": "/work/playtime/phone-home.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Playtimeのホーム画面。マスコットのMochiとおすすめのゲームを表示",
+          "width": 780,
+          "height": 1696,
+          "alt": "iPhone版Playtimeのホーム画面。おすすめのゲーム、続きから遊べるゲーム、今日の目標を表示",
           "caption": "ホーム"
+        },
+        {
+          "src": "/work/playtime/phone-games.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "ゲーム一覧の画面。検索欄、カテゴリ、パズルゲームを表示",
+          "caption": "ゲーム一覧"
         },
         {
           "src": "/work/playtime/phone-chkobba.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "チュニジアのカードゲームChkobba。中庭を背景にMochiと対戦する画面",
           "caption": "Chkobba"
         },
         {
+          "src": "/work/playtime/phone-mahjong.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "Mahjong Solitaireの画面。同じ牌をペアで取っていく盤面と、ルールを伝えるMochiを表示",
+          "caption": "Mahjong Solitaire"
+        },
+        {
           "src": "/work/playtime/phone-daily-word.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Daily Wordのパズル画面。文字のマス目と画面上のキーボードを表示",
           "caption": "Daily Word"
         },
         {
           "src": "/work/playtime/phone-kakuro.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Kakuro（カックロ）のパズル画面。マス目と数字パッドを表示",
           "caption": "Kakuro"
-        },
-        {
-          "src": "/work/playtime/phone-memory.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Memory Pairsのゲーム画面。4×4の盤面でMochiと対戦",
-          "caption": "Memory Pairs"
-        },
-        {
-          "src": "/work/playtime/phone-together.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "2人プレイの画面。1台で一緒に遊ぶゲームを選択",
-          "caption": "2人プレイ"
         }
       ]
     },

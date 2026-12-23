@@ -294,14 +294,16 @@
   --glow: rgba(240, 138, 93, 0.6);
   background: linear-gradient(175deg, #ffe2c8 0%, #ffc79f 100%);
 }
+/* The screens are iPhone screenshots (9 : 19.6). The stage is as tall as a
+ * tilted phone: 2.5 times its width. */
 .prod--playtime .prod__shots {
-  aspect-ratio: 453 / 330;
-  max-height: 350px;
+  aspect-ratio: 453 / 362;
+  max-height: 380px;
   margin-inline: calc(var(--p) * -0.6);
 }
 .prod--playtime .shot {
   position: absolute;
-  --w: min(168px, 36cqw);
+  --w: min(150px, 32cqw);
   inset-inline-start: calc(50% - var(--w) / 2);
   top: 7%;
 }

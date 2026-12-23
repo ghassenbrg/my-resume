@@ -40,6 +40,17 @@ const seoDescription = computed(() =>
 
 // Document language for SEO / accessibility (jp dataset maps to the ja tag).
 const htmlLang = computed(() => languageTag(activeLanguage.value))
+// Tag → path of every published language, for the script below: {"en":"/","fr":"/fr",…}.
+const languageInitScript = computed(() => {
+  const paths = Object.fromEntries(availableLanguages.value.map(({ code }) => [languageTag(code), languagePath(code)]))
+  return `(function(){try{if(location.pathname!=='/')return;var P=${JSON.stringify(paths)};`
+    + "try{if(document.referrer&&new URL(document.referrer).origin===location.origin)return;}catch(e){}"
+    + "var pick=function(v){var b=String(v||'').toLowerCase().split(/[-_]/)[0];if(b==='jp')b='ja';return Object.prototype.hasOwnProperty.call(P,b)?b:null;};"
+    + "var t=null;try{t=pick(localStorage.getItem('cv-lang'));}catch(e){}"
+    + "if(!t){var L=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];for(var i=0;i<L.length&&!t;i++){t=pick(L[i]);}}"
+    + "if(t&&P[t]!=='/'){var d=document.documentElement;d.style.visibility='hidden';setTimeout(function(){d.style.visibility='';},3000);location.replace(P[t]+location.search+location.hash);}"
+    + "}catch(e){}})();"
+})
 // Arabic is laid out right to left; the stylesheet uses start/end, so it mirrors from this.
 const htmlDir = computed(() => languageDirection(activeLanguage.value))
 
@@ -188,6 +199,15 @@ useHead(() => ({
           innerHTML: JSON.stringify(structuredData.value).replace(/</g, '\\u003c'),
         }]
       : []),
+    {
+      // A visit to "/" opens in the visitor's language: the one they picked
+      // here before, else the first of their browser's languages that has a
+      // page. Runs before anything is drawn, only on "/", and not when the
+      // visitor arrives from another page of this site (they chose "/" there).
+      key: 'language-init',
+      innerHTML: languageInitScript.value,
+      tagPosition: 'head',
+    },
     {
       // Apply the saved theme before paint to avoid a flash of the wrong theme.
       key: 'theme-init',

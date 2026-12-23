@@ -747,50 +747,50 @@
         {
           "src": "/work/playtime/phone-home.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Écran d’accueil de Playtime avec la mascotte Mochi et un jeu suggéré",
+          "width": 780,
+          "height": 1696,
+          "alt": "Écran d’accueil de Playtime sur iPhone avec un jeu suggéré, une partie à reprendre et les objectifs du jour",
           "caption": "Accueil"
+        },
+        {
+          "src": "/work/playtime/phone-games.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "Liste des jeux avec un champ de recherche, des catégories et les casse-têtes",
+          "caption": "Tous les jeux"
         },
         {
           "src": "/work/playtime/phone-chkobba.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Chkobba, jeu de cartes tunisien, joué contre Mochi dans le décor d’un patio",
           "caption": "Chkobba"
         },
         {
+          "src": "/work/playtime/phone-mahjong.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "Plateau de Mahjong Solitaire avec des tuiles à associer par paires, et Mochi qui rappelle la règle",
+          "caption": "Mahjong Solitaire"
+        },
+        {
           "src": "/work/playtime/phone-daily-word.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Casse-tête Daily Word avec une grille de lettres et un clavier à l’écran",
           "caption": "Daily Word"
         },
         {
           "src": "/work/playtime/phone-kakuro.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Casse-tête Kakuro avec une grille et un pavé numérique",
           "caption": "Kakuro"
-        },
-        {
-          "src": "/work/playtime/phone-memory.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Jeu Memory Pairs contre Mochi, sur un plateau de quatre sur quatre",
-          "caption": "Memory Pairs"
-        },
-        {
-          "src": "/work/playtime/phone-together.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Écran deux joueurs pour choisir un jeu à partager sur un même téléphone",
-          "caption": "Deux joueurs"
         }
       ]
     },

@@ -747,50 +747,50 @@
         {
           "src": "/work/playtime/phone-home.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Playtime home screen with the mascot Mochi and a game picked for you",
+          "width": 780,
+          "height": 1696,
+          "alt": "Playtime home screen on iPhone with a game picked for you, a game to continue, and today’s goals",
           "caption": "Home"
+        },
+        {
+          "src": "/work/playtime/phone-games.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "Games list with a search field, categories, and the puzzle games",
+          "caption": "All games"
         },
         {
           "src": "/work/playtime/phone-chkobba.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Chkobba, a Tunisian card game, played against Mochi in a courtyard setting",
           "caption": "Chkobba"
         },
         {
+          "src": "/work/playtime/phone-mahjong.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "Mahjong Solitaire board of tiles to pair, with Mochi stating the rule",
+          "caption": "Mahjong Solitaire"
+        },
+        {
           "src": "/work/playtime/phone-daily-word.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Daily Word puzzle with a letter grid and an on-screen keyboard",
           "caption": "Daily Word"
         },
         {
           "src": "/work/playtime/phone-kakuro.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "Kakuro number puzzle with a grid and a number pad",
           "caption": "Kakuro"
-        },
-        {
-          "src": "/work/playtime/phone-memory.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Memory Pairs game against Mochi with a four-by-four board",
-          "caption": "Memory Pairs"
-        },
-        {
-          "src": "/work/playtime/phone-together.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "Two-player screen for choosing a game to play together on one phone",
-          "caption": "Two players"
         }
       ]
     },

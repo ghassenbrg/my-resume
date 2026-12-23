@@ -748,50 +748,50 @@
         {
           "src": "/work/playtime/phone-home.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "الشاشة الرئيسية في Playtime مع التميمة Mochi ولعبة مختارة لك",
+          "width": 780,
+          "height": 1696,
+          "alt": "الشاشة الرئيسية في Playtime على iPhone مع لعبة مختارة لك، ولعبة للمتابعة، وأهداف اليوم",
           "caption": "الرئيسية"
+        },
+        {
+          "src": "/work/playtime/phone-games.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "قائمة الألعاب مع حقل بحث وفئات وألعاب الأحاجي",
+          "caption": "كل الألعاب"
         },
         {
           "src": "/work/playtime/phone-chkobba.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "لعبة الورق التونسية Chkobba في مواجهة Mochi داخل فناء دار",
           "caption": "Chkobba"
         },
         {
+          "src": "/work/playtime/phone-mahjong.webp",
+          "frame": "phone",
+          "width": 780,
+          "height": 1696,
+          "alt": "لوحة Mahjong Solitaire بقطع تُطابق أزواجا، مع Mochi يذكّر بالقاعدة",
+          "caption": "Mahjong Solitaire"
+        },
+        {
           "src": "/work/playtime/phone-daily-word.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "أحجية Daily Word مع شبكة حروف ولوحة مفاتيح على الشاشة",
           "caption": "Daily Word"
         },
         {
           "src": "/work/playtime/phone-kakuro.webp",
           "frame": "phone",
-          "width": 720,
-          "height": 1280,
+          "width": 780,
+          "height": 1696,
           "alt": "أحجية الأرقام Kakuro مع شبكة ولوحة أرقام",
           "caption": "Kakuro"
-        },
-        {
-          "src": "/work/playtime/phone-memory.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "لعبة Memory Pairs في مواجهة Mochi على لوحة من أربعة في أربعة",
-          "caption": "Memory Pairs"
-        },
-        {
-          "src": "/work/playtime/phone-together.webp",
-          "frame": "phone",
-          "width": 720,
-          "height": 1280,
-          "alt": "شاشة اللاعبين الاثنين لاختيار لعبة للعب معا على هاتف واحد",
-          "caption": "لاعبان"
         }
       ]
     },

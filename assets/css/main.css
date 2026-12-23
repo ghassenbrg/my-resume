@@ -343,7 +343,7 @@ section:focus-visible {
   .reveal {
     opacity: 0;
   }
-  .reveal.in {
+  .reveal[data-in] {
     opacity: 1;
     animation: rise 0.75s var(--settle) backwards;
     animation-delay: calc(var(--i, 0) * 55ms);
@@ -731,6 +731,53 @@ section:focus-visible {
 /* ---------- Tab bar (phones and tablets) ---------- */
 .tabbar {
   display: none;
+}
+
+/* ---------- Back to top: floats in once the reader is well down the page ---------- */
+.to-top {
+  position: fixed;
+  z-index: 55;
+  inset-inline-end: 20px;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--bar);
+  color: var(--ink);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: inset 0 0 0 1px var(--hair), var(--shadow-float), 0 18px 36px -14px rgba(23, 21, 43, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.8);
+  /* Leaving: fade and sink first, then drop out of reach. */
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s, background-color 0.4s ease, color 0.2s ease;
+}
+.to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.25s ease, transform 0.45s var(--spring), visibility 0s, background-color 0.4s ease, color 0.2s ease;
+}
+.to-top:focus-visible {
+  border-radius: 50%;
+}
+.to-top .icon {
+  transition: transform var(--fast) var(--spring);
+}
+@media (hover: hover) {
+  .to-top:hover {
+    background: var(--brand);
+    color: #fff;
+  }
+  .to-top:hover .icon {
+    transform: translateY(-3px);
+  }
+}
+.to-top.is-shown:active {
+  transform: scale(0.9);
 }
 
 /* ---------- Sections ---------- */
@@ -1210,6 +1257,23 @@ section:focus-visible {
     padding-bottom: 18px;
   }
 }
+/* The "to top" button with the tab bar on screen: in the corner above it on
+   phones, level with it on tablets, where there is room at its side. */
+@media (max-width: 1139px) {
+  .to-top {
+    inset-inline-end: 14px;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px + 12px);
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1139px) {
+  .to-top {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px);
+    width: 52px;
+    height: 52px;
+  }
+}
 @media (max-width: 480px) {
   /* On a phone a tab is hardly wider than its name. Under a full capsule the
      first and last letters would sit on its curve, half off the colour, so
@@ -1248,6 +1312,9 @@ section:focus-visible {
   .lang-compact {
     padding: 0 11px;
   }
+  .to-top {
+    inset-inline-end: 8px;
+  }
 }
 
 /* ---------- A phone held sideways: short and wide ---------- */
@@ -1283,6 +1350,16 @@ section:focus-visible {
   }
   .wrap {
     padding-bottom: 70px;
+  }
+}
+
+/* Sideways, the tab bar sits in the corner: the button goes just before it. */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 1139px) {
+  .to-top {
+    inset-inline-end: calc(14px + 256px + 10px);
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
   }
 }
 

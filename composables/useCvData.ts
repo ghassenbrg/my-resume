@@ -1,5 +1,5 @@
 import { computed, readonly } from 'vue'
-import { getResumeUiCopy, languageNativeLabels, type ResumeUiCopy } from '~/data/resume-ui'
+import { getResumeUiCopy, languageNativeLabels, languageTag, type ResumeUiCopy } from '~/data/resume-ui'
 import type {
   AvailableLanguage,
   CVConfig,
@@ -424,6 +424,19 @@ export const normalizeLanguageCode = (languageCode: string) => {
   return normalized
 }
 
+/* A language picked by hand is remembered on this device (as its tag: en, fr,
+ * ja, ar). The small script in the page head (app.vue) reads it on the next
+ * visit to "/", before the visitor's browser languages. */
+export const LANGUAGE_CHOICE_KEY = 'cv-lang'
+export const rememberLanguageChoice = (languageCode: string) => {
+  if (!import.meta.client) return
+  try {
+    window.localStorage.setItem(LANGUAGE_CHOICE_KEY, languageTag(normalizeLanguageCode(languageCode) || languageCode))
+  } catch {
+    // Private mode or storage disabled: the choice still holds for this visit.
+  }
+}
+
 export const resolveBrowserLanguagePreferences = (clientLanguages?: {
   language?: string
   languages?: readonly string[]
@@ -597,7 +610,6 @@ export const useCvData = () => {
     cvConfig.value?.cvLinks?.[activeLanguage.value] ?? cvConfig.value?.cvLink ?? '',
   )
   const runtimeConfig = useRuntimeConfig()
-  const nuxtApp = useNuxtApp()
   const route = useRoute()
   const { trackEvent } = useAnalytics()
 
@@ -705,11 +717,11 @@ export const useCvData = () => {
         return cvData.value
       }
 
-      // Never consult browser preferences during hydration: the first client
-      // render must use precisely the language serialized in the server HTML.
-      const preferredLanguages = import.meta.client && !nuxtApp.isHydrating
-        ? resolveBrowserLanguagePreferences(window.navigator)
-        : [DEFAULT_LANGUAGE_CODE]
+      // The address decides the language of a page: "/" is English, and each
+      // other language has its own page. A first visit to "/" is sent to the
+      // visitor's own language before anything is drawn (the script in the page
+      // head, see app.vue), so the page itself never changes language by itself.
+      const preferredLanguages = [DEFAULT_LANGUAGE_CODE]
       const availableCodes = availableLanguages.value.map((language) => language.code)
       const resolvedSelection = resolvePreferredLanguage(preferredLanguages, availableCodes, DEFAULT_LANGUAGE_CODE)
       const data = await applyLanguageSelection(
@@ -764,11 +776,11 @@ export const useCvData = () => {
         throw new Error('English CV data is required and must remain valid.')
       }
       // Read manual state *after* fetching, so a choice made during the request
-      // wins. An explicit crawlable language URL also outranks browser settings.
+      // wins. Otherwise the address decides: "/" is English.
       const pathLanguage = route.path.replace(/^\/+|\/+$/g, '')
       const preferences = languageSelection.value.source === 'manual'
         ? [activeLanguage.value]
-        : pathLanguage ? [pathLanguage] : resolveBrowserLanguagePreferences(window.navigator)
+        : [pathLanguage || DEFAULT_LANGUAGE_CODE]
       const selection = resolvePreferredLanguage(preferences, codes)
       const data = datasets.find(({ code }) => code === selection.code)!.data
       cvConfig.value = config
@@ -802,6 +814,7 @@ export const useCvData = () => {
       cvDataError.value = null
 
       const data = await applyLanguageSelection(languageCode, 'manual', languageCode)
+      rememberLanguageChoice(languageSelection.value.code)
 
       if (import.meta.client) {
         trackEvent('language_switched', {

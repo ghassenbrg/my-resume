@@ -13,6 +13,7 @@
             :hreflang="language.tag"
             :lang="language.tag"
             :aria-current="language.code === activeLanguage ? 'page' : undefined"
+            @click="rememberLanguageChoice(language.code)"
           >{{ language.label }}</a>
         </span>
       </nav>

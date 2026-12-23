@@ -5,11 +5,14 @@ import { SECTION_IDS } from '~/data/resume-ui'
  * section to analytics the first time it is reached. */
 export const useActiveSection = () => {
   const active = useState<string>('active-section', () => SECTION_IDS[0])
-  return { active }
+  // True once the reader is well below the first screen and has not yet reached
+  // the footer (which has its own link back up): when the "to top" button shows.
+  const farDown = useState<boolean>('far-down', () => false)
+  return { active, farDown }
 }
 
 export const useActiveSectionWatcher = () => {
-  const { active } = useActiveSection()
+  const { active, farDown } = useActiveSection()
   const { trackSectionView } = useAnalytics()
   const tracked = new Set<string>()
   let frame = 0
@@ -28,6 +31,9 @@ export const useActiveSectionWatcher = () => {
       current = SECTION_IDS[SECTION_IDS.length - 1]
     }
     active.value = current
+    const footLink = document.querySelector('.foot a[href="#hero"]')
+    const footLinkInView = !!footLink && footLink.getBoundingClientRect().bottom <= window.innerHeight
+    farDown.value = window.scrollY > window.innerHeight * 0.75 && !footLinkInView
     if (!tracked.has(current) && trackSectionView(current)) tracked.add(current)
   }
   const onScroll = () => {

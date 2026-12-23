@@ -9,6 +9,7 @@
       <AppFooter />
     </div>
     <TabBar />
+    <ToTop />
     <ScreenshotViewer />
   </div>
 </template>
@@ -17,6 +18,7 @@
 import AppBar from '~/components/layout/AppBar.vue'
 import AppFooter from '~/components/layout/AppFooter.vue'
 import TabBar from '~/components/layout/TabBar.vue'
+import ToTop from '~/components/layout/ToTop.vue'
 import ScreenshotViewer from '~/components/work/ScreenshotViewer.vue'
 
 const { uiCopy, activeLanguage, cvData, cvConfig, loadConfig } = useCvData()
