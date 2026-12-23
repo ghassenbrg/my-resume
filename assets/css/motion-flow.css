@@ -1,1 +1,545 @@
-/* Motion: flow. Tokens, lanes and rules are in motion-core.css. */
+/* Motion: flow. Tokens, lanes and rules are in motion-core.css.
+ *
+ *   1. Tactile tiles        `data-tilt`: the contract every area relies on
+ *   2. The timeline         the bar draws itself
+ *   3. Entrances            titles, rows, chips, stamps, icon signatures
+ *   4. Skills filter        the pressed logo (the rest is in bento-skills.css)
+ *   5. Navigation, theme    icons that turn, the language chip, the tab hop
+ *   6. The CV               the arrow drops into its tray, a tick stands in
+ *
+ * Entrances play once, when a `.reveal` gets `data-in`, and never during a
+ * language change (`data-still`). They are `backwards` keyframes: the rule at
+ * rest hides nothing, so without script, with reduced motion and in print the
+ * page is simply there. */
+
+/* ==================== 1. Tactile tiles ==================== */
+/* Put `data-tilt` on a tile (`data-tilt="soft"` for half the angle) and it
+ * leans towards the pointer or the finger (composables/useTilePress.ts writes
+ * `--rx` and `--ry` in degrees, and `data-lean` while the tile is off rest).
+ *
+ * For a tile with `data-tilt`:
+ *   transform   is the lean. Entrance keyframes may still use it (they end
+ *               before anyone reaches the tile); nothing else may.
+ *   translate   hover and focus lifts
+ *   scale       the press of a tile that is one whole link
+ *   rotate      free for the tile's own pose
+ * This rule is the tile's whole transition list (it is loaded last, and equals
+ * one class): a tile that needs another property animated restates the list
+ * with a stronger selector. */
+[data-tilt] {
+  --lean-t: 0.56s;
+  --lean-e: var(--spring);
+  transition:
+    transform var(--lean-t) var(--lean-e),
+    translate 0.3s var(--spring),
+    rotate 0.35s var(--spring),
+    scale 0.18s var(--settle),
+    background-color 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-tilt][data-lean] {
+    transform: perspective(1000px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+  }
+  /* Following the pointer: close behind it, no spring. */
+  [data-tilt][data-lean="live"] {
+    --lean-t: 0.14s;
+    --lean-e: ease-out;
+  }
+  a[data-tilt]:active,
+  button[data-tilt]:active {
+    scale: 0.98;
+  }
+  [data-tilt]:focus-visible {
+    translate: 0 -3px;
+  }
+  [data-tilt]:has(:focus-visible) {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :is(.t-focus, .t-cert, .t-langs, .t-base)[data-tilt]:hover {
+    translate: 0 -3px;
+  }
+  .t-edu[data-tilt]:hover {
+    translate: 0 -2px;
+  }
+}
+/* The icons of those tiles answer too: the cap tips, the pin lifts. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .t-edu .fl-toss > .icon,
+  .t-base .fl-drop > .icon {
+    transition: rotate 0.3s var(--spring), translate 0.3s var(--spring);
+  }
+  .t-edu:hover .fl-toss > .icon {
+    rotate: -14deg;
+    translate: 0 -2px;
+  }
+  .t-base:hover .fl-drop > .icon {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt]:active {
+    scale: none;
+  }
+}
+
+/* ==================== 2. The timeline draws itself ==================== */
+/* Wide screens: the bar is one row. It arrives covered by a sheet in the
+ * tile's own colour; the sheet is pulled off towards "now", so the bar seems
+ * to grow through the years, with a thin playhead on its edge. Then the years
+ * come up under it, the line that names the chosen role, the word "now", and
+ * last the current role takes its lift.
+ * The clock starts when the bar itself comes into view (the track is a
+ * `.reveal`); its segments are rows on narrow screens and stay plain here. */
+.time__years span:nth-child(2) { --n: 1; }
+.time__years span:nth-child(3) { --n: 2; }
+.time__years span:nth-child(4) { --n: 3; }
+.time__years span:nth-child(5) { --n: 4; }
+.time__years span:nth-child(6) { --n: 5; }
+.time__years span:nth-child(7) { --n: 6; }
+.time__years span:nth-child(8) { --n: 7; }
+.time__years span:nth-child(9) { --n: 8; }
+.time__years span:nth-child(n + 10) { --n: 9; }
+.seg:nth-child(2) { --n: 1; }
+.seg:nth-child(3) { --n: 2; }
+.seg:nth-child(4) { --n: 3; }
+.seg:nth-child(5) { --n: 4; }
+.seg:nth-child(n + 6) { --n: 5; }
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  .t-time .seg.reveal {
+    opacity: 1;
+    animation: none;
+  }
+  .t-time .time__track.reveal[data-in] {
+    animation: none;
+  }
+  /* The sheet. At rest it is scaled to nothing. */
+  .time__track.reveal[data-in]:not([data-still])::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    /* A little larger than the bar: a moving layer is not snapped to the same pixels. */
+    inset: -4px -2px;
+    background: var(--surface);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    animation: time-sheet 1.2s var(--settle) 0.15s backwards;
+    pointer-events: none;
+  }
+  [dir="rtl"] .time__track.reveal[data-in]:not([data-still])::after {
+    transform-origin: 0 50%;
+  }
+  /* The playhead: a line on the start edge of a box as wide as the bar, so
+   * moving the box by its own width takes the line from the first month to now. */
+  .time__track.reveal[data-in]:not([data-still])::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: -4px 0;
+    border-inline-start: 2px solid var(--brand);
+    opacity: 0;
+    transform: translateX(calc(100% * var(--dir)));
+    animation: time-head 1.2s var(--settle) 0.15s backwards;
+    pointer-events: none;
+  }
+  [data-theme="dark"] .time__track.reveal[data-in]:not([data-still])::before {
+    border-color: #8ea6ff;
+  }
+  /* The current role waits for the bar to be whole before it lifts; its
+   * ring and shadow come on at that moment. Every segment is held, so
+   * pointing at another one while the bar grows needs no second wait. */
+  .time__track.reveal[data-in]:not([data-still]) .seg a {
+    animation: seg-hold 1.56s linear, seg-plain 1.3s step-end;
+  }
+  .time__track.reveal[data-in]:not([data-still]) ~ .time__years span {
+    animation: tick-in 0.32s var(--settle) calc(200ms + var(--n, 0) * 80ms) backwards;
+  }
+  .time__track.reveal[data-in]:not([data-still]) ~ .time__years .is-now {
+    animation: pop-in 0.45s var(--spring) 1.25s backwards;
+  }
+  .time__track.reveal[data-in]:not([data-still]) ~ .time__readout {
+    animation: row-in 0.32s var(--settle) 1.1s backwards;
+  }
+}
+@keyframes time-sheet {
+  from {
+    transform: scaleX(1);
+  }
+}
+@keyframes time-head {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  85% {
+    opacity: 1;
+  }
+}
+/* 1300ms of 1560 at rest, then to wherever the segment belongs. */
+@keyframes seg-hold {
+  from {
+    transform: none;
+  }
+  83.33% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+@keyframes seg-plain {
+  from {
+    box-shadow: none;
+  }
+}
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Narrow screens: each role is a row with its bar under it. The rows come in
+ * one after another as they arrive, and every bar grows from its first month,
+ * later for a later start: a chart being drawn. Here the rows are the
+ * `.reveal`s and the track stays plain. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .t-time .time__track.reveal {
+    opacity: 1;
+    animation: none;
+  }
+  .t-time .seg.reveal[data-in] {
+    animation: row-in 0.32s var(--settle) calc(var(--n, 0) * 45ms) backwards;
+  }
+  .seg.reveal[data-in]:not([data-still]) a::after {
+    transform-origin: 0 50%;
+    animation: bar-grow calc(260ms + var(--w) / var(--t) * 700ms) var(--settle)
+      calc(160ms + var(--n, 0) * 45ms + var(--s) / var(--t) * 500ms) backwards;
+  }
+  [dir="rtl"] .seg.reveal[data-in]:not([data-still]) a::after {
+    transform-origin: 100% 50%;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ==================== 3. Entrances ==================== */
+/* Hooks, written in the templates:
+ *   fl-rows    its children rise one after another (40ms apart; `.seq` counts)
+ *   fl-pops    its children pop like chips (22ms apart); a list of more than
+ *              twelve moves as one piece instead
+ *   fl-stamp   lands like a stamp: a logo, a badge, an icon
+ *   fl-slide   slides in from the start edge: the date pill
+ *   fl-bare    on a `.reveal` inside a tile: the list comes in when it arrives
+ *              itself (a role on a phone is taller than the screen), and brings
+ *              no motion of its own, only its children's
+ *   fl-toss, fl-drop, fl-settle   one-time signatures of an icon
+ * `--i` is the tile's place among its neighbours (set where tiles arrive
+ * together), so a tile's details follow the tile. */
+.fl-pops > :nth-child(10) { --k: 9; }
+.fl-pops > :nth-child(11) { --k: 10; }
+.fl-pops > :nth-child(n + 12) { --k: 11; }
+.sec-head__slot,
+.sec-head__line {
+  display: block;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.25) rotate(-8deg);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-12px * var(--dir)));
+  }
+}
+/* The title's slot: a clip that exists only while the line comes up through
+ * it, with room for descenders. Nothing is clipped once the line is in. */
+@keyframes slot {
+  from,
+  to {
+    clip-path: inset(-0.2em -1em -0.2em -1em);
+  }
+}
+@keyframes line-up {
+  from {
+    transform: translateY(calc(100% + 0.5em));
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes toss {
+  from {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  42% {
+    transform: translateY(-9px) rotate(-22deg);
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.8);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-22px) rotate(calc(7deg * var(--dir))) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fl-bare.reveal {
+    --i: 0;
+    --fl-wait: 0ms;
+  }
+  .fl-bare.reveal[data-in] {
+    animation: none;
+  }
+
+  /* Section titles rise through a slot; the note beside them follows. */
+  .sec-head.reveal[data-in] {
+    animation: none;
+  }
+  .sec-head.reveal[data-in]:not([data-still]) .sec-head__slot {
+    animation: slot 0.56s linear backwards;
+  }
+  .sec-head.reveal[data-in]:not([data-still]) .sec-head__line {
+    animation: line-up 0.56s var(--settle) backwards;
+  }
+  .sec-head.reveal[data-in]:not([data-still]) p {
+    animation: row-in 0.56s var(--settle) 0.12s backwards;
+  }
+  /* Kana, kanji and Arabic letters stand taller than a slot can frame: they
+   * rise a little and fade in. */
+  :lang(ja) .sec-head.reveal[data-in]:not([data-still]) .sec-head__slot,
+  :lang(ar) .sec-head.reveal[data-in]:not([data-still]) .sec-head__slot {
+    animation: none;
+  }
+  :lang(ja) .sec-head.reveal[data-in]:not([data-still]) .sec-head__line,
+  :lang(ar) .sec-head.reveal[data-in]:not([data-still]) .sec-head__line {
+    animation: rise-in 0.56s var(--settle) backwards;
+  }
+
+  /* Rows. */
+  .reveal[data-in]:not([data-still]) .fl-rows:not(.reveal) > *,
+  .fl-rows.reveal[data-in]:not([data-still]) > * {
+    animation: row-in 0.32s var(--settle) calc(var(--i, 0) * 55ms + var(--fl-wait, 120ms) + var(--k, 0) * 40ms) backwards;
+  }
+
+  /* Chips: each one, up to twelve in a list. */
+  .reveal[data-in]:not([data-still]) .fl-pops:not(.reveal):not(:has(> :nth-child(13))) > *,
+  .fl-pops.reveal[data-in]:not([data-still]):not(:has(> :nth-child(13))) > * {
+    animation: chip-in 0.32s var(--spring) calc(var(--i, 0) * 55ms + var(--fl-wait, 180ms) + var(--k, 0) * 22ms) backwards;
+  }
+  /* A longer list comes in as one piece. */
+  .reveal[data-in]:not([data-still]) .fl-pops:not(.reveal):has(> :nth-child(13)),
+  .fl-pops.reveal[data-in]:not([data-still]):has(> :nth-child(13)) {
+    animation: row-in 0.32s var(--settle) calc(var(--i, 0) * 55ms + var(--fl-wait, 180ms)) backwards;
+  }
+
+  /* Logos, the certification badge, the marks of the two profiles. */
+  .reveal[data-in]:not([data-still]) .fl-stamp {
+    animation: stamp 0.45s var(--spring) calc(var(--i, 0) * 55ms + 140ms) backwards;
+  }
+  /* App icons anywhere below the first screen. No weight at all, so an
+   * area that gives its icons an entrance of its own simply wins. */
+  :where(.reveal[data-in]:not([data-still])) :where(.app) {
+    animation: stamp 0.45s var(--spring) calc(var(--i, 0) * 55ms + 140ms) backwards;
+  }
+  .reveal[data-in]:not([data-still]) .fl-slide {
+    animation: slide-in 0.32s var(--settle) calc(var(--i, 0) * 55ms + 200ms) backwards;
+  }
+
+  /* Icon signatures: the graduation cap is tossed, the pin drops and bounces,
+   * the layers settle onto each other. */
+  .reveal[data-in]:not([data-still]) .fl-toss > .icon {
+    animation: toss 0.52s linear calc(var(--i, 0) * 55ms + 380ms) backwards;
+  }
+  .reveal[data-in]:not([data-still]) .fl-drop > .icon {
+    animation: drop 0.45s var(--spring) calc(var(--i, 0) * 55ms + 320ms) backwards;
+  }
+  .reveal[data-in]:not([data-still]) .fl-settle > .icon {
+    animation: settle 0.4s var(--spring) 0.26s backwards;
+  }
+
+  /* Contact: the words come up in three steps and the CV is dealt onto the tile. */
+  .t-contact.reveal[data-in]:not([data-still]) > :is(.t-contact__title, .t-contact__lead, .t-contact__cta) {
+    animation: row-in 0.56s var(--settle) 0.08s backwards;
+  }
+  .t-contact.reveal[data-in]:not([data-still]) > .t-contact__lead {
+    animation-delay: 0.16s;
+  }
+  .t-contact.reveal[data-in]:not([data-still]) > .t-contact__cta {
+    animation-delay: 0.24s;
+  }
+  .t-contact.reveal[data-in]:not([data-still]) > .cvfile {
+    animation: card-in 0.56s var(--spring) 0.3s backwards;
+  }
+}
+
+/* ==================== 4. Skills filter ==================== */
+/* The logo of the button that was just pressed pops. (The pill, the dimming
+ * and the light that runs down the stack are in bento-skills.css.) */
+@keyframes logo-pop {
+  from {
+    transform: scale(0.6) rotate(-12deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sk-filter__btn[aria-pressed="true"] img {
+    animation: logo-pop 0.45s var(--spring);
+  }
+}
+
+/* ==================== 5. Navigation and theme ==================== */
+/* Sun and moon share one place in the button. The one coming in turns into
+ * place and lands with a spring; the one leaving turns away quickly. Both
+ * turn the same way. */
+.theme-btn .icon {
+  transition: transform 0.45s var(--spring), opacity 0.2s ease;
+}
+.theme-btn .icon--sun,
+[data-theme="dark"] .theme-btn .icon--moon {
+  transition: transform 0.2s ease-in, opacity 0.2s ease;
+}
+[data-theme="dark"] .theme-btn .icon--sun {
+  transform: none;
+  transition: transform 0.45s var(--spring), opacity 0.2s ease;
+}
+.theme-btn .icon--sun {
+  transform: rotate(-90deg) scale(0.4);
+}
+[data-theme="dark"] .theme-btn .icon--moon {
+  transform: rotate(90deg) scale(0.4);
+}
+
+/* The light chip of the current language glides to the next one (placed by
+ * AppBar.vue). Until it is placed, and without script, the link carries the
+ * chip itself (main.css). */
+.lang {
+  position: relative;
+}
+.lang a {
+  position: relative;
+  z-index: 1;
+}
+.lang__chip {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme="dark"] .lang__chip {
+  background: #f1f0f8;
+}
+.lang[data-glide] .lang__chip {
+  opacity: 1;
+  transition: transform 0.4s var(--settle), width 0.4s var(--settle), background-color 0.4s ease;
+}
+.lang[data-glide] a[aria-current="true"],
+[data-theme="dark"] .lang[data-glide] a[aria-current="true"] {
+  background-color: transparent;
+}
+
+/* Tab bar: the icon of the tab the marker lands on hops. */
+@keyframes tab-hop {
+  from {
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  40% {
+    transform: translateY(-4px) scale(1.12);
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar[data-moved] a[aria-current="true"] .icon {
+    animation: tab-hop 0.45s linear;
+  }
+}
+
+/* ==================== 6. The CV is taken ==================== */
+/* The download mark is three drawings in one place: arrow, tray, tick
+ * (ContactSection.vue). On a click the arrow drops into the tray, the tray
+ * gives and goes, and a tick stands there for two seconds. */
+.dl {
+  flex: none;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+}
+.dl .icon {
+  grid-area: 1 / 1;
+}
+.dl__arrow {
+  transition: transform 0.4s var(--spring), opacity 0.16s ease;
+}
+.dl__tray {
+  transition: transform 0.3s var(--spring), opacity 0.16s ease;
+}
+.dl__tick {
+  opacity: 0;
+  transform: scale(0.4) rotate(-20deg);
+  transition: transform 0.18s ease-in, opacity 0.14s ease;
+}
+.is-fetched .dl__arrow {
+  opacity: 0;
+  transform: translateY(8px) scale(0.7);
+  transition: transform 0.24s cubic-bezier(0.5, 0, 0.9, 0.5), opacity 0.1s linear 0.16s;
+}
+.is-fetched .dl__tray {
+  opacity: 0;
+  transform: translateY(3px);
+  transition: transform 0.12s ease-out 0.2s, opacity 0.14s linear 0.3s;
+}
+.is-fetched .dl__tick {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.45s var(--spring) 0.34s, opacity 0.1s linear 0.34s;
+}

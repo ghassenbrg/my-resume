@@ -13,6 +13,38 @@
 .hero:focus {
   outline: none;
 }
+/* The ring a tap sends out (motion-hero.css, useHeroSonar.ts). It is clipped
+ * to the grid, so it can never widen the page, and it takes no pointer. */
+.hero {
+  position: relative;
+}
+.hero > .sonar {
+  position: absolute;
+  inset: 0;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  border-radius: var(--r);
+  pointer-events: none;
+}
+.sonar__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 480px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* A light edge with a blue one behind it: it reads on white, on colour and on the dark theme. */
+  background: radial-gradient(
+    closest-side,
+    transparent 80%,
+    rgba(36, 71, 230, 0.26) 88%,
+    rgba(255, 255, 255, 0.72) 93%,
+    rgba(110, 140, 255, 0.3) 97%,
+    transparent 100%
+  );
+  translate: -50% -50%;
+  opacity: 0;
+}
 @media (max-height: 839px) {
   /* A short laptop: the three rows fill the screen and the dock peeks in. */
   .hero {
@@ -30,18 +62,24 @@
   flex-direction: column;
   padding: 38px 44px 38px;
   color: #fff;
-  background:
-    radial-gradient(110% 80% at 100% 0%, var(--brand-hi) 0%, transparent 60%),
-    linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
+  background: linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
 }
-/* The light falls on the far corner, away from where the text starts. */
 [dir="rtl"] .t-id {
-  background:
-    radial-gradient(110% 80% at 0% 0%, var(--brand-hi) 0%, transparent 60%),
-    linear-gradient(200deg, var(--brand) 0%, var(--brand-deep) 100%);
+  background: linear-gradient(200deg, var(--brand) 0%, var(--brand-deep) 100%);
 }
 .t-id > * {
   position: relative;
+}
+/* A pool of light on the far top corner, away from where the text starts.
+ * It is an element of its own, so it can be moved without painting the tile again. */
+.t-id .t-id__light {
+  position: absolute;
+  top: -50%;
+  inset-inline-end: -65%;
+  width: 130%;
+  height: 100%;
+  background: radial-gradient(closest-side, var(--brand-hi) 0%, transparent 100%);
+  pointer-events: none;
 }
 /* The three stops of the route, echoed as quiet rings. */
 .t-id .t-id__rings {
@@ -53,24 +91,6 @@
   stroke: rgba(255, 255, 255, 0.16);
   stroke-width: 1.5;
   pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .t-id__rings circle {
-    transform-origin: center;
-    animation: ring 7s ease-in-out infinite;
-  }
-  .t-id__rings circle:nth-child(2) {
-    animation-delay: -2.3s;
-  }
-  .t-id__rings circle:nth-child(3) {
-    animation-delay: -4.6s;
-  }
-}
-@keyframes ring {
-  50% {
-    transform: scale(1.06);
-    stroke: rgba(255, 255, 255, 0.28);
-  }
 }
 .status {
   display: inline-flex;
@@ -181,8 +201,13 @@
   box-shadow: 0 0 0 1px rgba(23, 21, 43, 0.09), 0 10px 18px -10px rgba(191, 0, 0, 0.45);
   transition: transform 0.25s var(--spring);
 }
-.t-now__role:hover .t-now__logo {
-  transform: rotate(-4deg) scale(1.05);
+@media (hover: hover) {
+  .t-now__role:hover .t-now__logo {
+    transform: rotate(-4deg) scale(1.05);
+  }
+}
+.t-now__role:active .t-now__logo {
+  transform: scale(0.94);
 }
 .t-now__text {
   display: grid;
@@ -231,7 +256,22 @@
   --sky-ink: rgba(255, 255, 255, 0.74);
   position: relative;
   overflow: hidden;
-  transition: background 0.8s ease, color 0.8s ease;
+  /* It is a button: a press turns it over to the reader's own time. */
+  appearance: none;
+  margin: 0;
+  text-align: start;
+  transition: color 0.8s ease, scale 0.18s var(--settle), translate 0.25s var(--spring);
+}
+.clock:disabled {
+  cursor: default;
+}
+@media (hover: hover) {
+  .clock:not(:disabled):hover {
+    translate: 0 -2px;
+  }
+}
+.clock:not(:disabled):active {
+  scale: 0.96;
 }
 [data-theme="dark"] .clock {
   background: #0a0912;
@@ -241,29 +281,97 @@
   position: relative;
 }
 .clock[data-phase="day"] {
-  background: linear-gradient(170deg, #8fd0ff 0%, #c9ecff 100%);
   color: #17152b;
   --sky-ink: rgba(23, 21, 43, 0.74);
-  box-shadow: none;
 }
 .clock[data-phase="dusk"] {
-  background: linear-gradient(170deg, #ffb56e 0%, #ff8d7a 100%);
   color: #17152b;
   --sky-ink: rgba(23, 21, 43, 0.78);
-  box-shadow: none;
 }
-/* A few stars at night. */
-.clock[data-phase="night"]::before {
+/* The sky: one layer for each time of day, stacked. A change of phase fades
+ * one out and the next in (a gradient cannot be faded into another). */
+.clock .clock__skies,
+.clock__layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.clock .clock__skies {
+  overflow: hidden;
+}
+.clock__layer {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.clock__layer--day {
+  background: linear-gradient(170deg, #8fd0ff 0%, #c9ecff 100%);
+}
+.clock__layer--dusk {
+  background: linear-gradient(170deg, #ffb56e 0%, #ff8d7a 100%);
+}
+.clock[data-phase="day"] .clock__layer--day,
+.clock[data-phase="dusk"] .clock__layer--dusk,
+.clock[data-phase="night"] .clock__layer--night {
+  opacity: 1;
+}
+/* One small cloud by day. */
+.clock__cloud {
+  position: absolute;
+  top: 34%;
+  inset-inline-start: 46%;
+  width: 28px;
+  height: 10px;
+  border-radius: 10px;
+  background: #fff;
+  opacity: 0.82;
+}
+.clock__cloud::before,
+.clock__cloud::after {
   content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+.clock__cloud::before {
+  left: 4px;
+  top: -5px;
+  width: 11px;
+  height: 11px;
+}
+.clock__cloud::after {
+  left: 12px;
+  top: -8px;
+  width: 13px;
+  height: 14px;
+}
+/* A few stars at night, in two groups that twinkle out of step. */
+.clock__stars {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(1.2px 1.2px at 22% 58%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 64% 38%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
-    radial-gradient(1.4px 1.4px at 84% 78%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
-    radial-gradient(1px 1px at 44% 84%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
-    radial-gradient(1px 1px at 10% 30%, rgba(255, 255, 255, 0.5) 50%, transparent 51%);
-  opacity: 0.8;
+    radial-gradient(1.5px 1.5px at 22% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 84% 78%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 10% 30%, rgba(255, 255, 255, 0.85) 50%, transparent 51%);
+  opacity: 0.9;
+}
+.clock__stars--late {
+  background:
+    radial-gradient(1.4px 1.4px at 64% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 44% 84%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 91% 44%, rgba(255, 255, 255, 0.85) 50%, transparent 51%);
+}
+/* A shooting star: only ever seen in motion (motion-hero.css). */
+.clock__shoot {
+  position: absolute;
+  top: 20%;
+  left: 8%;
+  width: 30px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  rotate: 24deg;
+  opacity: 0;
 }
 .clock__sky {
   display: flex;
@@ -316,32 +424,29 @@
 [dir="rtl"] .clock__time {
   justify-content: flex-end;
 }
-.clock__time span:not(.sr-only) {
+.clock__digits {
+  display: flex;
+}
+/* One box a figure: only the figures that change roll (FukuokaClock.vue). */
+.clock__d {
   display: inline-block;
-  min-width: 2ch;
+  min-width: 1ch;
   text-align: center;
 }
-.clock__time span.clock__colon {
-  min-width: 0;
+.clock__colon {
   margin-inline: 0.04em;
   transform: translateY(-0.06em);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .clock:not([data-phase="idle"]) .clock__colon {
-    animation: colon 2s steps(1) infinite;
-  }
-}
-@keyframes colon {
-  50% {
-    opacity: 0.25;
-  }
 }
 .clock__zone {
   color: var(--sky-ink);
   font: 500 12.5px/1 var(--text);
 }
-[dir="rtl"] .clock__zone {
+/* The zone is written left to right and sits at the start of the line. */
+[dir="rtl"] .clock__zone[dir="ltr"] {
   text-align: end;
+}
+.clock__zone bdi {
+  white-space: nowrap;
 }
 
 /* ---------- Facts: a number and its label ---------- */
@@ -372,13 +477,21 @@
   --glow: rgba(240, 180, 20, 0.7);
 }
 .route {
+  /* The space between two stops, beyond the stop's own block. */
+  --route-gap: 10px;
   position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--route-gap);
   margin-top: clamp(14px, calc(100vh / var(--z) * 0.028), 26px);
+}
+/* Every stop but the last takes an equal share, so the stops are evenly
+ * spaced and the next one is always one block and one gap away: the
+ * travelling dot counts on it (motion-hero.css). */
+.route li:not(:last-child) {
+  flex: 1;
 }
 .route::before {
   content: "";
@@ -397,11 +510,10 @@
   border-radius: 12px;
   transition: transform var(--fast) var(--spring);
 }
-.route a:hover {
-  transform: translateX(4px);
-}
-[dir="rtl"] .route a:hover {
-  transform: translateX(-4px);
+@media (hover: hover) {
+  .route a:hover {
+    transform: translateX(calc(4px * var(--dir)));
+  }
 }
 .route li::before {
   content: "";
@@ -415,8 +527,13 @@
   box-shadow: inset 0 0 0 4px var(--tile-ink);
   transition: transform 0.25s var(--spring);
 }
-.route li:hover::before {
-  transform: scale(1.25);
+@media (hover: hover) {
+  .route li:hover::before {
+    transform: scale(1.25);
+  }
+}
+.route li:active::before {
+  transform: scale(0.85);
 }
 .route li.is-here::before {
   background: var(--tile-ink);
@@ -437,45 +554,6 @@
   color: var(--tile-ink);
   font-style: normal;
   font-weight: 600;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* The line is drawn from the first stop to the last, and each stop pops in. */
-  .route::before {
-    animation: draw 1.2s 0.5s var(--settle) backwards;
-    transform-origin: top;
-  }
-  .route li::before {
-    animation: pop 0.5s var(--spring) backwards;
-    animation-delay: calc(0.55s + var(--n, 0) * 0.32s);
-  }
-  .route li.is-here::after {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 3px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 0 rgba(23, 21, 43, 0.35);
-    animation: here 2.6s 1.8s ease-out infinite;
-    pointer-events: none;
-  }
-}
-@keyframes draw {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes pop {
-  from {
-    transform: scale(0);
-  }
-}
-@keyframes here {
-  70%,
-  100% {
-    box-shadow: 0 0 0 12px rgba(23, 21, 43, 0);
-  }
 }
 
 /* ---------- Seven ---------- */
@@ -502,17 +580,6 @@
   letter-spacing: -0.06em;
   color: var(--tile-ink);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .t-years .num {
-    animation: numeral 0.9s 0.35s var(--spring) backwards;
-  }
-}
-@keyframes numeral {
-  from {
-    transform: translateY(60%) rotate(8deg);
-    opacity: 0;
-  }
-}
 
 /* ---------- Certification ---------- */
 .t-ocp {
@@ -521,13 +588,17 @@
   display: flex;
   flex-direction: column;
   padding: 18px 20px 18px;
-  transition: transform 0.25s var(--spring), background-color 0.4s ease, box-shadow 0.4s ease;
+  /* The tile leans towards the pointer on `transform` (data-tilt), so its own
+     lift and press use `translate` and `scale`. */
+  transition: translate 0.25s var(--spring), scale 0.25s var(--spring), background-color 0.4s ease, box-shadow 0.4s ease;
 }
-.t-ocp:hover {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .t-ocp:hover {
+    translate: 0 -4px;
+  }
 }
 .t-ocp:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .t-ocp img {
   width: min(76px, calc(var(--row) * 0.38));
@@ -537,8 +608,10 @@
   filter: drop-shadow(0 8px 10px rgba(23, 21, 43, 0.2));
   transition: transform 0.4s var(--spring);
 }
-.t-ocp:hover img {
-  transform: rotate(-8deg) scale(1.06);
+@media (hover: hover) {
+  .t-ocp:hover img {
+    transform: rotate(calc(-8deg * var(--dir))) scale(1.06);
+  }
 }
 .t-ocp p {
   margin-top: auto;
@@ -596,6 +669,8 @@
   border-radius: 32px;
   background: var(--well);
   box-shadow: inset 0 1px 2px rgba(23, 21, 43, 0.08);
+  /* A finger can slide along the dock; a vertical drag still scrolls the page. */
+  touch-action: pan-y;
 }
 .dock a {
   display: grid;
@@ -606,23 +681,24 @@
   color: var(--ink);
   font: 600 12.5px/1.1 var(--round);
   white-space: nowrap;
+  /* Sliding a finger along the icons is not a long press on a link, nor a text selection. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* The icon sits in a holder: the holder swells under the pointer
+ * (motion-hero.css), the icon itself keeps its own press and its hop. */
+.dock__lift {
+  display: block;
+  width: 64px;
+  transform-origin: 50% 100%;
 }
 .dock .app {
-  width: 64px;
-  transition: transform 0.28s var(--spring);
-}
-/* Like a dock: the icon under the pointer lifts, its neighbours follow a little. */
-@media (hover: hover) {
-  .dock li:hover .app {
-    transform: translateY(-9px) scale(1.16);
-  }
-  .dock li:has(+ li:hover) .app,
-  .dock li:hover + li .app {
-    transform: translateY(-4px) scale(1.06);
-  }
+  width: 100%;
+  transition: scale 0.12s ease-out;
 }
 .dock a:active .app {
-  transform: scale(0.92);
+  scale: 0.92;
 }
 .t-dock__go {
   flex: none;
@@ -635,11 +711,13 @@
   color: var(--canvas);
   transition: transform 0.25s var(--spring);
 }
-.t-dock__go:hover {
-  transform: scale(1.1) rotate(90deg);
+@media (hover: hover) {
+  .t-dock__go:hover {
+    transform: scale(1.1) rotate(calc(90deg * var(--dir)));
+  }
 }
-[dir="rtl"] .t-dock__go:hover {
-  transform: scale(1.1) rotate(-90deg);
+.t-dock__go:active {
+  transform: scale(0.92);
 }
 
 /* ---------- Profile ---------- */
@@ -694,8 +772,10 @@
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
   transition: transform 0.3s var(--spring);
 }
-.t-focus:hover h4 i {
-  transform: rotate(-8deg) scale(1.1);
+@media (hover: hover) {
+  .t-focus:hover h4 i {
+    transform: rotate(-8deg) scale(1.1);
+  }
 }
 .t-focus[data-tone="brand"] {
   --tone: #aab8ff;
@@ -805,7 +885,7 @@
   .dock a {
     width: 78px;
   }
-  .dock .app {
+  .dock__lift {
     width: 54px;
   }
   .t-profile {
@@ -880,8 +960,8 @@
     grid-row: auto;
   }
   .route {
+    --route-gap: 14px;
     flex-direction: row;
-    gap: 14px;
     margin-top: 22px;
   }
   .route::before {
@@ -890,10 +970,6 @@
     bottom: auto;
     border-inline-start: 0;
     border-top: 2.5px dotted rgba(23, 21, 43, 0.55);
-    transform-origin: left;
-  }
-  [dir="rtl"] .route::before {
-    transform-origin: right;
   }
   .route li {
     flex: 1;
@@ -903,12 +979,7 @@
     padding-inline-start: 0;
     padding-top: 28px;
   }
-  .route a:hover,
-  [dir="rtl"] .route a:hover {
-    transform: translateY(-3px);
-  }
-  .route li::before,
-  .route li.is-here::after {
+  .route li::before {
     top: 0;
   }
   .t-ocp {
@@ -933,14 +1004,10 @@
     grid-column: span 6;
   }
 }
-@keyframes draw-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .route::before {
-    animation-name: draw-x;
+@media (min-width: 721px) and (max-width: 1023px) and (hover: hover) {
+  /* The route runs across here, so a stop lifts instead of sliding along. */
+  .route a:hover {
+    transform: translateY(-3px);
   }
 }
 @media (min-width: 721px) and (max-width: 900px) {
@@ -1115,8 +1182,8 @@
     font-size: 16.5px;
   }
   .route {
+    --route-gap: 16px;
     flex-direction: column;
-    gap: 16px;
     margin-top: 20px;
   }
   .route::before {
@@ -1125,14 +1192,12 @@
     bottom: 44px;
     border-top: 0;
     border-inline-start: 2.5px dotted rgba(23, 21, 43, 0.55);
-    transform-origin: top;
   }
   .route a {
     padding-top: 0;
     padding-inline-start: 34px;
   }
-  .route li::before,
-  .route li.is-here::after {
+  .route li::before {
     top: 3px;
   }
   .route b {
@@ -1167,7 +1232,7 @@
     width: auto;
     min-height: 44px;
   }
-  .dock .app {
+  .dock__lift {
     width: 62px;
   }
   .t-dock__go {
@@ -1184,11 +1249,6 @@
   .about > .t-focus {
     grid-column: 1 / -1;
     padding: 20px 18px;
-  }
-}
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) and (max-width: 720px) {
-  .route::before {
-    animation-name: draw;
   }
 }
 

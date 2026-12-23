@@ -8,7 +8,7 @@
   >
     <div class="role__main">
       <header class="role__head">
-        <span v-if="exp.logo" class="logo company-logo">
+        <span v-if="exp.logo" class="logo company-logo fl-stamp">
           <img :src="`/${exp.logo}`" :alt="exp.company" width="144" height="144" loading="lazy" decoding="async">
         </span>
         <div class="role__names">
@@ -17,7 +17,7 @@
           <p v-if="exp.assignment" class="role__assignment">{{ exp.assignment }}</p>
         </div>
       </header>
-      <p class="pill role__when">
+      <p class="pill role__when fl-slide">
         <span v-if="!exp.endDate" class="dot" aria-hidden="true" />
         <span>
           <time :datetime="exp.startDate.slice(0, 7)">{{ formatMonthYear(exp.startDate, activeLanguage) }}</time>
@@ -29,7 +29,7 @@
       </p>
       <p class="role__summary">{{ exp.description }}</p>
       <!-- Every title held at this employer, newest first. -->
-      <ol v-if="exp.roles?.length" class="role__titles" :aria-label="bento.experience.titles">
+      <ol v-if="exp.roles?.length" class="role__titles reveal fl-bare seq fl-rows" :aria-label="bento.experience.titles">
         <li v-for="title in exp.roles" :key="title.startDate">
           <b><bdi>{{ title.position }}</bdi></b>
           <span>
@@ -40,19 +40,21 @@
           </span>
         </li>
       </ol>
-      <ul v-if="exp.technologies?.length" class="chips role__tech" :aria-label="uiCopy.sections.technologies">
+      <ul v-if="exp.technologies?.length" class="chips role__tech reveal fl-bare seq fl-pops" :aria-label="uiCopy.sections.technologies">
         <li v-for="tool in exp.technologies" :key="tool" class="chip"><bdi>{{ tool }}</bdi></li>
       </ul>
     </div>
 
-    <ul class="role__list">
+    <!-- The record and the projects come in when they themselves arrive: on a
+         phone a role is taller than the screen. -->
+    <ul class="role__list reveal fl-bare seq fl-rows">
       <li v-for="achievement in exp.achievements" :key="achievement">{{ achievement }}</li>
     </ul>
 
     <!-- Company projects belong to their role; all of them stay in the page. -->
     <section v-if="exp.projects?.length" class="role__projects" :aria-labelledby="`${anchor}-projects`">
       <h4 :id="`${anchor}-projects`" class="tile__title">{{ uiCopy.sections.companyProjects }}</h4>
-      <ul class="mini">
+      <ul class="mini reveal fl-bare seq fl-rows">
         <li v-for="project in exp.projects" :key="project.title" class="mini__card">
           <h5>{{ project.title }}</h5>
           <p class="mini__meta">

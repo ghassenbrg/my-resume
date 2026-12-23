@@ -1,6 +1,6 @@
 <template>
   <!-- The section links on phones and tablets: a floating tab bar, like an app. -->
-  <nav class="tabbar no-print" :aria-label="uiCopy.a11y.primaryNav" :style="{ '--tab': index }">
+  <nav class="tabbar no-print" :aria-label="uiCopy.a11y.primaryNav" :style="{ '--tab': index }" :data-moved="moved ? '' : undefined">
     <span class="tabbar__glider" aria-hidden="true" />
     <a
       v-for="tab in tabs"
@@ -35,6 +35,12 @@ const tabs = computed(() => [
 const TAB_OF: Record<string, string> = { about: 'hero', education: 'skills' }
 const currentTab = computed(() => TAB_OF[active.value] ?? active.value)
 const index = computed(() => Math.max(0, tabs.value.findIndex((tab: { id: string }) => tab.id === currentTab.value)))
+// Once the reader has changed tab, the icon of each new tab hops as the marker
+// lands on it (motion-flow.css); not on the tab the page opens with.
+const moved = ref(false)
+watch(currentTab, () => {
+  moved.value = true
+})
 
 const onNav = (id: string) => {
   active.value = id

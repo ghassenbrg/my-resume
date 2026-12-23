@@ -317,8 +317,24 @@ export const PRODUCT_SHOTS: Record<string, readonly string[]> = {
   playtime: ['phone-chkobba', 'phone-home', 'phone-daily-word'],
   sidefolk: ['today'],
   'slide-agent': ['slide-data-story', 'slide-dashboard'],
-  submate: ['settings-dark'],
+  submate: ['settings-light'],
   downshelf: ['rules'],
+}
+
+/* The same screen captured in the product's dark theme. While the page is
+ * dark the tile shows this one in its place, and the viewer opens on it. */
+export const PRODUCT_SHOTS_DARK: Record<string, Readonly<Record<string, string>>> = {
+  sidefolk: { today: 'today-dark' },
+  submate: { 'settings-light': 'settings-dark' },
+  downshelf: { rules: 'rules-dark' },
+}
+
+/* A tile whose pictures are a hand of cards: three are fanned out, the rest
+ * wait behind them, and dragging the front one (or the arrow keys) turns the
+ * hand. The list is the whole ring, in the order the cards come forward; it
+ * begins with the three of PRODUCT_SHOTS (left, front, right). */
+export const PRODUCT_HANDS: Record<string, readonly string[]> = {
+  playtime: ['phone-chkobba', 'phone-home', 'phone-daily-word', 'phone-kakuro', 'phone-games', 'phone-mahjong'],
 }
 
 /* Playtime's three counters. The figures are the ones its summary and first

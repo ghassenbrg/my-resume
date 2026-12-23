@@ -35,6 +35,7 @@
   color: #8ea6ff;
 }
 .sk-filter__strip {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -42,7 +43,24 @@
   min-width: 0;
   flex: 1;
 }
+/* One dark pill sits under the button that is on and glides to the next one
+ * (placed by SkillsSection.vue from the button's own offsets). Until it is
+ * placed, and without script, the button carries the dark fill itself. */
+.sk-filter__pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 22px;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.sk-filter__strip[data-pill] .sk-filter__pill {
+  opacity: 1;
+  transition: transform 0.4s var(--settle), width 0.4s var(--settle), height 0.4s var(--settle), background-color 0.4s ease;
+}
 .sk-filter__btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -80,6 +98,12 @@
   background: var(--ink);
   color: var(--surface);
 }
+.sk-filter__strip[data-pill] .sk-filter__btn[aria-pressed="true"] {
+  background: transparent;
+  /* The words turn light as the pill arrives under them. */
+  transition-delay: 0s, 0.05s, 0s;
+  transition-duration: 0.2s, 0.14s, var(--fast);
+}
 .sk-filter__sep {
   width: 1.5px;
   height: 22px;
@@ -96,6 +120,11 @@
   font: 600 13px/1.2 var(--round);
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+/* The number that counts: its own box, so it can bump without moving the words. */
+.sk-count__n {
+  display: inline-block;
+  color: var(--ink);
 }
 .sk-legend {
   display: flex;
@@ -126,13 +155,17 @@
   gap: 16px;
   padding: 24px 26px 26px;
 }
+/* `--ly` is the row of the drawing a group starts on, counted from the top:
+ * when a role or a product is chosen, the light reaches the rows in that order. */
 .sk--apps {
   grid-area: apps;
+  --ly: 0;
 }
 .sk--ai {
   grid-area: ai;
   background: var(--tang);
   --glow: rgba(255, 110, 50, 0.6);
+  --ly: 0;
 }
 .sk--backend {
   grid-area: backend;
@@ -140,18 +173,23 @@
   --glow: rgba(240, 180, 20, 0.6);
   padding: 30px 32px 32px;
   gap: 20px;
+  --ly: 1;
 }
 .sk--data {
   grid-area: data;
+  --ly: 2;
 }
 .sk--cloud {
   grid-area: cloud;
+  --ly: 3;
 }
 .sk--perf {
   grid-area: perf;
+  --ly: 0;
 }
 .sk--quality {
   grid-area: quality;
+  --ly: 2;
 }
 .sk__layer {
   display: flex;
@@ -228,7 +266,12 @@
   min-height: 34px;
   padding: 7px 13px;
   font-size: 13.5px;
-  transition: opacity 0.3s ease, background-color 0.3s ease, color 0.3s ease, transform 0.3s var(--spring), box-shadow 0.3s ease;
+  /* The ring of a match has no fade of its own: it comes on with the chip's bump. */
+  transition: opacity 0.18s ease, scale 0.12s ease-out, background-color 0.3s ease, color 0.3s ease, box-shadow 0s linear;
+}
+/* A chip gives a little under the finger. */
+.sk .chip:active {
+  scale: 0.94;
 }
 .sk--backend .chip {
   min-height: 40px;
@@ -330,12 +373,18 @@
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
-/* A role or a product is chosen: its skills are lit, the others step back. */
+/* A role or a product is chosen: its skills are lit, the others step back.
+ * The others dim at once. The matches light in turn: `--ly` rows down the
+ * drawing, 130ms a row, then `--o` chips along the group, 22ms a chip; the
+ * script bumps each chip on the same clock (SkillsSection.vue). Back to "All",
+ * no rule here applies any more and everything returns together. */
 .sk .chip.is-dim {
   opacity: 0.32;
 }
 .sk .chip.is-match {
+  --at: calc(var(--ly, 0) * 130ms + var(--o, 0) * 22ms);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4.5px var(--brand);
+  transition-delay: var(--at), 0s, 0s, 0s, var(--at);
 }
 .tile--c.sk .chip.is-match {
   box-shadow: 0 0 0 2.5px var(--tile-ink);
@@ -351,17 +400,6 @@
 }
 [data-theme="dark"] .tile--contrast.sk .chip.is-match {
   box-shadow: 0 0 0 2.5px var(--on-contrast);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sk .chip.is-match {
-    animation: lit 0.5s var(--spring) backwards;
-    animation-delay: calc(var(--o, 0) * 40ms);
-  }
-}
-@keyframes lit {
-  from {
-    transform: scale(0.82);
-  }
 }
 
 /* ---------- Education and credentials ---------- */
@@ -435,8 +473,10 @@
   filter: drop-shadow(0 10px 12px rgba(23, 21, 43, 0.22));
   transition: transform 0.45s var(--spring);
 }
-.t-cert:hover .cert img {
-  transform: rotate(-8deg) scale(1.06);
+@media (hover: hover) {
+  .t-cert:hover .cert img {
+    transform: rotate(-8deg) scale(1.06);
+  }
 }
 .cert h4 {
   font: 700 18px/1.2 var(--round);
@@ -598,8 +638,10 @@
   font: 600 13.5px/1 var(--round);
   transition: background-color 0.2s ease, color 0.2s ease, transform var(--fast) var(--spring);
 }
-.mail__copy:hover {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .mail__copy:hover {
+    transform: scale(1.05);
+  }
 }
 .mail__copy:active {
   transform: scale(0.94);
@@ -636,12 +678,17 @@
 [dir="rtl"] .cvfile {
   rotate: -4deg;
 }
-.cvfile:hover {
-  rotate: 1deg;
-  translate: 0 -6px;
+@media (hover: hover) {
+  .cvfile:hover {
+    rotate: 1deg;
+    translate: 0 -6px;
+  }
+  [dir="rtl"] .cvfile:hover {
+    rotate: -1deg;
+  }
 }
-[dir="rtl"] .cvfile:hover {
-  rotate: -1deg;
+.cvfile:active {
+  scale: 0.98;
 }
 .t-contact .cvfile:focus-visible {
   outline-color: var(--on-contrast);
@@ -742,23 +789,27 @@
   justify-content: space-between;
   min-height: 200px;
   padding: 22px 22px 20px;
-  transition: transform 0.3s var(--spring), background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+  /* The lift and the press use `translate` and `scale`: `transform` belongs to
+     the lean of a tilting tile (motion-flow.css). */
+  transition: translate 0.3s var(--spring), scale 0.18s var(--settle), background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
 }
 @media (hover: hover) {
   .t-social:hover {
-    transform: translateY(-5px);
+    translate: 0 -5px;
   }
 }
 .t-social:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 .t-social__mark {
   width: 36px;
   height: 36px;
   transition: transform 0.4s var(--spring);
 }
-.t-social:hover .t-social__mark {
-  transform: scale(1.12) rotate(-6deg);
+@media (hover: hover) {
+  .t-social:hover .t-social__mark {
+    transform: scale(1.12) rotate(-6deg);
+  }
 }
 .t-social--linkedin .t-social__mark {
   color: #0a66c2;
@@ -773,11 +824,13 @@
   color: var(--ink-3);
   transition: transform var(--fast) var(--spring);
 }
-.t-social:hover .t-social__go {
-  transform: translate(3px, -3px);
-}
-[dir="rtl"] .t-social:hover .t-social__go {
-  transform: scaleX(-1) translate(3px, -3px);
+@media (hover: hover) {
+  .t-social:hover .t-social__go {
+    transform: translate(3px, -3px);
+  }
+  [dir="rtl"] .t-social:hover .t-social__go {
+    transform: scaleX(-1) translate(3px, -3px);
+  }
 }
 .t-social__text {
   display: grid;
@@ -837,7 +890,7 @@
   .cvfile__sheet {
     height: 110px;
   }
-  :lang(ja) .cvfile .btn .icon {
+  :lang(ja) .cvfile .btn .dl {
     display: none;
   }
   .t-base__place {
@@ -860,6 +913,11 @@
       "data data data data data data"
       "cloud cloud cloud cloud cloud cloud"
       "perf perf perf quality quality quality";
+  }
+  /* The two cross-cutting groups are the last row here. */
+  .sk--perf,
+  .sk--quality {
+    --ly: 4;
   }
   .sk--perf .sk__chips,
   .sk--quality .sk__chips {
@@ -922,6 +980,10 @@
   .stack {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "filter" "apps" "ai" "backend" "data" "cloud" "perf" "quality";
+  }
+  /* One group to a screen: nothing to wait for, a match lights as it is chosen. */
+  .sk {
+    --ly: 0;
   }
   .sk-filter {
     display: block;

@@ -2,7 +2,7 @@
   <section v-if="about" id="about" class="sec" tabindex="-1" aria-labelledby="about-title">
     <SectionHead id="about" :title="uiCopy.sections.aboutTitle" />
     <div class="bento about">
-      <article class="tile t-profile reveal">
+      <article class="tile t-profile reveal seq fl-rows">
         <p v-for="(paragraph, index) in about.paragraphs" :key="index">{{ paragraph }}</p>
       </article>
       <!-- The four areas of work, with the words a reader would search for. -->
@@ -12,15 +12,16 @@
           v-for="(focus, index) in about.focus"
           :key="focus.title"
           class="tile t-focus reveal"
+          data-tilt
           :data-tone="TONES[index % TONES.length]"
           :style="{ '--i': index + 1 }"
         >
           <h4>
-            <i aria-hidden="true"><AppIcon :name="ICONS[index % ICONS.length]" :size="19" :stroke-width="2.1" /></i>
+            <i class="fl-stamp" aria-hidden="true"><AppIcon :name="ICONS[index % ICONS.length]" :size="19" :stroke-width="2.1" /></i>
             {{ focus.title }}
           </h4>
           <p>{{ focus.text }}</p>
-          <ul class="chips">
+          <ul class="chips seq fl-pops">
             <li v-for="keyword in focus.keywords" :key="keyword" class="chip"><bdi>{{ keyword }}</bdi></li>
           </ul>
         </article>

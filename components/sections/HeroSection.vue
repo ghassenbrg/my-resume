@@ -1,7 +1,9 @@
 <template>
-  <section v-if="hero" id="hero" class="bento hero" tabindex="-1" :aria-label="bento.bar.home">
+  <section v-if="hero" id="hero" ref="heroEl" class="bento hero" tabindex="-1" :aria-label="bento.bar.home">
     <!-- Who: name, official title, what the work is, and the ways to follow up. -->
-    <article class="tile tile--c t-id rise" style="--i: 0">
+    <article class="tile tile--c t-id" data-tilt="soft" data-amb>
+      <!-- The pool of light: it drifts by itself and leans towards the pointer (useHeroSonar.ts). -->
+      <span class="t-id__light" aria-hidden="true" />
       <svg class="t-id__rings" viewBox="0 0 380 380" fill="none" aria-hidden="true">
         <circle cx="190" cy="190" r="70" />
         <circle cx="190" cy="190" r="125" />
@@ -62,7 +64,7 @@
     </article>
 
     <!-- Now: the current employer, and the time it is there. -->
-    <article v-if="current" class="tile t-now rise" style="--i: 1">
+    <article v-if="current" class="tile t-now reveal" data-tilt>
       <a class="t-now__role" :href="`#${jobAnchor(current)}`">
         <span v-if="current.logo" class="logo t-now__logo">
           <img :src="`/${current.logo}`" alt="" width="144" height="144" decoding="async">
@@ -77,7 +79,7 @@
     </article>
 
     <!-- Three countries, as the stops of one line. Each stop leads to its role. -->
-    <article class="tile tile--c t-path rise" style="--i: 2">
+    <article class="tile tile--c t-path reveal" data-tilt data-amb>
       <p class="fact">
         <span class="num">{{ places.length }}</span>
         <span class="fact__label">{{ bento.facts.countries }}</span>
@@ -93,29 +95,32 @@
       </ol>
     </article>
 
-    <article class="tile tile--c t-years rise" style="--i: 3">
+    <article class="tile tile--c t-years reveal" data-tilt>
       <p class="t-years__label">
         <span class="sr-only">{{ years }}&nbsp;</span>{{ bento.facts.years }}
       </p>
       <span class="num" aria-hidden="true">{{ years }}</span>
     </article>
 
-    <a v-if="certification" class="tile t-ocp rise" href="#education" style="--i: 4">
+    <a v-if="certification" class="tile t-ocp reveal" href="#education" data-tilt>
       <img v-if="certification.image" :src="certification.image" alt="" width="216" height="216" decoding="async">
       <p>{{ certification.name }}<span>{{ certification.issuer }} · {{ certification.date }}</span></p>
     </a>
 
     <!-- Six products, as a dock of their own icons. -->
-    <article v-if="products.length" class="tile t-dock rise" style="--i: 5">
+    <article v-if="products.length" class="tile t-dock reveal" data-amb>
       <p class="fact">
         <span class="num">{{ products.length }}</span>
         <span class="fact__label">{{ bento.facts.products }}<span>{{ bento.facts.productsWhere }}</span></span>
       </p>
-      <ul class="dock" :aria-label="uiCopy.hero.products">
+      <!-- A dock to run a pointer or a finger along (useDockScrub.ts). -->
+      <ul ref="dockEl" class="dock seq" :aria-label="uiCopy.hero.products">
         <li v-for="product in products" :key="product.slug">
-          <a :href="`#work-${product.slug}`">
-            <span class="app" :class="`app--${product.slug}`">
-              <img :src="product.icon" alt="" width="192" height="192" decoding="async">
+          <a :href="`#work-${product.slug}`" draggable="false">
+            <span class="dock__lift">
+              <span class="app" :class="`app--${product.slug}`">
+                <img :src="product.icon" alt="" width="192" height="192" decoding="async" draggable="false">
+              </span>
             </span>
             <bdi>{{ product.title }}</bdi>
           </a>
@@ -125,6 +130,9 @@
         <AppIcon name="arrow" :size="20" />
       </a>
     </article>
+
+    <!-- One ring, sent out from wherever a tile is tapped. Decoration only. -->
+    <span class="sonar" aria-hidden="true"><span class="sonar__ring" /></span>
   </section>
 </template>
 
@@ -144,6 +152,13 @@ const { cvData, cvConfig, cvLink, uiCopy, activeLanguage } = useCvData()
 const { trackFollowUpClick } = useAnalytics()
 const bento = computed(() => getBentoCopy(activeLanguage.value))
 const places = usePlaces()
+
+/* The first screen answers a touch, and the dock swells under a pointer or a
+ * finger. Both only add motion: the tiles and links work without them. */
+const heroEl = ref<HTMLElement | null>(null)
+const dockEl = ref<HTMLElement | null>(null)
+useHeroSonar(heroEl)
+useDockScrub(dockEl)
 const cityName = (city: PlaceCity) => uiCopy.value.hero.cities[city]
 
 const hero = computed(() => cvData.value?.hero ?? null)

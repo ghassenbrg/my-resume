@@ -2,12 +2,12 @@
   <section v-if="hasContent" id="education" class="sec" tabindex="-1" aria-labelledby="education-title">
     <SectionHead id="education" :title="uiCopy.sections.educationTitle" />
     <div class="bento creds">
-      <article v-if="education.length" class="tile tile--c t-edu reveal">
+      <article v-if="education.length" class="tile tile--c t-edu reveal" data-tilt="soft">
         <h3 class="tile__title">
-          <i aria-hidden="true"><AppIcon name="cap" :size="20" :stroke-width="2" /></i>
+          <i class="fl-toss" aria-hidden="true"><AppIcon name="cap" :size="20" :stroke-width="2" /></i>
           {{ uiCopy.sections.educationHeading }}
         </h3>
-        <ul class="edu">
+        <ul class="edu seq fl-rows">
           <li v-for="item in education" :key="item.degree">
             <h4>{{ item.degree }}</h4>
             <p>{{ item.institution }}</p>
@@ -16,11 +16,11 @@
         </ul>
       </article>
 
-      <article v-if="certifications.length" class="tile t-cert reveal" style="--i: 1">
+      <article v-if="certifications.length" class="tile t-cert reveal" style="--i: 1" data-tilt>
         <h3 class="tile__title">{{ uiCopy.sections.certificationsTitle }}</h3>
         <ul class="cert">
           <li v-for="cert in certifications" :key="cert.name">
-            <img v-if="cert.image" :src="cert.image" alt="" width="216" height="216" loading="lazy" decoding="async">
+            <img v-if="cert.image" class="fl-stamp" :src="cert.image" alt="" width="216" height="216" loading="lazy" decoding="async">
             <h4>{{ cert.name }}</h4>
             <p>{{ cert.issuer }} · <bdi>{{ cert.date }}</bdi></p>
             <a
@@ -38,9 +38,9 @@
         </ul>
       </article>
 
-      <article v-if="languages.length" class="tile t-langs reveal" style="--i: 2">
+      <article v-if="languages.length" class="tile t-langs reveal" style="--i: 2" data-tilt>
         <h3 class="tile__title">{{ uiCopy.sections.languagesTitle }}</h3>
-        <ul class="langs">
+        <ul class="langs seq fl-rows">
           <li v-for="item in languages" :key="item.language">
             <span class="langs__code" aria-hidden="true">{{ item.code }}</span>
             <b>{{ item.language }}</b>

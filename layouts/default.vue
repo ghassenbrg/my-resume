@@ -29,6 +29,8 @@ useActiveSectionWatcher()
 // Tiles below the first screen settle in as they arrive; re-scan when the
 // content is rendered again (language change).
 useRevealObserver(() => `${activeLanguage.value}-${cvData.value ? '1' : '0'}`)
+// Tiles marked `data-tilt` lean towards the pointer or the finger (one set of listeners).
+useTilePress()
 
 onMounted(async () => {
   await loadConfig()

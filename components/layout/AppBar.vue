@@ -21,7 +21,9 @@
     <div class="bar__tools">
       <!-- Each language is an ordinary link to its own page; the click handler
            swaps the content in place and keeps the section in view. -->
-      <nav class="lang" :aria-label="uiCopy.languageLabel">
+      <nav ref="langRef" class="lang" :aria-label="uiCopy.languageLabel" :data-glide="chip.on ? '' : undefined">
+        <!-- One light chip glides to the language that is on. -->
+        <span class="lang__chip" :style="chipStyle" aria-hidden="true" />
         <a
           v-for="language in languages"
           :key="language.code"
@@ -81,7 +83,7 @@
 import { prefersReducedMotion } from '~/composables/useMotion'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import { fill, getBentoCopy } from '~/data/bento'
-import { languageNativeLabels, languagePath, languageTag, languageVisuals } from '~/data/resume-ui'
+import { languageDirection, languageNativeLabels, languagePath, languageTag, languageVisuals } from '~/data/resume-ui'
 import type { AvailableLanguage } from '~/types/cv'
 
 /* The top bar: the name, the section links (on wide screens), the language
@@ -240,6 +242,53 @@ const placeGlider = () => {
 }
 watch([current, activeLanguage], () => void nextTick(placeGlider))
 
+// ---------- The chip that slides between the languages ----------
+const langRef = ref<HTMLElement | null>(null)
+const chip = reactive({ x: 0, width: 0, on: false })
+const chipStyle = computed(() => ({ width: `${chip.width}px`, transform: `translateX(${chip.x}px)` }))
+let chipFrame = 0
+const placeChip = () => {
+  const link = langRef.value?.querySelector<HTMLElement>('a[aria-current="true"]')
+  // The row is not drawn on phones (the languages are in a menu there).
+  if (!link || !link.offsetWidth) {
+    chip.on = false
+    return
+  }
+  // Measured from the row's left edge in both directions; the chip sits
+  // inside the link's clear border.
+  const inset = Number.parseFloat(getComputedStyle(link).borderLeftWidth) || 0
+  chip.x = link.offsetLeft + inset
+  chip.width = link.offsetWidth - inset * 2
+  // Shown one frame after its first place, so it does not slide in from the edge.
+  if (!chip.on && !chipFrame) {
+    chipFrame = requestAnimationFrame(() => {
+      chipFrame = requestAnimationFrame(() => {
+        chipFrame = 0
+        chip.on = true
+      })
+    })
+  }
+}
+const placeGliders = () => {
+  placeGlider()
+  placeChip()
+}
+/* A new language moves the chip to its link. When the page's direction is
+ * about to turn (to or from Arabic) the row mirrors a moment later, once the
+ * document's own `dir` has changed: wait for that, and take the place without
+ * a glide, since every link has just changed sides. */
+watch([activeLanguage, languages], () => {
+  void nextTick(() => {
+    if ((document.documentElement.dir || 'ltr') === languageDirection(activeLanguage.value)) placeChip()
+  })
+})
+let headWatch: MutationObserver | null = null
+let rowSizes: ResizeObserver | null = null
+const onHeadChange = (records: MutationRecord[]) => {
+  if (records.some((record: MutationRecord) => record.attributeName === 'dir')) chip.on = false
+  placeGliders()
+}
+
 // ---------- The language menu on phones ----------
 const onKeydown = (event: KeyboardEvent) => {
   if (menuOpen.value && event.key === 'Escape') {
@@ -263,15 +312,30 @@ onMounted(() => {
   mounted.value = true
   void loadAvailableLanguages()
   window.addEventListener('keydown', onKeydown)
-  window.addEventListener('resize', placeGlider, { passive: true })
+  window.addEventListener('resize', placeGliders, { passive: true })
   document.addEventListener('pointerdown', onPointerDown)
-  void nextTick(placeGlider)
+  void nextTick(placeGliders)
   // Link widths change once the web fonts arrive.
-  void document.fonts?.ready.then(placeGlider)
+  void document.fonts?.ready.then(placeGliders)
+  // The page's language and direction are written on <html> a moment after the
+  // content changes, and a language's own display face may arrive later still:
+  // both move the links, so the highlights are placed again.
+  if ('MutationObserver' in window) {
+    headWatch = new MutationObserver(onHeadChange)
+    headWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['dir', 'lang'] })
+  }
+  if ('ResizeObserver' in window) {
+    rowSizes = new ResizeObserver(placeGliders)
+    if (langRef.value) rowSizes.observe(langRef.value)
+    if (linksRef.value) rowSizes.observe(linksRef.value)
+  }
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  window.removeEventListener('resize', placeGlider)
+  window.removeEventListener('resize', placeGliders)
   document.removeEventListener('pointerdown', onPointerDown)
+  cancelAnimationFrame(chipFrame)
+  headWatch?.disconnect()
+  rowSizes?.disconnect()
 })
 </script>

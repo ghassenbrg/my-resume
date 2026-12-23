@@ -4,6 +4,7 @@
     class="tile tile--c prod reveal"
     :class="[`prod--${size}`, `prod--${look}`]"
     tabindex="-1"
+    :data-tilt="size === 'small' ? '' : undefined"
     :aria-labelledby="`${uid}-title`"
   >
     <header class="prod__head">
@@ -22,8 +23,9 @@
     </p>
 
     <!-- The product itself: its screens, framed as the device they run on.
-         Each one opens the full set in the viewer. -->
-    <div v-if="shots.length" class="prod__shots" :data-count="shots.length">
+         Each one opens the full set in the viewer. The stage is revealed on
+         its own, when the pictures arrive (composables/useWorkStage.ts). -->
+    <div v-if="shots.length" ref="stageRef" class="prod__shots reveal" :class="{ hand: isHand }" :data-count="shots.length">
       <button
         v-for="(shot, n) in shots"
         :key="shot.image.src"
@@ -31,6 +33,12 @@
         :class="`shot--${shot.image.frame}`"
         type="button"
         :style="{ '--n': n }"
+        :data-shot="shot.image.src"
+        :data-when="shot.when"
+        :data-slot="isHand ? slot(n) : undefined"
+        :aria-hidden="waits(n) ? 'true' : undefined"
+        :tabindex="waits(n) ? -1 : undefined"
+        :aria-keyshortcuts="isHand ? 'ArrowLeft ArrowRight' : undefined"
         :aria-label="fill(bento.work.openShot, { caption: shot.image.alt })"
         @click="open(project, shot.index)"
       >
@@ -47,12 +55,15 @@
             decoding="async"
           >
         </span>
+        <!-- A card waiting at the back of a hand has no picture to fetch
+             until the hand is first touched. -->
         <span v-else-if="shot.image.frame === 'phone'" class="phone">
           <img
-            :src="shot.image.src"
+            :src="waits(n) && !awake ? undefined : shot.image.src"
             :alt="shot.image.alt"
             :width="shot.image.width"
             :height="shot.image.height"
+            :draggable="isHand ? 'false' : undefined"
             loading="lazy"
             decoding="async"
           >
@@ -71,23 +82,25 @@
       <span v-if="size === 'small' && total > 1" class="prod__count" aria-hidden="true">
         <AppIcon name="images" :size="15" />{{ total }}
       </span>
-      <!-- Sidefolk's companions stand in front of their window. -->
-      <img
-        v-if="look === 'sidefolk'"
-        class="prod__folk"
-        src="/work/sidefolk/family.webp"
-        alt=""
-        width="640"
-        height="592"
-        loading="lazy"
-        decoding="async"
-      >
+      <!-- Sidefolk's companions stand in front of their window. They lean
+           towards the mouse and react to a poke; the picture is decoration. -->
+      <span v-if="look === 'sidefolk'" class="prod__folk" aria-hidden="true">
+        <img
+          src="/work/sidefolk/family.webp"
+          alt=""
+          width="640"
+          height="592"
+          draggable="false"
+          loading="lazy"
+          decoding="async"
+        >
+      </span>
     </div>
 
     <p v-if="project.summary" class="prod__sum">{{ project.summary }}</p>
 
     <!-- Playtime's own detail: its three counts. -->
-    <ul v-if="look === 'playtime'" class="stats">
+    <ul v-if="look === 'playtime'" ref="statsRef" class="stats seq reveal">
       <li v-for="stat in PLAYTIME_STATS" :key="stat.key">
         <span class="num">{{ stat.value }}</span>
         <span>{{ bento.work.stats[stat.key] }}</span>
@@ -141,7 +154,7 @@
 
 <script setup lang="ts">
 import AppIcon from '~/components/ui/AppIcon.vue'
-import { PLAYTIME_STATS, PRODUCT_LAYOUTS, PRODUCT_SHOTS, PRODUCT_SIZES, fill, getBentoCopy } from '~/data/bento'
+import { PLAYTIME_STATS, PRODUCT_HANDS, PRODUCT_LAYOUTS, PRODUCT_SHOTS, PRODUCT_SHOTS_DARK, PRODUCT_SIZES, fill, getBentoCopy } from '~/data/bento'
 import type { ProductLayout } from '~/data/bento'
 import type { Project, ProjectImage } from '~/types/cv'
 
@@ -154,7 +167,7 @@ const props = defineProps<{ project: Project }>()
 
 const { uiCopy, activeLanguage } = useCvData()
 const { trackFollowUpClick } = useAnalytics()
-const { open } = useScreenshotViewer()
+const { open, project: viewed, index: viewedIndex, settled } = useScreenshotViewer()
 const bento = computed(() => getBentoCopy(activeLanguage.value))
 
 const uid = computed(() => `prod-${props.project.slug ?? props.project.title.toLowerCase().replace(/\W+/g, '-')}`)
@@ -167,16 +180,49 @@ const live = computed(() => size.value !== 'small')
 
 const total = computed(() => props.project.images?.length ?? 0)
 const shotsLabel = computed(() => uiCopy.value.gallery.open.replace('{n}', String(total.value)))
-/* The pictures drawn on the tile, each with its place in the full set. */
-const shots = computed(() => {
+/* The pictures drawn on the tile, each with its place in the full set. A
+ * screen that also exists in the product's dark theme is drawn twice; the
+ * stylesheet shows the one that matches the page (`data-when`). */
+interface TileShot {
+  index: number
+  image: ProjectImage
+  when?: 'light' | 'dark'
+}
+const ring = computed((): readonly string[] | null => PRODUCT_HANDS[props.project.slug ?? ''] ?? null)
+const shots = computed((): TileShot[] => {
   const images: ProjectImage[] = props.project.images ?? []
-  const names = PRODUCT_SHOTS[props.project.slug ?? ''] ?? []
-  const picked = names
-    .map((name: string) => images.findIndex((image: ProjectImage) => image.src.endsWith(`/${name}.webp`)))
-    .filter((index: number) => index >= 0)
-  const list = picked.length ? picked : images.length ? [0] : []
-  return list.map((index: number) => ({ index, image: images[index] }))
+  const slug = props.project.slug ?? ''
+  const at = (name: string) => images.findIndex((image: ProjectImage) => image.src.endsWith(`/${name}.webp`))
+  const dark = PRODUCT_SHOTS_DARK[slug] ?? {}
+  const list: TileShot[] = []
+  for (const name of ring.value ?? PRODUCT_SHOTS[slug] ?? []) {
+    const index = at(name)
+    if (index < 0) continue
+    const twin = dark[name] ? at(dark[name]) : -1
+    list.push({ index, image: images[index], when: twin >= 0 ? 'light' : undefined })
+    if (twin >= 0) list.push({ index: twin, image: images[twin], when: 'dark' })
+  }
+  if (!list.length && images.length) list.push({ index: 0, image: images[0] })
+  return list
 })
+
+/* Playtime's pictures are a hand of cards (composables/useCardsHand.ts):
+ * three fanned out, the rest behind them until the hand is turned. */
+const stageRef = ref<HTMLElement | null>(null)
+const statsRef = ref<HTMLElement | null>(null)
+const isHand = computed(() => Boolean(ring.value) && shots.value.length > 3)
+const { awake, slot, bring } = useCardsHand(stageRef, { count: () => shots.value.length, start: 1, enabled: () => isHand.value })
+const waits = (place: number) => isHand.value && slot(place).startsWith('back')
+/* While the viewer shows this product, the picture it is on waits at the
+ * front of the hand, so that is where it flies back to. The cards move
+ * behind the viewer's backdrop, once the picture that was tapped has left. */
+watch([viewed, viewedIndex, settled], () => {
+  if (!isHand.value || !settled.value || viewed.value?.slug !== props.project.slug) return
+  bring(shots.value.findIndex((shot: TileShot) => shot.index === viewedIndex.value))
+})
+
+useWorkArrival(stageRef, statsRef, { hint: () => isHand.value && !awake.value })
+useWorkFolk(stageRef, () => look.value === 'sidefolk')
 
 // The address in the browser frame. Only Pockito's capture is a page of its
 // own site; the extensions' captures are settings pages.

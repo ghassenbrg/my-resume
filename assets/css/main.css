@@ -569,8 +569,13 @@ section:focus-visible {
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.35), 0 6px 12px -6px color-mix(in srgb, var(--brand) 70%, transparent);
   transition: transform var(--fast) var(--spring);
 }
-.brand:hover .brand__mark {
-  transform: rotate(-6deg) scale(1.06);
+@media (hover: hover) {
+  .brand:hover .brand__mark {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}
+.brand:active .brand__mark {
+  transform: scale(0.94);
 }
 .brand__short {
   display: none;
@@ -594,9 +599,13 @@ section:focus-visible {
   white-space: nowrap;
   transition: color 0.2s ease;
 }
-.bar__link:hover,
 .bar__link[aria-current="true"] {
   color: var(--ink);
+}
+@media (hover: hover) {
+  .bar__link:hover {
+    color: var(--ink);
+  }
 }
 /* One highlight slides between the links. */
 .bar__glider {
@@ -633,8 +642,10 @@ section:focus-visible {
   font: 600 13px/1 var(--round);
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.lang a:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .lang a:hover {
+    color: var(--ink);
+  }
 }
 .lang a[aria-current="true"] {
   background-color: var(--surface);
@@ -658,20 +669,27 @@ section:focus-visible {
   color: var(--ink);
   transition: transform var(--fast) var(--spring), background-color 0.2s ease;
 }
-.round-btn:hover {
-  transform: scale(1.08);
+@media (hover: hover) {
+  .round-btn:hover {
+    transform: scale(1.08);
+  }
 }
 .round-btn:active {
   transform: scale(0.92);
 }
 /* The theme button shows the theme it switches to; both icons are in the
- * page so the server needs no guess. */
+ * page so the server needs no guess. They share one place: the one that is
+ * not shown waits turned away and small, and they swap with a turn
+ * (motion-flow.css). */
+.theme-btn .icon {
+  grid-area: 1 / 1;
+}
 .theme-btn .icon--sun,
 [data-theme="dark"] .theme-btn .icon--moon {
-  display: none;
+  opacity: 0;
 }
 [data-theme="dark"] .theme-btn .icon--sun {
-  display: block;
+  opacity: 1;
 }
 .bar .btn {
   min-height: 44px;
@@ -830,8 +848,10 @@ section:focus-visible {
   text-decoration-color: var(--hair);
   text-underline-offset: 3px;
 }
-.foot a:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  .foot a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .foot__group {
   display: flex;
@@ -1007,11 +1027,13 @@ section:focus-visible {
   font-weight: 600;
 }
 
-/* ---------- Theme change: the new theme opens as a circle from the button ---------- */
-/* Scoped to a theme change (`data-vt="theme"`, set in useTheme.ts), so other
- * view transitions on the page keep their own motion. */
-html[data-vt="theme"]::view-transition-old(root),
-html[data-vt="theme"]::view-transition-new(root) {
+/* ---------- Theme change: a circle at the button ---------- */
+/* Going dark, the new theme opens as a circle from the button
+ * (`data-vt="theme"`); going back to light, the dark page closes into it
+ * (`data-vt="theme-close"`). Both marks are set in useTheme.ts and scope
+ * these rules, so other view transitions on the page keep their own motion. */
+html[data-vt^="theme"]::view-transition-old(root),
+html[data-vt^="theme"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
@@ -1025,6 +1047,29 @@ html[data-vt="theme"]::view-transition-new(root) {
   to {
     clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0%));
   }
+}
+/* The old (dark) page stays on top and shrinks to the button. `--vt-r` is the
+ * distance to the far corner, so the circle is on screen from the first frame. */
+html[data-vt="theme-close"]::view-transition-old(root) {
+  z-index: 1;
+  animation: theme-close 0.48s var(--glide) both;
+}
+@keyframes theme-close {
+  from {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0%));
+  }
+}
+/* While the circle moves, colours change at once: a page fading from one
+ * theme to the other would show half-faded through it. The two icons of the
+ * theme button keep their turn. */
+html[data-vt^="theme"] *:not(.theme-btn .icon),
+html[data-vt^="theme"] *::before,
+html[data-vt^="theme"] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
 }
 
 /* ---------- Japanese ---------- */
@@ -1399,7 +1444,8 @@ html[data-vt="theme"]::view-transition-new(root) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  html[data-vt="theme"]::view-transition-new(root) {
+  html[data-vt^="theme"]::view-transition-old(root),
+  html[data-vt^="theme"]::view-transition-new(root) {
     animation: none;
   }
 }

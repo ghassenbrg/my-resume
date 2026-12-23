@@ -6,17 +6,19 @@
         <a
           v-if="cvLink"
           class="cvfile"
+          :class="{ 'is-fetched': fetched }"
           :href="cvLink"
           download
+          data-tilt
           :aria-label="`${uiCopy.actions.downloadCV} (${cvNote})`"
-          @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
+          @click="onDownload"
         >
           <span class="cvfile__sheet" aria-hidden="true">
             <i style="--w: 62%" /><i style="--w: 38%" /><i /><i style="--w: 88%" /><i style="--w: 94%" /><i style="--w: 70%" /><i style="--w: 90%" /><i style="--w: 54%" />
           </span>
           <b dir="ltr">{{ cvName }}</b>
           <small>{{ cvNote }}</small>
-          <span class="btn btn--ink"><AppIcon name="download" :size="18" />{{ uiCopy.actions.downloadCV }}</span>
+          <span class="btn btn--ink"><DownloadMark />{{ uiCopy.actions.downloadCV }}</span>
         </a>
 
         <h2 id="contact-title" class="t-contact__title">
@@ -41,11 +43,12 @@
           <a
             v-if="cvLink"
             class="btn btn--main t-contact__cv"
+            :class="{ 'is-fetched': fetched }"
             :href="cvLink"
             download
-            @click="trackFollowUpClick(uiCopy.actions.downloadCV, cvLink)"
+            @click="onDownload"
           >
-            <AppIcon name="download" :size="18" />
+            <DownloadMark />
             {{ uiCopy.actions.downloadCV }}
           </a>
         </div>
@@ -56,8 +59,8 @@
       </article>
 
       <!-- Where replies come from. -->
-      <article class="tile tile--c t-base reveal" style="--i: 1">
-        <i class="t-base__pin" aria-hidden="true"><AppIcon name="pin" :size="22" :stroke-width="2" /></i>
+      <article class="tile tile--c t-base reveal" style="--i: 1" data-tilt>
+        <i class="t-base__pin fl-drop" aria-hidden="true"><AppIcon name="pin" :size="22" :stroke-width="2" /></i>
         <p class="t-base__place">{{ place }}</p>
         <p class="t-base__zone">{{ bento.contact.timezone }} · <bdi dir="ltr">{{ FUKUOKA_ZONE_LABEL }}</bdi></p>
       </article>
@@ -71,10 +74,11 @@
         :href="profile.url"
         target="_blank"
         rel="noopener noreferrer me"
+        data-tilt
         :style="{ '--i': index + 2 }"
         @click="trackFollowUpClick(profile.label, profile.url)"
       >
-        <AppIcon class="t-social__mark" :name="profile.icon" :size="34" />
+        <AppIcon class="t-social__mark fl-stamp" :name="profile.icon" :size="34" />
         <AppIcon class="t-social__go" name="arrow-ur" :size="20" :stroke-width="2.1" />
         <span class="t-social__text">
           <b>{{ profile.label }}</b>
@@ -86,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { h } from 'vue'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import { FUKUOKA_ZONE_LABEL, fill, getBentoCopy } from '~/data/bento'
 import { languageNativeLabels } from '~/data/resume-ui'
@@ -119,10 +124,54 @@ const profiles = computed(() => {
   return list
 })
 
+/* The download mark, in three parts so they can move apart: when the CV is
+ * taken the arrow drops into its tray and a tick stands in its place for two
+ * seconds (bento-skills.css). The link itself stays an ordinary download link. */
+const MARK_PARTS: [name: string, d: string][] = [
+  ['arrow', 'M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5'],
+  ['tray', 'M5 19.5h14'],
+  ['tick', 'm5 12.5 4.5 4.5L19 7.5'],
+]
+const DownloadMark = () =>
+  h(
+    'span',
+    { class: 'dl', 'aria-hidden': 'true' },
+    MARK_PARTS.map(([name, d]: [string, string]) =>
+      h(
+        'svg',
+        {
+          class: `icon dl__${name}`,
+          width: 18,
+          height: 18,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': name === 'tick' ? 2.4 : 1.9,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        },
+        [h('path', { d })],
+      ),
+    ),
+  )
+const fetched = ref(false)
+let fetchedTimer = 0
+const onDownload = () => {
+  trackFollowUpClick(uiCopy.value.actions.downloadCV, cvLink.value)
+  fetched.value = true
+  window.clearTimeout(fetchedTimer)
+  fetchedTimer = window.setTimeout(() => {
+    fetched.value = false
+  }, 2400)
+}
+
 type CopyStatus = 'idle' | 'ok' | 'fail'
 const status = ref<CopyStatus>('idle')
 let resetTimer = 0
-onBeforeUnmount(() => window.clearTimeout(resetTimer))
+onBeforeUnmount(() => {
+  window.clearTimeout(resetTimer)
+  window.clearTimeout(fetchedTimer)
+})
 const copyEmail = async () => {
   try {
     await navigator.clipboard.writeText(email.value)

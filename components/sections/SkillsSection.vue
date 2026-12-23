@@ -1,14 +1,16 @@
 <template>
   <section v-if="groups.length" id="skills" class="sec" tabindex="-1" aria-labelledby="skills-title">
     <SectionHead id="skills" :title="uiCopy.sections.skillsTitle" :lead="uiCopy.sections.skillsLead" />
-    <div class="stack" :class="{ 'is-filtered': Boolean(filter) }">
+    <div ref="stackRef" class="stack" :class="{ 'is-filtered': Boolean(filter) }">
       <!-- Choose a role or a product: the skills it names light up where they sit in the stack. -->
       <div class="tile sk-filter reveal" role="group" :aria-label="bento.skills.stackFor">
         <p class="sk-filter__lead">
-          <AppIcon name="layers" :size="19" />
+          <span class="fl-settle" aria-hidden="true"><AppIcon name="layers" :size="19" /></span>
           {{ bento.skills.stackFor }}
         </p>
-        <div class="sk-filter__strip">
+        <div ref="stripRef" class="sk-filter__strip" :data-pill="pill.on ? '' : undefined">
+          <!-- One dark pill glides to the button that is on. -->
+          <span class="sk-filter__pill" :style="pillStyle" aria-hidden="true" />
           <button class="sk-filter__btn" type="button" :aria-pressed="!filter" @click="choose('', $event)">
             {{ bento.skills.all }}
           </button>
@@ -21,7 +23,12 @@
           </template>
         </div>
         <p class="sk-filter__count">
-          <span aria-live="polite">{{ count }}</span>
+          <!-- The number on screen counts from the old value to the new one;
+               the sentence that is read out changes once. -->
+          <span class="sk-count">
+            <span aria-hidden="true">{{ countParts[0] }}<span ref="countNumber" class="sk-count__n">{{ matched }}</span>{{ countParts[1] }}</span>
+            <span class="sr-only" aria-live="polite">{{ count }}</span>
+          </span>
           <span class="sk-legend"><i aria-hidden="true" />{{ uiCopy.meta.highlighted }}</span>
         </p>
       </div>
@@ -44,7 +51,7 @@
           </p>
           <h3>{{ group.name }}</h3>
         </header>
-        <ul class="chips sk__chips">
+        <ul class="chips sk__chips seq fl-pops">
           <li
             v-for="skill in group.skills"
             :key="skill.name"
@@ -61,6 +68,8 @@
 </template>
 
 <script setup lang="ts">
+import { countUp } from '~/composables/useCountUp'
+import { prefersReducedMotion } from '~/composables/useMotion'
 import AppIcon from '~/components/ui/AppIcon.vue'
 import SectionHead from '~/components/ui/SectionHead.vue'
 import { jobAnchor } from '~/composables/usePlaces'
@@ -73,7 +82,10 @@ import type { Experience, Project, Skill } from '~/types/cv'
  * together and not only what they are called.
  *
  * "Light up the stack of": choose a role or a product and the skills it names
- * in its own tools are lit, the rest fade, and a counter says how many.
+ * in its own tools are lit, the rest fade, and a counter says how many. The
+ * light runs down the drawing like a request: layer by layer from the top
+ * (the stylesheet gives each group its layer, `--ly`), chip by chip inside a
+ * group (`--o`).
  * Nothing is reordered, hidden or removed, and the server renders plain text. */
 const { cvData, uiCopy, activeLanguage } = useCvData()
 const bento = computed(() => getBentoCopy(activeLanguage.value))
@@ -156,25 +168,155 @@ const stacks = computed((): Stack[] => {
 /** The chosen role or product, as the anchor of its entry; empty for all. */
 const filter = ref('')
 const allSkills = computed((): Skill[] => groups.value.flatMap((group: { skills: Skill[] }) => group.skills))
-/* Skills the chosen role or product names, with their place in reading order. */
+/* Skills the chosen role or product names, each with its place among the
+ * matches of its own group. */
 const matches = computed(() => {
   const found = new Map<string, number>()
   const chosen = stacks.value.find((stack: Stack) => stack.href === filter.value)
   if (!chosen) return found
-  for (const skill of allSkills.value) {
-    if (keysOf(skill.name).some((key: string) => chosen.tools.has(key))) found.set(skill.name, found.size)
+  for (const group of groups.value) {
+    let order = 0
+    for (const skill of group.skills) {
+      if (keysOf(skill.name).some((key: string) => chosen.tools.has(key))) {
+        found.set(skill.name, order)
+        order += 1
+      }
+    }
   }
   return found
 })
 const stateOf = (name: string): string => (!filter.value ? '' : matches.value.has(name) ? 'is-match' : 'is-dim')
-/* Matching skills light up one after another, the first eight 40 ms apart. */
+/* Inside a group the matches light one after another (the stylesheet turns
+ * `--o` into a delay; past the tenth they come together). */
 const orderOf = (name: string): Record<string, string> | undefined => {
   const order = matches.value.get(name)
-  return order === undefined ? undefined : { '--o': String(Math.min(order, 8)) }
+  return order === undefined ? undefined : { '--o': String(Math.min(order, 10)) }
 }
-const count = computed(() => {
-  const total = allSkills.value.length
-  return fill(bento.value.skills.count, { n: filter.value ? matches.value.size : total, total })
+const matched = computed(() => (filter.value ? matches.value.size : allSkills.value.length))
+const count = computed(() => fill(bento.value.skills.count, { n: matched.value, total: allSkills.value.length }))
+// The same sentence around the number, so the number alone can count.
+const countParts = computed(() => fill(bento.value.skills.count, { n: '\u0001', total: allSkills.value.length }).split('\u0001'))
+
+/* ---------- The number counts from what is on screen to the new value ---------- */
+const countNumber = ref<HTMLElement | null>(null)
+let stopCount = () => {}
+let countFrom = 0
+// Before the page is updated: note the number that is showing (a count may be under way).
+watch(matched, () => {
+  const showing = Number(countNumber.value?.textContent)
+  countFrom = Number.isFinite(showing) ? showing : 0
+  stopCount()
+})
+// After it: count to the number that is now in the page, with a small bump.
+watch(
+  matched,
+  (to: number) => {
+    const element = countNumber.value
+    if (!element || prefersReducedMotion()) return
+    element.textContent = String(to)
+    stopCount = countUp(element, { from: countFrom, duration: 520 })
+    element.animate([{ transform: 'scale(1.28)' }, { transform: 'none' }], { duration: 450, easing: SPRING })
+  },
+  { flush: 'post' },
+)
+
+/* ---------- The signal: matches bump as the light reaches them ---------- */
+const SPRING = 'cubic-bezier(0.3, 1.4, 0.5, 1)'
+const LAYER_MS = 130
+const CHIP_MS = 22
+const stackRef = ref<HTMLElement | null>(null)
+let bumps: Animation[] = []
+const runSignal = () => {
+  for (const bump of bumps) bump.cancel()
+  bumps = []
+  if (!filter.value || prefersReducedMotion()) return
+  stackRef.value?.querySelectorAll<HTMLElement>('.chip.is-match').forEach((chip: HTMLElement) => {
+    // The same delay as the ring and the fade of this chip (bento-skills.css).
+    const style = getComputedStyle(chip)
+    const layer = Number(style.getPropertyValue('--ly')) || 0
+    const order = Number(style.getPropertyValue('--o')) || 0
+    bumps.push(
+      chip.animate(
+        [{ transform: 'scale(1)', easing: 'ease-out' }, { transform: 'scale(1.1)', offset: 0.32, easing: SPRING }, { transform: 'scale(1)' }],
+        { duration: 440, delay: layer * LAYER_MS + order * CHIP_MS },
+      ),
+    )
+  })
+}
+
+/* ---------- The pill under the button that is on ---------- */
+const stripRef = ref<HTMLElement | null>(null)
+const pill = reactive({ x: 0, y: 0, width: 0, height: 0, on: false })
+const pillStyle = computed(() => ({
+  width: `${pill.width}px`,
+  height: `${pill.height}px`,
+  transform: `translate(${pill.x}px, ${pill.y}px)`,
+}))
+let pillFrame = 0
+const placePill = () => {
+  const strip = stripRef.value
+  const button = strip?.querySelector<HTMLElement>('.sk-filter__btn[aria-pressed="true"]')
+  if (!button || !button.offsetWidth) {
+    pill.on = false
+    return
+  }
+  // Offsets are in the strip's own pixels, from its left edge in both
+  // directions: right under the page's zoom and in Arabic, and while the
+  // row is scrolled sideways on a phone.
+  pill.x = button.offsetLeft
+  pill.y = button.offsetTop
+  pill.width = button.offsetWidth
+  pill.height = button.offsetHeight
+  // Shown one frame after its first place, so it does not fly in from the corner.
+  if (!pill.on && !pillFrame) {
+    pillFrame = requestAnimationFrame(() => {
+      pillFrame = requestAnimationFrame(() => {
+        pillFrame = 0
+        pill.on = true
+      })
+    })
+  }
+}
+watch(
+  filter,
+  () => {
+    placePill()
+    runSignal()
+  },
+  { flush: 'post' },
+)
+watch(activeLanguage, () => void nextTick(placePill))
+let stripSizes: ResizeObserver | null = null
+let arrival: MutationObserver | null = null
+onMounted(() => {
+  window.addEventListener('resize', placePill, { passive: true })
+  void nextTick(placePill)
+  // Button widths change once the web fonts arrive, or when the page's
+  // language is written on <html> (each language has its own display face).
+  void document.fonts?.ready.then(placePill)
+  if (stripRef.value && 'ResizeObserver' in window) {
+    stripSizes = new ResizeObserver(placePill)
+    stripSizes.observe(stripRef.value)
+  }
+  // The first time the bar comes into view, the number counts up to all the skills
+  // (not when the page is drawn again for another language: `data-still`).
+  const tile = stripRef.value?.closest('.reveal')
+  if (tile && !tile.hasAttribute('data-in') && 'MutationObserver' in window) {
+    arrival = new MutationObserver(() => {
+      if (!tile.hasAttribute('data-in')) return
+      arrival?.disconnect()
+      if (countNumber.value && !tile.hasAttribute('data-still')) stopCount = countUp(countNumber.value, { from: 0 })
+    })
+    arrival.observe(tile, { attributes: true, attributeFilter: ['data-in'] })
+  }
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', placePill)
+  stripSizes?.disconnect()
+  arrival?.disconnect()
+  cancelAnimationFrame(pillFrame)
+  stopCount()
+  for (const bump of bumps) bump.cancel()
 })
 
 const choose = (href: string, event: Event) => {

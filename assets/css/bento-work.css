@@ -77,6 +77,19 @@
 .shot:active {
   transform: scale(0.985);
 }
+/* A screen that exists in both of the product's themes is drawn twice: the
+ * one that matches the page is shown (the other is not fetched). */
+.shot[data-when="dark"],
+[data-theme="dark"] .shot[data-when="light"] {
+  display: none;
+}
+[data-theme="dark"] .shot[data-when="dark"] {
+  display: block;
+}
+/* The picture is in the viewer for now: its frame keeps its place. */
+.shot[data-lifted] img {
+  visibility: hidden;
+}
 
 /* ---------- Product tile ---------- */
 .prod {
@@ -98,6 +111,15 @@
 }
 .prod:focus {
   outline: none;
+}
+/* Clipped at the tile's edge like every tile, but not a scroll box: a
+ * picture that hangs over the edge cannot scroll the tile when it takes
+ * focus, and motion tied to the page's scroll (motion-work.css) reads the
+ * page, not the tile. */
+@media screen {
+  .prod {
+    overflow: clip;
+  }
 }
 .prod__head {
   display: flex;
@@ -301,23 +323,59 @@
   max-height: 380px;
   margin-inline: calc(var(--p) * -0.6);
 }
+/* A hand of cards. Each phone has a seat (`data-slot`): three are fanned
+ * out, the rest wait behind the front one. Seats are `translate` and
+ * `rotate`, so a turn of the hand is a transition between them
+ * (motion-work.css). `--dx` is how far a finger has dragged the hand, in
+ * pixels. Left and right are physical: the screens are left-to-right art. */
 .prod--playtime .shot {
   position: absolute;
   --w: min(150px, 32cqw);
+  /* The stage's height, and where a side card sits: out, and a step down. */
+  --sh: min(79.9cqw, 380px);
+  --out: calc(var(--w) * 0.82);
+  --down: calc(6% + var(--sh) * 0.07);
   inset-inline-start: calc(50% - var(--w) / 2);
-  top: 7%;
+  top: 0;
+  /* Up and down scrolls the page; sideways turns the hand. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.prod--playtime .shot:nth-child(1) {
-  translate: calc(var(--w) * -0.82) 6%;
+.prod--playtime .shot img {
+  -webkit-user-drag: none;
+}
+.prod--playtime .shot[data-slot="left"] {
+  z-index: 2;
+  translate: calc(var(--out) * -1 + var(--dx, 0) * 0.24px) var(--down);
   rotate: -8deg;
 }
-.prod--playtime .shot:nth-child(2) {
-  z-index: 2;
-  top: 0;
+.prod--playtime .shot[data-slot="front"] {
+  z-index: 3;
+  translate: calc(var(--dx, 0) * 1px) 0;
+  rotate: calc(var(--dx, 0) * 0.045deg);
 }
-.prod--playtime .shot:nth-child(3) {
-  translate: calc(var(--w) * 0.82) 6%;
+.prod--playtime .shot[data-slot="right"] {
+  z-index: 2;
+  translate: calc(var(--out) + var(--dx, 0) * 0.24px) var(--down);
   rotate: 8deg;
+}
+/* Waiting behind the fan: out of sight, out of reach. */
+.prod--playtime .shot[data-slot^="back"] {
+  z-index: 1;
+  translate: 0 calc(var(--down) * 0.7);
+  scale: 0.86;
+  opacity: 0;
+  pointer-events: none;
+}
+.prod--playtime .shot[data-slot="back-l"] {
+  translate: calc(var(--out) * -0.45) var(--down);
+  rotate: -4deg;
+}
+.prod--playtime .shot[data-slot="back-r"] {
+  translate: calc(var(--out) * 0.45) var(--down);
+  rotate: 4deg;
 }
 .stats {
   display: grid;
@@ -358,25 +416,32 @@
 .prod--sidefolk .prod__shots {
   padding-inline-start: 9%;
 }
+/* The companions stand in front of the window. The wrapper holds their
+ * place (and mirrors them right-to-left); the picture inside leans towards
+ * the mouse and reacts to a poke (composables/useWorkStage.ts). */
 .prod__folk {
   position: absolute;
+  z-index: 2;
   inset-inline-start: -3%;
   bottom: -5%;
   width: 31%;
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.prod__folk img {
+  display: block;
+  width: 100%;
+  height: auto;
   filter: drop-shadow(0 18px 18px rgba(6, 70, 64, 0.35));
-  pointer-events: none;
-  transition: transform 0.5s var(--spring);
+  transform-origin: 50% 100%;
+  rotate: calc(var(--lean, 0) * var(--dir) * 5deg);
+  -webkit-user-drag: none;
 }
 [dir="rtl"] .prod__folk {
-  transform: scaleX(-1);
-}
-@media (hover: hover) {
-  .prod--sidefolk:hover .prod__folk {
-    transform: translateY(-6px) rotate(-2deg);
-  }
-  [dir="rtl"] .prod--sidefolk:hover .prod__folk {
-    transform: scaleX(-1) translateY(-6px) rotate(-2deg);
-  }
+  scale: -1 1;
 }
 
 /* Both medium tiles end on the same line. The shorter one gives the room it
@@ -441,7 +506,8 @@
   align-content: stretch;
   /* Name, status, picture, pitch, what was built (takes the slack), tools, links. */
   grid-template-rows: auto auto auto auto 1fr auto auto;
-  transition: transform 0.35s var(--spring), box-shadow 0.4s ease;
+  /* `transform` belongs to the tilt (`data-tilt`): the lift is a translate. */
+  transition: translate 0.35s var(--spring), box-shadow 0.4s ease;
 }
 /* Side by side, the three share their rows: pictures, pitches, lists and
  * links start on the same lines across the row. */
@@ -454,9 +520,9 @@
     }
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .prod--small:hover {
-    transform: translateY(-4px);
+    translate: 0 -4px;
   }
 }
 .prod--small .prod__head {

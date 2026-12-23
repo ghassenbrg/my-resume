@@ -58,6 +58,8 @@
   --seg-ink: var(--tile-ink);
 }
 .time__track {
+  /* Holds the sheet the bar is drawn from under (motion-flow.css). */
+  position: relative;
   display: flex;
   gap: 4px;
   height: 60px;
@@ -125,8 +127,10 @@
   transform: translateY(-3px);
   box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--seg) 80%, #000), inset 0 0 0 2px color-mix(in srgb, var(--seg-ink) 55%, transparent);
 }
-.time__track:hover .seg:not(.is-on) a {
-  filter: saturate(0.75) opacity(0.72);
+@media (hover: hover) {
+  .time__track:hover .seg:not(.is-on) a {
+    filter: saturate(0.75) opacity(0.72);
+  }
 }
 .time__years {
   position: relative;
@@ -204,11 +208,13 @@
   color: var(--ink-2);
   transition: transform var(--fast) var(--spring);
 }
-.time__readout:hover .icon {
-  transform: translateX(4px);
-}
-[dir="rtl"] .time__readout:hover .icon {
-  transform: scaleX(-1) translateX(4px);
+@media (hover: hover) {
+  .time__readout:hover .icon {
+    transform: translateX(4px);
+  }
+  [dir="rtl"] .time__readout:hover .icon {
+    transform: scaleX(-1) translateX(4px);
+  }
 }
 
 /* ---------- Role ---------- */

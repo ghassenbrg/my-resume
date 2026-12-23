@@ -1,1 +1,366 @@
-/* Motion: work. Tokens, lanes and rules are in motion-core.css. */
+/* Motion: work. Tokens, lanes and rules are in motion-core.css.
+ *
+ * The product tiles and the screenshot viewer:
+ *   1. the pictures of each product arrive when their stage comes into view
+ *   2. Playtime's phones are a hand of cards that can be turned
+ *   3. depth while scrolling, where the browser can tie motion to the scroll
+ *   4. the viewer: the backdrop, the bar and the caption (the picture's own
+ *      flights are in components/work/ScreenshotViewer.vue)
+ * Sidefolk's companions lean and react by script (composables/useWorkStage.ts);
+ * their resting rules are in bento-work.css.
+ *
+ * Lanes on a picture button (`.shot`): `transform` is its entrance and its
+ * hover lift; `translate` / `rotate` / `scale` are its seat (and the drag).
+ * The frame inside it (`.phone`, `.browser`, `.win`) takes what the pointer
+ * or the scroll adds: a sway on `rotate`, depth on `translate`. */
+
+/* ---------- 1. The pictures arrive ---------- */
+/* The stage and the counters are revealed on their own (they carry
+ * `.reveal`). They do not rise as a block like a tile: what is inside them
+ * moves. composables/useWorkStage.ts holds them back until the images are
+ * decoded (`data-hold`), then switches the entrance on for a moment
+ * (`data-go`); nothing is switched on for a stage shown during a language
+ * change (`data-still`). */
+.prod__shots.reveal[data-in],
+.stats.reveal[data-in] {
+  animation: none;
+}
+/* The three small tiles follow one another. */
+.prod--submate {
+  --t: 1;
+}
+.prod--downshelf {
+  --t: 2;
+}
+
+@keyframes work-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* In from the end side: the browser window of the widest tile. */
+@keyframes work-glide {
+  from {
+    opacity: 0;
+    transform: translate(calc(8cqw * var(--dir)), 24px);
+  }
+}
+/* Up from below, straightening as it comes. */
+@keyframes work-rise-turn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 48px)) rotate(calc(var(--tw, 4deg) * var(--dir)));
+  }
+}
+/* Out from behind the slide in front of it. */
+@keyframes work-slide-out {
+  from {
+    opacity: 0;
+    transform: translate(calc(-37% * var(--dir)), 16%) rotate(calc(-8deg * var(--dir)));
+  }
+}
+@keyframes work-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+}
+/* A hand of cards, dealt: one stack, then the sides fan out. */
+@keyframes fan-front {
+  from {
+    scale: 0.9;
+  }
+}
+@keyframes fan-side {
+  from {
+    translate: 0 var(--down);
+    rotate: 0deg;
+    scale: 0.94;
+  }
+}
+/* The front card rocks once: it can be dragged. */
+@keyframes hand-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-11%) rotate(-3.5deg);
+  }
+  64% {
+    transform: translateX(4%) rotate(1.5deg);
+  }
+}
+/* The companions hop up from behind the edge of the tile. */
+@keyframes folk-hop {
+  from {
+    opacity: 0;
+    transform: translateY(60%) scale(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prod__shots.reveal[data-in][data-hold],
+  .stats.reveal[data-in][data-hold] {
+    opacity: 0;
+  }
+
+  /* Pockito: the web app glides in, the two phones rise in front of it. */
+  .prod--pockito .reveal[data-in][data-go]:not([data-still]) .shot:nth-child(1) {
+    animation: work-glide 900ms var(--settle) backwards;
+  }
+  .prod--pockito .reveal[data-in][data-go]:not([data-still]) .shot:nth-child(2) {
+    --tw: -4deg;
+    animation: work-rise-turn 720ms var(--settle) 140ms backwards;
+  }
+  .prod--pockito .reveal[data-in][data-go]:not([data-still]) .shot:nth-child(3) {
+    animation: work-rise-turn 720ms var(--settle) 240ms backwards;
+  }
+
+  /* Playtime: three phones in one stack, fanned out like a hand of cards. */
+  .hand.reveal[data-in][data-go]:not([data-still]) {
+    animation: work-fade 180ms ease-out backwards;
+  }
+  .hand.reveal[data-in][data-go]:not([data-still]) .shot[data-slot="front"] {
+    animation: fan-front 560ms var(--settle) backwards;
+  }
+  .hand.reveal[data-in][data-go]:not([data-still]) .shot[data-slot="left"] {
+    animation: fan-side 720ms var(--spring) 80ms backwards;
+  }
+  .hand.reveal[data-in][data-go]:not([data-still]) .shot[data-slot="right"] {
+    animation: fan-side 720ms var(--spring) 170ms backwards;
+  }
+  .hand[data-hint] .shot[data-slot="front"] .phone {
+    animation: hand-nudge 1000ms var(--glide) 1400ms backwards;
+  }
+  /* Its three counters pop one after the other (and count up, by script). */
+  .stats.reveal[data-in][data-go]:not([data-still]) li {
+    animation: work-pop 560ms var(--spring) calc(var(--k, 0) * 70ms) backwards;
+  }
+
+  /* Sidefolk: the window rises, then the companions hop up in front of it. */
+  .prod--sidefolk .reveal[data-in][data-go]:not([data-still]) .shot {
+    --tw: 0deg;
+    --from: 28px;
+    animation: work-rise-turn 720ms var(--settle) backwards;
+  }
+  .prod--sidefolk .reveal[data-in][data-go]:not([data-still]) .prod__folk {
+    animation: folk-hop 720ms var(--spring) 260ms backwards;
+  }
+
+  /* The small tiles: the picture rises out of a slight tilt, 70ms apart;
+     Slide Agent's second slide comes out from behind the first. */
+  .prod--small .reveal[data-in][data-go]:not([data-still]) .shot {
+    --tw: 2deg;
+    --from: 20px;
+    animation: work-rise-turn 720ms var(--settle) calc(var(--t, 0) * 70ms) backwards;
+  }
+  .prod--slide-agent .reveal[data-in][data-go]:not([data-still]) .shot:nth-child(2) {
+    animation: work-slide-out 760ms var(--settle) 200ms backwards;
+  }
+  .prod--small .reveal[data-in][data-go]:not([data-still]) .prod__count {
+    animation: work-pop 480ms var(--spring) calc(var(--t, 0) * 70ms + 420ms) backwards;
+  }
+}
+
+/* ---------- 2. The hand of cards ---------- */
+/* The whole hand sways a little towards the mouse (`--lean`, -1 to 1): each
+ * phone turns about its foot inside its seat. */
+.hand .phone {
+  transform-origin: 50% 100%;
+  rotate: calc(var(--lean, 0) * var(--sway, 1.6deg));
+}
+.hand .shot[data-slot="left"],
+.hand .shot[data-slot="right"] {
+  --sway: 2.2deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A turn of the hand: every card springs to its new seat. */
+  .hand .shot {
+    transition:
+      translate 560ms var(--spring),
+      rotate 560ms var(--spring),
+      scale 560ms var(--spring),
+      opacity 240ms ease,
+      transform 0.4s var(--spring);
+  }
+  /* In the direction of travel: the card that leaves the front first, the
+     one that comes forward next, the one that appears last. */
+  .hand[data-turn="next"] .shot[data-slot="front"],
+  .hand[data-turn="prev"] .shot[data-slot="front"] {
+    transition-delay: 40ms, 40ms, 40ms, 0ms, 0ms;
+  }
+  .hand[data-turn="next"] .shot[data-slot="right"],
+  .hand[data-turn="prev"] .shot[data-slot="left"] {
+    transition-delay: 100ms, 100ms, 100ms, 100ms, 0ms;
+  }
+  /* Held by a finger: the hand follows at once; only the lift is eased. */
+  .hand[data-drag] .shot {
+    transition: transform 0.3s var(--spring);
+    will-change: translate, rotate;
+  }
+  .hand[data-drag] .shot[data-slot="front"] {
+    transform: scale(1.03);
+  }
+  /* Rearranged behind the viewer: no motion. */
+  .hand[data-snap] .shot {
+    transition: none;
+  }
+}
+/* The mouse over the stage opens the fan a few degrees; the front card says
+ * it can be taken. */
+@media (hover: hover) and (pointer: fine) {
+  .hand .shot[data-slot="front"] {
+    cursor: grab;
+  }
+  .hand:hover .shot[data-slot="left"] {
+    translate: calc(var(--out) * -1.07 + var(--dx, 0) * 0.24px) var(--down);
+    rotate: -11deg;
+  }
+  .hand:hover .shot[data-slot="right"] {
+    translate: calc(var(--out) * 1.07 + var(--dx, 0) * 0.24px) var(--down);
+    rotate: 11deg;
+  }
+  .hand:hover .phone {
+    will-change: rotate;
+  }
+}
+.hand[data-drag] .shot[data-slot] {
+  cursor: grabbing;
+}
+
+/* ---------- 3. Depth while scrolling ---------- */
+/* Where the browser can tie an animation to the scroll position, the things
+ * that stand in front travel a little further than what is behind them:
+ * Pockito's phones against its browser window, Playtime's front phone
+ * against the two at its sides, the companions against their window.
+ * Pictures only, never text; linear, so it is the scroll that moves them.
+ * The frame inside the button carries it (`translate`), so seats, drags and
+ * entrances are left alone. */
+@keyframes work-depth {
+  from {
+    translate: 0 calc(var(--depth) * 0.5);
+  }
+  to {
+    translate: 0 calc(var(--depth) * -0.5);
+  }
+}
+/* The companions stand just above the text: they only ever drift up from
+ * their seat. */
+@keyframes work-depth-up {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 calc(var(--depth) * -1);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .prod--pockito .shot:nth-child(2) .phone,
+    .prod--pockito .shot:nth-child(3) .phone,
+    .hand .shot[data-slot="front"] .phone,
+    .prod--sidefolk .prod__folk {
+      animation: work-depth linear both;
+      animation-timeline: view();
+    }
+    .prod--pockito .shot:nth-child(2) .phone {
+      --depth: 36px;
+    }
+    .prod--pockito .shot:nth-child(3) .phone {
+      --depth: 54px;
+    }
+    .hand .shot[data-slot="front"] .phone {
+      --depth: 14px;
+    }
+    .prod--sidefolk .prod__folk {
+      --depth: 12px;
+      animation-name: work-depth-up;
+    }
+    /* The two that also have a timed animation keep both. */
+    .hand[data-hint] .shot[data-slot="front"] .phone {
+      animation: hand-nudge 1000ms var(--glide) 1400ms backwards, work-depth linear both;
+      animation-timeline: auto, view();
+    }
+    .prod--sidefolk .reveal[data-in][data-go]:not([data-still]) .prod__folk {
+      animation: folk-hop 720ms var(--spring) 260ms backwards, work-depth-up linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+/* ---------- 4. The screenshot viewer ---------- */
+/* The dark sheet is an element of its own, so it can fade (and clear under a
+ * finger that pulls the picture down) while the picture stays at full
+ * strength. These rules replace the ones in main.css. */
+.viewer,
+.viewer::backdrop {
+  background: transparent;
+}
+.viewer[open],
+.viewer__figure img {
+  animation: none;
+}
+.viewer__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 9, 20, 0.9);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+.viewer__inner {
+  position: relative;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* A blur over the whole screen costs a phone too much: a denser sheet instead. */
+@media (pointer: coarse) {
+  .viewer__veil {
+    background: rgba(10, 9, 20, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The picture is dragged: sideways to move on, down to close. */
+.viewer__figure {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.viewer__figure.is-zoomed {
+  touch-action: pan-x;
+}
+.viewer__figure img {
+  will-change: transform;
+}
+@keyframes viewer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The bar, the arrows and the caption follow the picture in. */
+  .viewer[data-phase="in"] .viewer__bar,
+  .viewer[data-phase="in"] .viewer__nav,
+  .viewer[data-phase="in"] .viewer__caption {
+    animation: viewer-rise 320ms var(--settle) 200ms backwards;
+  }
+  /* They step aside while the picture is pulled down, and on the way out. */
+  .viewer__bar,
+  .viewer__caption {
+    transition: opacity 200ms ease;
+  }
+  .viewer__nav {
+    transition: transform var(--fast) var(--spring), background-color 0.2s ease, opacity 200ms ease;
+  }
+  .viewer[data-pulling] .viewer__bar,
+  .viewer[data-pulling] .viewer__nav,
+  .viewer[data-pulling] .viewer__caption,
+  .viewer[data-phase="out"] .viewer__bar,
+  .viewer[data-phase="out"] .viewer__nav,
+  .viewer[data-phase="out"] .viewer__caption {
+    opacity: 0;
+    transition-duration: 140ms;
+  }
+}

@@ -15,11 +15,13 @@
     <p class="sr-only">{{ bento.experience.timelineHint }}</p>
     <!-- One segment per title held, as wide as its months. Time runs in
          reading order, so the row and its years mirror in Arabic. -->
-    <ol class="time__track" :style="{ '--t': total }" @mouseleave="hover = ''">
+    <!-- The bar draws itself when it arrives; where each role has a row of
+         its own, the rows do (motion-flow.css). -->
+    <ol class="time__track reveal" :style="{ '--t': total }" @mouseleave="hover = ''">
       <li
         v-for="segment in segments"
         :key="segment.key"
-        class="seg"
+        class="seg reveal"
         :class="{ 'is-on': segment.key === selected.key }"
         :data-tone="segment.tone"
         :style="{ '--w': segment.months, '--s': segment.offset }"
@@ -28,8 +30,8 @@
           :href="`#${segment.anchor}`"
           :aria-label="`${fill(bento.experience.segment, { role: segment.role, company: segment.company })}, ${rangeOf(segment)}`"
           :aria-current="segment.key === selected.key ? 'true' : undefined"
-          @mouseenter="hover = segment.key"
-          @focus="hover = segment.key"
+          @pointerenter="onEnter($event, segment)"
+          @focus="onFocus($event, segment)"
           @blur="hover = ''"
           @click="onPick($event, segment)"
         >
@@ -167,6 +169,18 @@ onBeforeUnmount(() => {
 const rangeOf = (segment: Segment) => formatDateRange(segment.start, segment.end, uiCopy.value.meta.present, activeLanguage.value).replace(' — ', ' – ')
 const durationOf = (segment: Segment) =>
   formatDuration(segment.start, segment.end, uiCopy.value.meta.durationUnits, referenceDate.value, activeLanguage.value)
+
+/* A mouse selects by pointing, the keyboard as it arrives on a segment. A
+ * finger does neither: a tap also "enters" the segment and, in some browsers,
+ * gives it focus, both just before its click, so the first tap would always
+ * find its segment already selected and go straight through (and the role it
+ * lit would stay lit, with no pointer to leave). */
+const onEnter = (event: PointerEvent, segment: Segment) => {
+  if (event.pointerType !== 'touch') hover.value = segment.key
+}
+const onFocus = (event: FocusEvent, segment: Segment) => {
+  if (event.target instanceof Element && event.target.matches(':focus-visible')) hover.value = segment.key
+}
 
 /* With a mouse, pointing selects and a click goes to the role. On a touch
  * screen the first tap selects; the line under the bar is the way through.
