@@ -58,6 +58,7 @@
           <p class="mini__meta">
             <bdi>{{ project.role }}</bdi><template v-if="project.period"> · <bdi>{{ project.period }}</bdi></template>
           </p>
+          <p v-if="project.summary" class="mini__sum">{{ project.summary }}</p>
           <ul class="mini__outcomes">
             <li v-for="outcome in project.outcomes" :key="outcome">{{ outcome }}</li>
           </ul>

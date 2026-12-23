@@ -448,6 +448,12 @@
   font-size: 13px;
   line-height: 1.4;
 }
+.mini__sum {
+  margin-top: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
 .mini__outcomes {
   display: grid;
   gap: 7px;

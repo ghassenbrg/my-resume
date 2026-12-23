@@ -156,9 +156,20 @@
 .built {
   margin-top: 20px;
 }
+.built__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 14px;
+}
 .built__title {
   font: 700 15px/1.2 var(--round);
   letter-spacing: -0.005em;
+}
+.built__who {
+  color: var(--p-ink-2);
+  font: 500 13px/1.35 var(--text);
 }
 .built .outs {
   margin-top: 13px;

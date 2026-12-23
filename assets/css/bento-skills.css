@@ -693,9 +693,16 @@
   width: 100%;
   min-height: 42px;
   margin-top: 12px;
+  padding-inline: 10px;
   background: #17152b;
   color: #fff;
   font-size: 14.5px;
+}
+/* The Japanese label is twelve full-width characters. */
+:lang(ja) .cvfile .btn {
+  gap: 6px;
+  padding-inline: 8px;
+  font-size: 12.5px;
 }
 
 .t-base {
@@ -829,6 +836,9 @@
   }
   .cvfile__sheet {
     height: 110px;
+  }
+  :lang(ja) .cvfile .btn .icon {
+    display: none;
   }
   .t-base__place {
     font-size: 26px;

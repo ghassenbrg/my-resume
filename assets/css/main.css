@@ -110,7 +110,7 @@
   --shadow-colour: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.07), 0 22px 40px -22px var(--glow, rgba(23, 21, 43, 0.3));
   --shadow-float: 0 1px 1px rgba(23, 21, 43, 0.04), 0 14px 30px -16px rgba(23, 21, 43, 0.22);
   /* Type */
-  --round: "Open Runde", "Runde Fallback", "M PLUS Rounded 1c", "Rubik", ui-rounded, "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --round: "Open Runde", "Runde Fallback", ui-rounded, "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif;
   --text: "Inter Variable", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
   /* Shape and rhythm */
   --r: 34px;
@@ -125,6 +125,16 @@
   --spring: cubic-bezier(0.3, 1.4, 0.5, 1);
   --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --fast: 180ms;
+}
+
+/* The Japanese and the Arabic display faces belong to their own pages. Named
+   by the page's language, not by an element's: the three letters of 日本語 in
+   the language switch of the English page must not fetch a whole font. */
+html[lang="ja"] {
+  --round: "Open Runde", "Runde Fallback", "M PLUS Rounded 1c", ui-rounded, "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+html[lang="ar"] {
+  --round: "Open Runde", "Runde Fallback", "Rubik", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
 }
 
 [data-theme="dark"] {
@@ -1194,10 +1204,22 @@ section:focus-visible {
     padding-bottom: 18px;
   }
 }
+@media (max-width: 480px) {
+  /* On a phone a tab is hardly wider than its name. Under a full capsule the
+     first and last letters would sit on its curve, half off the colour, so
+     the marker's corners are tighter here. */
+  .tabbar__glider,
+  .tabbar a {
+    border-radius: 18px;
+  }
+}
 @media (max-width: 420px) {
-  /* French has the longest tab names ("Compétences"). */
-  :lang(fr) .tabbar a {
+  /* The longest tab names: "Compétences", "プロフィール". */
+  :lang(fr) .tabbar a,
+  :lang(ja) .tabbar a {
     font-size: 10px;
+  }
+  :lang(fr) .tabbar a {
     letter-spacing: -0.015em;
   }
 }
@@ -1211,6 +1233,7 @@ section:focus-visible {
     inset-block: 4px;
     inset-inline-start: 4px;
     width: calc((100% - 8px) / 5);
+    border-radius: 16px;
   }
   .tabbar a {
     font-size: 10px;
@@ -1243,6 +1266,7 @@ section:focus-visible {
     inset-block: 4px;
     inset-inline-start: 4px;
     width: calc((100% - 8px) / 5);
+    border-radius: 16px;
   }
   .tabbar a span {
     position: absolute;

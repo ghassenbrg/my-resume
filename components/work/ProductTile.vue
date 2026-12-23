@@ -97,7 +97,14 @@
     <!-- What was built: every outcome, in the page and in view. Nothing sits
          behind a toggle. -->
     <div class="built">
-      <h4 class="built__title">{{ bento.work.built }}</h4>
+      <div class="built__head">
+        <h4 class="built__title">{{ bento.work.built }}</h4>
+        <!-- In what capacity, and when. -->
+        <p v-if="project.role || project.period" class="built__who">
+          <span class="sr-only">{{ uiCopy.meta.role }}: </span>
+          <bdi v-if="project.role">{{ project.role }}</bdi><template v-if="project.role && project.period"> · </template><bdi v-if="project.period">{{ project.period }}</bdi>
+        </p>
+      </div>
       <ul class="outs">
         <li v-for="outcome in project.outcomes" :key="outcome">{{ outcome }}</li>
       </ul>

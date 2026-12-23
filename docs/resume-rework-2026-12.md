@@ -16,7 +16,7 @@ One page per language (`/`, `/fr`, `/ja`, `/ar`), statically generated, in this 
 
 1. Hero (`#hero`): the identity tile (official title, name, functional headline, tagline, CV and contact links), the current employer with the time in Fukuoka, the three countries as a route, the years of experience, the certification, and a dock of the six product icons
 2. Profile (`#about`): three paragraphs and the four areas of work
-3. Experience (`#experience`): a timeline of the roles drawn to scale, then every role with all bullets, a technology line and company projects
+3. Experience (`#experience`): a timeline of the roles drawn to scale, then every role with all bullets, a technology line and company projects (each with its role, period, one-line summary, outcomes and tools)
 4. Selected work (`#projects`): six product tiles (one wide, two medium, three small), then two smaller projects
 5. Skills (`#skills`): the skills as a stack of layers (clients, services, data, platform, and two groups that run across), every skill as text, core strengths marked
 6. Education, certification and languages (`#education`)
@@ -77,14 +77,23 @@ Check a change at 360×780, 390×844, 430×932, 844×390, 768×1024, 1024×768, 
 | Clock | `hero/FukuokaClock.vue` | The time in Fukuoka (`Asia/Tokyo`), with a day or night sky. The server renders a neutral placeholder and the time is filled in after hydration, so the HTML never disagrees with the browser. |
 | Places | `composables/usePlaces.ts` | Derived from the experience entries. Used by the hero's route, the timeline's colours and the role ids (`#job-YYYY-MM`). |
 | Career timeline | `experience/CareerTimeline.vue` | Every role as a segment whose width is its length in months, coloured by country, on a year axis; hovering or focusing a segment shows it in the readout and a click goes to the role. Up to 900 px it is drawn as one row per role (company, title, dates, and a bar at its place on a shared rail), which needs no legend. It mirrors in Arabic. |
-| Product tiles | `work/ProductTile.vue` | Icon, name, platforms, status, a composition of screenshots, summary, every outcome, tools and links. Playtime also shows three counts taken from its own text. The three small tiles share their rows (CSS subgrid), so their parts line up. |
+| Product tiles | `work/ProductTile.vue` | Icon, name, platforms, status, a composition of screenshots, summary, the role and period beside the “What I built” heading, every outcome, tools and links. Playtime also shows three counts taken from its own text. The three small tiles share their rows (CSS subgrid), so their parts line up. |
 | Screenshot viewer | `work/ScreenshotViewer.vue` | Native `<dialog>`; arrow keys, swipe, a zoom button and double tap for wide captures on phones; Escape closes and focus returns to the button. |
 | Light up the stack of… | `SkillsSection.vue` | A row of employers and products filters the skills: matching ones light up, the rest fade; nothing moves or disappears, and the count is announced. Server output is the plain list. |
 | Copy address | `ContactSection.vue` | Copies the email address and confirms it; a failed copy says so. |
 
 ## Page weight
 
-@@WEIGHT@@
+Measured on the generated site, served with gzip, loaded cold and left at the top of the page (headless Chrome, 2026-12-23). The budget is about 700 kB.
+
+| Page | Laptop 1440 × 900 | Phone 390 × 844 |
+|---|---|---|
+| `/` | 323 kB | 323 kB |
+| `/fr` | 324 kB | 324 kB |
+| `/ja` | 385 kB | 385 kB |
+| `/ar` | 337 kB | 337 kB |
+
+Of the English page: scripts 103 kB, fonts 72 kB, images 51 kB (product icons and the employer logo), the HTML 46 kB, and 41 kB for the four résumé data files that `useCvData` fetches so a language switch is instant. Layout shift measured 0 on all eight loads. The first screen has no large picture; three.js is gone.
 
 - Fonts: trimmed copies of the full files, see `scripts/fonts/README.md`. The two Open Runde files and Inter are preloaded; a Japanese or Arabic page also loads its own display file.
 - Screenshots below the first screen are lazy-loaded with their size reserved, so nothing shifts.

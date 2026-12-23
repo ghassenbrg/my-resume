@@ -145,11 +145,14 @@ const { theme } = useTheme()
 // is drawn in its real letters from the first paint.
 const fontPreloads = computed(() => {
   const display = activeLanguage.value === 'jp' ? [mplusUrl] : activeLanguage.value === 'ar' ? [rubikUrl] : [rundeSemiboldUrl]
+  // In the browser an imported asset is a full address and on the server a
+  // path: written as a path in both, the tag in the page is recognised and
+  // kept, and each file is fetched once.
   return [interUrl, rundeBoldUrl, ...display].map((href: string) => ({
     rel: 'preload',
     as: 'font',
     type: 'font/woff2',
-    href,
+    href: href.replace(/^https?:\/\/[^/]+/, ''),
     crossorigin: 'anonymous' as const,
   }))
 })

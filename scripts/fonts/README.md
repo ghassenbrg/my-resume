@@ -82,10 +82,13 @@ strings: the Japanese and Arabic display files hold only the characters those
 texts use, and a character that is missing is drawn by the device's own font.
 The script prints what it kept.
 
-The display stack (`--round` in `assets/css/main.css`) lists Open Runde, then
-M PLUS Rounded 1c, then Rubik, each limited by `unicode-range` to its own
-script, so a Japanese or Arabic page downloads only its own display file
-next to the Latin one. If two files are ever declared as one family, Chrome
+The display stack (`--round` in `assets/css/main.css`) is Open Runde, followed
+on the Japanese page by M PLUS Rounded 1c and on the Arabic page by Rubik. The
+stack is chosen by the page's language (`html[lang]`), so a page downloads
+only its own display file next to the Latin one: the names of the other
+languages in the language switch are drawn by the device's font. `app.vue`
+preloads the three files of the first screen. If two files are ever declared
+as one family, Chrome
 joins them only when their `font-style` and `font-weight` descriptors are
 identical.
 

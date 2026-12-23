@@ -98,6 +98,33 @@ describe('section implementation guards', () => {
     }
   })
 
+  it('shows the role and period of each product, and the summary of each company project', () => {
+    const tile = readSource('components/work/ProductTile.vue')
+    const entry = readSource('components/sections/ExperienceEntry.vue')
+
+    for (const field of ['project.title', 'project.platforms', 'project.status', 'project.summary', 'project.role', 'project.period']) {
+      expect(tile).toContain(`{{ ${field} }}`)
+    }
+    for (const field of ['project.title', 'project.role', 'project.period', 'project.summary']) {
+      expect(entry).toContain(`{{ ${field} }}`)
+    }
+    expect(entry).toContain('v-for="outcome in project.outcomes"')
+  })
+
+  it('preloads the first-screen fonts by path, and keeps each display font to its own language', () => {
+    const app = readSource('app.vue')
+    const css = readSource('assets/css/main.css')
+
+    // In the browser an imported asset is a full address; left as it is, the
+    // preload tag would be written twice and each font fetched twice.
+    expect(app).toMatch(/href: href\.replace\(/)
+    const stack = (selector: string) => css.match(new RegExp(`${selector} \\{[^}]*--round: ([^;]+);`))?.[1] ?? ''
+    expect(stack(':root')).toContain('"Open Runde"')
+    expect(stack(':root')).not.toMatch(/M PLUS|Rubik/)
+    expect(stack('html\\[lang="ja"\\]')).toContain('"M PLUS Rounded 1c"')
+    expect(stack('html\\[lang="ar"\\]')).toContain('"Rubik"')
+  })
+
   it('ships every screenshot and icon the featured products reference', () => {
     const data = JSON.parse(readSource('public/cv-data-en.json')) as CVData
     const featured = data.projects.filter(project => project.featured)
