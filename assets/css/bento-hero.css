@@ -1215,3 +1215,32 @@
     height: 16px;
   }
 }
+
+/* ---------- A phone held sideways ----------
+ * The screen is short, so the name goes on one line and the role and the
+ * first sentence fit above the fold instead of the name filling it alone. */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 1023px) {
+  .t-id {
+    --name: clamp(40px, 6.4vw, 58px);
+    padding: 22px 28px 24px;
+  }
+  .t-id__name {
+    margin-top: 12px;
+  }
+  .t-id__name span {
+    display: inline;
+  }
+  .t-id__latin {
+    margin-top: 8px;
+  }
+  .t-id__headline {
+    margin-top: 10px;
+    font-size: 21px;
+  }
+  .t-id__tagline {
+    max-width: 560px;
+    margin-bottom: 14px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+}

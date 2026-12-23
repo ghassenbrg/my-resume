@@ -744,12 +744,18 @@ section:focus-visible {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 40px;
+  flex-wrap: wrap;
+  gap: 12px 40px;
   margin: 0 8px 28px;
 }
+/* The title keeps its own width; when the note no longer fits beside it, the note drops below
+   instead of squeezing the title onto two lines. */
 .sec-head h2 {
+  flex: none;
+  max-width: 100%;
   font: 700 68px/0.98 var(--round);
   letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 .sec-head p {
   max-width: 440px;
