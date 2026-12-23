@@ -62,6 +62,8 @@ export default defineNuxtConfig({
           name: `resume-${code}`,
           path: `/${code === 'jp' ? 'ja' : code}`,
           file: resolve(process.cwd(), 'pages/index.vue'),
+          // As on "/": a language change keeps the reader's place (see pages/index.vue).
+          meta: { scrollToTop: false },
         })
       }
     },

@@ -138,14 +138,57 @@ const menuOpen = ref(false)
 const langButton = ref<HTMLButtonElement | null>(null)
 const menuRef = ref<HTMLElement | null>(null)
 const barRef = ref<HTMLElement | null>(null)
+/* Where the reader is: the innermost block with an id that the reading line
+ * (a third of the way down the screen) crosses, and how far through it the line
+ * sits. Ids are the same in every language, so the spot can be found again. */
+const READING_LINE = 0.3
+type Place = { id: string; ratio: number }
+const readPlace = (): Place | null => {
+  const line = window.innerHeight * READING_LINE
+  let place: Place | null = null
+  for (const element of document.querySelectorAll<HTMLElement>('main [id]')) {
+    const rect = element.getBoundingClientRect()
+    if (rect.height > 0 && rect.top <= line && rect.bottom >= line) {
+      place = { id: element.id, ratio: (line - rect.top) / rect.height }
+    }
+  }
+  return place
+}
+const restorePlace = (place: Place) => {
+  const element = document.getElementById(place.id)
+  if (!element) return
+  const rect = element.getBoundingClientRect()
+  const top = window.scrollY + rect.top + place.ratio * rect.height - window.innerHeight * READING_LINE
+  window.scrollTo({ top: Math.max(0, top), behavior: 'instant' })
+}
+/* The new language's text and fonts settle over a few frames: put the reader
+ * back on their spot until they move the page themselves. */
+const keepPlace = (place: Place) => {
+  let moved = false
+  const stop = () => { moved = true }
+  const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+  for (const event of events) window.addEventListener(event, stop, { passive: true, once: true })
+  const restore = () => { if (!moved) restorePlace(place) }
+  restore()
+  requestAnimationFrame(restore)
+  for (const delay of [120, 400, 900]) window.setTimeout(restore, delay)
+  void document.fonts?.ready.then(restore)
+  window.setTimeout(() => {
+    for (const event of events) window.removeEventListener(event, stop)
+  }, 1000)
+}
 const selectLanguage = async (code: string) => {
   const wasOpen = menuOpen.value
   menuOpen.value = false
-  if (wasOpen) langButton.value?.focus()
+  if (wasOpen) langButton.value?.focus({ preventScroll: true })
   if (code === activeLanguage.value) return
+  const place = window.scrollY > 0 ? readPlace() : null
   const hash = active.value === 'hero' ? '' : `#${active.value}`
   await setActiveLanguage(code)
+  // The page does not scroll on a language change (see pages/index.vue).
   await navigateTo({ path: languagePath(code), hash }, { replace: true })
+  await nextTick()
+  if (place) keepPlace(place)
 }
 
 const onNav = (id: string) => {
