@@ -26,9 +26,9 @@
   "work": [
     {
       "name": "Rakuten",
-      "position": "Application Engineer",
       "location": "Fukuoka, Japan",
-      "startDate": "2025-12-01",
+      "position": "Application Engineer",
+      "startDate": "2025-12",
       "summary": "Develop Java applications for financial systems and help lead their cloud migration alongside my manager and project manager, coordinating development, infrastructure, CI/CD, and security teams.",
       "highlights": [
         "Develop Java REST APIs and service-to-service integrations, including session management.",
@@ -49,11 +49,11 @@
     },
     {
       "name": "Sogeti",
-      "position": "Software Engineer",
       "location": "Luxembourg",
       "description": "Client assignment at BGL BNP Paribas",
-      "startDate": "2025-02-01",
-      "endDate": "2025-11-30",
+      "position": "Software Engineer",
+      "startDate": "2025-02",
+      "endDate": "2025-11",
       "summary": "Developed and maintained Java and Angular applications for retail banking.",
       "highlights": [
         "Implemented customer-mandate workflows end to end: Spring Batch jobs, Spring Boot services, and Angular Material screens.",
@@ -75,10 +75,10 @@
     },
     {
       "name": "CBTW",
-      "position": "Java Full-Stack Engineer",
       "location": "Luxembourg",
-      "startDate": "2024-09-01",
-      "endDate": "2025-01-31",
+      "position": "Java Full-Stack Engineer",
+      "startDate": "2024-09",
+      "endDate": "2025-01",
       "summary": "Developed full-stack web applications and modernized Java services using Spring Boot, Angular, and PostgreSQL.",
       "highlights": [
         "Refactored components of a monolithic application into Spring Boot microservices.",
@@ -97,10 +97,10 @@
     },
     {
       "name": "VERMEG for Banking and Insurance",
-      "position": "Analyst Developer",
       "location": "Tunis, Tunisia",
-      "startDate": "2019-10-01",
-      "endDate": "2024-08-31",
+      "position": "Analyst Developer",
+      "startDate": "2023-01",
+      "endDate": "2024-08",
       "summary": "Progressed from Software Developer to Analyst Developer: backend development for insurance and financial applications, then requirements analysis, solution design, and leading a workflow migration to Camunda BPM.",
       "highlights": [
         "Translated business requirements into backend designs and API contracts with business, architecture, and framework teams, documented in UML sequence diagrams.",
@@ -110,12 +110,33 @@
         "Insurance Workflow Modernization: Led the migration of insurance workflows to a Camunda BPM-based architecture to reduce manual processing.",
         "Insurance Workflow Modernization: Conducted functional analysis and client workshops, and implemented multithreaded batch processing.",
         "Insurance Workflow Modernization: Integrated ActiveMQ to automate bulk-processing workflows.",
-        "Insurance Product Configuration: Built insurance product configuration APIs and refactored legacy code for maintainability.",
-        "Insurance Product Configuration: Profiled Java execution and memory usage with JProfiler and optimized the identified bottlenecks.",
         "Insurance Broker Portals: Developed Angular interfaces and Java backend services for insurance brokers.",
         "Insurance Broker Portals: Integrated Keycloak single sign-on and BPMN-driven user flows.",
         "Document & Form Processing: Built Java services for document processing, using ActiveMQ for bulk event flows.",
-        "Document & Form Processing: Integrated Keycloak authorization and analyzed Java heap usage with JProfiler.",
+        "Document & Form Processing: Integrated Keycloak authorization and analyzed Java heap usage with JProfiler."
+      ],
+      "keywords": [
+        "Java",
+        "Spring Boot",
+        "Camunda BPM",
+        "ActiveMQ",
+        "Keycloak",
+        "Angular",
+        "JProfiler",
+        "Apache POI",
+        "UML"
+      ]
+    },
+    {
+      "name": "VERMEG for Banking and Insurance",
+      "location": "Tunis, Tunisia",
+      "position": "Software Developer",
+      "startDate": "2019-10",
+      "endDate": "2022-12",
+      "summary": "Progressed from Software Developer to Analyst Developer: backend development for insurance and financial applications, then requirements analysis, solution design, and leading a workflow migration to Camunda BPM.",
+      "highlights": [
+        "Insurance Product Configuration: Built insurance product configuration APIs and refactored legacy code for maintainability.",
+        "Insurance Product Configuration: Profiled Java execution and memory usage with JProfiler and optimized the identified bottlenecks.",
         "Insurance Pricing: Developed product configuration and premium calculation features with client-side validation.",
         "Insurance Pricing: Processed Excel pricing templates with Apache POI to improve data integration."
       ],
@@ -153,7 +174,7 @@
       "name": "Oracle Certified Professional, Java SE 11 Developer",
       "issuer": "Oracle",
       "date": "2022-09",
-      "url": "https://bit.ly/ocp11gb"
+      "url": "https://catalog-education.oracle.com/pls/certview/sharebadge?id=4EA120E6BB05D96F3EB68C3445672E8BE00105CF95819B4CFD0272B97DAE9626"
     }
   ],
   "skills": [
@@ -279,7 +300,6 @@
         "Claude API"
       ],
       "startDate": "2025",
-      "endDate": "2026",
       "url": "https://pockito.ghassen.io",
       "roles": [
         "Creator & Full-Stack Engineer"
@@ -307,7 +327,6 @@
         "GitHub Actions"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://slide-agent.ghassen.io",
       "roles": [
         "Creator & Maintainer"
@@ -335,7 +354,6 @@
         "Docker"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://apps.apple.com/app/id6838186344",
       "roles": [
         "Creator & Developer"
@@ -361,13 +379,12 @@
         "GitHub Actions"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://getsidefolk.com",
       "roles": [
         "Creator & Developer"
       ],
       "type": "application",
-      "status": "Public test builds · source-available",
+      "status": "Public test builds · open source (MIT)",
       "platforms": "macOS (Apple silicon)",
       "repository": "https://github.com/ghassenbrg/sidefolk"
     },
@@ -388,7 +405,6 @@
         "Vitest"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://submate.ghassen.io",
       "roles": [
         "Creator & Maintainer"
@@ -415,7 +431,6 @@
         "GitHub Actions"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://github.com/ghassenbrg/downshelf",
       "roles": [
         "Creator & Maintainer"
@@ -461,7 +476,6 @@
         "Docker"
       ],
       "startDate": "2026",
-      "endDate": "2026",
       "url": "https://github.com/ghassenbrg/traffic-forward",
       "roles": [
         "Creator"

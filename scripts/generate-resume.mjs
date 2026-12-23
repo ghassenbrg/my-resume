@@ -162,7 +162,7 @@ const render = (lang, d) => {
     : ''
 
   const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${proseSep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
-  const certifications = d.certifications.map(c => `<p><b>${escape(c.name)}</b> · ${escape(c.issuer)} · ${when(c.date)}${c.link ? ` · ${l.verify}${colon(lang)}${link(c.link)}` : ''}</p>`).join('')
+  const certifications = d.certifications.map(c => `<p><b>${escape(c.name)}</b> · ${escape(c.issuer)} · ${when(c.date)}${c.link ? ` · ${l.verify}${colon(lang)}${c.printLink ? `<a href="${escape(c.link)}">${escape(displayUrl(c.printLink))}</a>` : link(c.link)}` : ''}</p>`).join('')
   const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(proseSep(lang))
 
   // Skills come before the experience: recruiters and keyword screens read

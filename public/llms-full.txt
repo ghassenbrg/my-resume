@@ -207,7 +207,7 @@ Technologies: Swift, SwiftUI, SwiftNIO, WebSocket, Kotlin, Jetpack Compose, Dock
 
 - Role: Creator & Developer
 - Period: 2026
-- Status: Public test builds · source-available
+- Status: Public test builds · open source (MIT)
 - Platforms: macOS (Apple silicon)
 - Visit site: https://getsidefolk.com
 - Source code: https://github.com/ghassenbrg/sidefolk
@@ -288,7 +288,7 @@ Technologies: Java, Spring Boot, YAML, Docker
 
 ## Certification
 
-- **Oracle Certified Professional, Java SE 11 Developer**, Oracle, Sep 2022 (verify: https://bit.ly/ocp11gb)
+- **Oracle Certified Professional, Java SE 11 Developer**, Oracle, Sep 2022 (verify: https://catalog-education.oracle.com/pls/certview/sharebadge?id=4EA120E6BB05D96F3EB68C3445672E8BE00105CF95819B4CFD0272B97DAE9626)
 
 ## Languages
 

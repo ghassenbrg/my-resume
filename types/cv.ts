@@ -247,6 +247,8 @@ export interface Certification {
   issuer: string
   date: string
   link?: string
+  /** A short address for the same page, printed on the PDF where the full one would not fit a line. */
+  printLink?: string
   image?: string
 }
 

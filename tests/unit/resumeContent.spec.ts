@@ -207,7 +207,7 @@ describe('machine-readable résumé files', () => {
   it('follows the JSON Resume shape with ISO dates', () => {
     const resume = renderJsonResume(datasets.en, config) as {
       basics: { name: string; email: string; profiles: unknown[] }
-      work: { name: string; startDate: string; endDate?: string }[]
+      work: { name: string; position: string; startDate: string; endDate?: string; highlights: string[] }[]
       education: { startDate: string; endDate: string }[]
       certificates: { date: string }[]
       projects: { name: string }[]
@@ -215,9 +215,26 @@ describe('machine-readable résumé files', () => {
 
     expect(resume.basics.name).toBe(datasets.en.hero.name)
     expect(resume.basics.profiles).toHaveLength(2)
-    expect(resume.work.map((entry) => entry.name)).toEqual(datasets.en.experience.map((entry) => entry.company))
+    // One entry per title held: the VERMEG promotion gives two entries for one employer.
+    expect(resume.work.map((entry) => entry.name)).toEqual(
+      datasets.en.experience.flatMap((entry) => (entry.roles?.length ? entry.roles : [entry]).map(() => entry.company)),
+    )
+    expect(resume.work.slice(-2).map((entry) => [entry.position, entry.startDate, entry.endDate])).toEqual([
+      ['Analyst Developer', '2023-01', '2024-08'],
+      ['Software Developer', '2019-10', '2022-12'],
+    ])
+    const vermeg = datasets.en.experience.at(-1)!
+    expect(resume.work.slice(-2).flatMap((entry) => entry.highlights)).toHaveLength(
+      vermeg.achievements.length + vermeg.projects!.reduce((count, project) => count + project.outcomes.length, 0),
+    )
     expect(resume.work[0]).not.toHaveProperty('endDate')
-    for (const entry of resume.work) expect(entry.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    // Months, not days: the source data's day is a placeholder.
+    for (const entry of resume.work) {
+      expect(entry.startDate).toMatch(/^\d{4}-\d{2}$/)
+      if (entry.endDate) expect(entry.endDate).toMatch(/^\d{4}-\d{2}$/)
+    }
+    // A project that runs into the year of this edition has no end date.
+    for (const project of resume.projects) expect(project).not.toHaveProperty('endDate', config.meta.lastUpdated!.slice(0, 4))
     expect(resume.education.map((entry) => [entry.startDate, entry.endDate])).toEqual([['2019-09', '2023-07'], ['2015-09', '2019-06']])
     expect(resume.certificates[0].date).toBe('2022-09')
     expect(resume.projects.map((entry) => entry.name)).toEqual(datasets.en.projects.map((project) => project.title))

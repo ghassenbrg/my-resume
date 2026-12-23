@@ -806,7 +806,7 @@
       "linkLabel": "Voir le site",
       "repo": "https://github.com/ghassenbrg/sidefolk",
       "role": "Créateur & développeur",
-      "status": "Versions de test publiques · code source consultable",
+      "status": "Versions de test publiques · open source (MIT)",
       "platforms": "macOS (Apple silicon)",
       "summary": "Compagnon de bureau natif pour macOS : notes, rappels et surveillances qui signalent les changements de pages web, de fichiers et de commandes, avec un serveur MCP intégré qui permet aux agents de code IA de vous joindre selon des règles d’approbation fixes.",
       "outcomes": [
@@ -1048,7 +1048,8 @@
       "name": "Oracle Certified Professional, Java SE 11 Developer",
       "date": "sept. 2022",
       "issuer": "Oracle",
-      "link": "https://bit.ly/ocp11gb",
+      "link": "https://catalog-education.oracle.com/pls/certview/sharebadge?id=4EA120E6BB05D96F3EB68C3445672E8BE00105CF95819B4CFD0272B97DAE9626",
+      "printLink": "https://bit.ly/ocp11gb",
       "image": "/ocp11.webp"
     }
   ],

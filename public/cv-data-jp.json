@@ -807,7 +807,7 @@
       "linkLabel": "サイトを見る",
       "repo": "https://github.com/ghassenbrg/sidefolk",
       "role": "作成者・開発者",
-      "status": "テスト版を公開中・ソースコード閲覧可",
+      "status": "テスト版を公開中・オープンソース（MIT）",
       "platforms": "macOS（Appleシリコン）",
       "summary": "macOSネイティブのデスクトップコンパニオンです。メモ、リマインダーに加え、Webページ・ファイル・コマンドの変化を知らせる監視機能を備えています。内蔵のMCPサーバーにより、AIコーディングエージェントが固定の承認ルールのもとで利用者に連絡できます。",
       "outcomes": [
@@ -1049,7 +1049,8 @@
       "name": "Oracle Certified Professional, Java SE 11 Developer",
       "date": "2022年9月",
       "issuer": "Oracle",
-      "link": "https://bit.ly/ocp11gb",
+      "link": "https://catalog-education.oracle.com/pls/certview/sharebadge?id=4EA120E6BB05D96F3EB68C3445672E8BE00105CF95819B4CFD0272B97DAE9626",
+      "printLink": "https://bit.ly/ocp11gb",
       "image": "/ocp11.webp"
     }
   ],

@@ -807,7 +807,7 @@
       "linkLabel": "زيارة الموقع",
       "repo": "https://github.com/ghassenbrg/sidefolk",
       "role": "المنشئ والمطور",
-      "status": "إصدارات تجريبية عامة · الشيفرة المصدرية متاحة للاطلاع",
+      "status": "إصدارات تجريبية عامة · مفتوح المصدر (MIT)",
       "platforms": "macOS (Apple silicon)",
       "summary": "رفيق سطح مكتب أصلي (native) لنظام macOS للملاحظات والتذكيرات وعمليات المراقبة التي تبلغ عن التغييرات في صفحات الويب والملفات والأوامر، مع خادم MCP مدمج يتيح لوكلاء البرمجة بالذكاء الاصطناعي الوصول إليك وفق قواعد موافقة ثابتة.",
       "outcomes": [
@@ -1049,7 +1049,8 @@
       "name": "Oracle Certified Professional, Java SE 11 Developer",
       "date": "سبتمبر 2022",
       "issuer": "Oracle",
-      "link": "https://bit.ly/ocp11gb",
+      "link": "https://catalog-education.oracle.com/pls/certview/sharebadge?id=4EA120E6BB05D96F3EB68C3445672E8BE00105CF95819B4CFD0272B97DAE9626",
+      "printLink": "https://bit.ly/ocp11gb",
       "image": "/ocp11.webp"
     }
   ],

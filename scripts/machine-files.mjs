@@ -161,7 +161,46 @@ export const renderJsonResume = (data, config) => {
   const site = siteOf(config)
   const [city, country] = data.hero.location.split(',').map((part) => part.trim())
   const username = (url) => url.replace(/\/$/, '').split('/').pop()
-  const day = (iso) => iso?.slice(0, 10)
+  // Month precision: the day in the source data is a placeholder, not a fact.
+  const month = (iso) => iso?.slice(0, 7)
+  const updatedYear = config.meta.lastUpdated?.slice(0, 4)
+  // A project whose period runs into the year of this edition is still going: no end date.
+  const projectDates = (period) => {
+    const [startDate, endDate] = isoPeriod(period)
+    return { ...(startDate ? { startDate } : {}), ...(endDate && endDate.slice(0, 4) !== updatedYear ? { endDate } : {}) }
+  }
+  const projectHighlights = (projects) => projects.flatMap((project) => project.outcomes.map((outcome) => `${project.title}: ${outcome}`))
+  // One entry per title held, so a promotion is not read as one title for the whole stay.
+  // A dated project goes under the title held when it started; undated work stays under the latest title.
+  const workEntries = (entry) => {
+    const base = { name: entry.company, location: entry.location, ...(entry.assignment ? { description: entry.assignment } : {}) }
+    const keywords = entry.technologies?.length ? { keywords: entry.technologies } : {}
+    const projects = entry.projects ?? []
+    if (!entry.roles?.length) {
+      return [{
+        ...base,
+        position: entry.position,
+        startDate: month(entry.startDate),
+        ...(entry.endDate ? { endDate: month(entry.endDate) } : {}),
+        summary: entry.description,
+        highlights: [...entry.achievements, ...projectHighlights(projects)],
+        ...keywords,
+      }]
+    }
+    const roleOf = (project) => {
+      const start = isoPeriod(project.period)[0]
+      return (start && entry.roles.find((role) => start >= role.startDate.slice(0, 4) && (!role.endDate || start <= role.endDate.slice(0, 4)))) || entry.roles[0]
+    }
+    return entry.roles.map((role, index) => ({
+      ...base,
+      position: role.position,
+      startDate: month(role.startDate),
+      ...(role.endDate ? { endDate: month(role.endDate) } : {}),
+      summary: entry.description,
+      highlights: [...(index === 0 ? entry.achievements : []), ...projectHighlights(projects.filter((project) => roleOf(project) === role))],
+      ...keywords,
+    }))
+  }
 
   return {
     $schema: 'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json',
@@ -177,20 +216,7 @@ export const renderJsonResume = (data, config) => {
         { network: 'GitHub', username: username(config.social.github), url: config.social.github },
       ],
     },
-    work: data.experience.map((entry) => ({
-      name: entry.company,
-      position: entry.position,
-      location: entry.location,
-      ...(entry.assignment ? { description: entry.assignment } : {}),
-      startDate: day(entry.startDate),
-      ...(entry.endDate ? { endDate: day(entry.endDate) } : {}),
-      summary: entry.description,
-      highlights: [
-        ...entry.achievements,
-        ...(entry.projects ?? []).flatMap((project) => project.outcomes.map((outcome) => `${project.title}: ${outcome}`)),
-      ],
-      ...(entry.technologies?.length ? { keywords: entry.technologies } : {}),
-    })),
+    work: data.experience.flatMap(workEntries),
     education: data.education.map((entry) => {
       const [startDate, endDate] = isoPeriod(entry.period)
       return { institution: entry.institution, area: entry.degree, location: entry.location, ...(startDate ? { startDate } : {}), ...(endDate ? { endDate } : {}) }
@@ -204,14 +230,12 @@ export const renderJsonResume = (data, config) => {
     skills: Object.entries(data.skills).map(([category, items]) => ({ name: category, keywords: items.map(({ name }) => name) })),
     languages: data.languages.map((entry) => ({ language: entry.language, fluency: entry.level })),
     projects: [...featured(data), ...others(data)].map((project) => {
-      const [startDate, endDate] = isoPeriod(project.period)
       return {
         name: project.title,
         description: project.summary,
         highlights: project.outcomes,
         keywords: project.technologies,
-        ...(startDate ? { startDate } : {}),
-        ...(endDate ? { endDate } : {}),
+        ...projectDates(project.period),
         ...(project.link ?? project.repo ? { url: project.link ?? project.repo } : {}),
         roles: [project.role],
         type: 'application',
