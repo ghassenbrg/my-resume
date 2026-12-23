@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   formatDateRange,
   formatDuration,
+  formatLongDate,
+  formatMonthYear,
   hueOf,
   initials,
   tileGradient,
@@ -37,6 +39,17 @@ describe('cvFormat helpers', () => {
     expect(formatDateRange('2025-12-01', undefined, 'À ce jour', 'fr')).toBe('déc. 2025 — À ce jour')
     expect(formatDateRange('2025-12-01', undefined, '現在', 'jp')).toBe('2025年12月 — 現在')
     expect(formatDateRange('2025-12-01', undefined, 'حتى الآن', 'ar')).toBe('ديسمبر 2025 — حتى الآن')
+  })
+
+  // Written from fixed month names, never by the browser: Safari and Firefox
+  // word and punctuate dates differently from the server that renders the page.
+  it('writes dates the same way in every browser', () => {
+    expect(formatLongDate('2026-12-22', 'en')).toBe('December 22, 2026')
+    expect(formatLongDate('2026-12-22', 'fr')).toBe('22 décembre 2026')
+    expect(formatLongDate('2026-12-22', 'jp')).toBe('2026年12月22日')
+    expect(formatLongDate('2026-12-22', 'ar')).toBe('22 ديسمبر 2026')
+    expect(formatMonthYear('2025-12-01', 'en')).toBe('Dec 2025')
+    expect(formatMonthYear('2025-12-01', 'jp')).toBe('2025年12月')
   })
 
   it('counts Arabic durations with the right noun form and no digit for one and two', () => {

@@ -416,6 +416,14 @@
 .prod--sidefolk .prod__shots {
   padding-inline-start: 9%;
 }
+/* A picture standing in the flow of its tile takes the tile's width from the
+ * start. A button is only as wide as what it holds, and a picture that has
+ * not loaded yet holds nothing: without this the tile grows when the picture
+ * arrives, and a jump to a section further down lands short of it. */
+.prod--sidefolk .shot,
+.prod--small .shot {
+  width: 100%;
+}
 /* The companions stand in front of the window. The wrapper holds their
  * place (and mirrors them right-to-left); the picture inside leans towards
  * the mouse and reacts to a poke (composables/useWorkStage.ts). */

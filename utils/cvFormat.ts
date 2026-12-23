@@ -41,13 +41,46 @@ export const tileGradient = (
   return `linear-gradient(140deg, oklch(${light} ${lightChroma} ${hue}), oklch(${dark} ${darkChroma} ${hue}))`
 }
 
-/* Resume language code → BCP 47 locale for date formatting ('jp' is our alias for Japanese). */
-const DATE_LOCALES: Record<string, string> = { en: 'en-US', fr: 'fr-FR', jp: 'ja-JP', ja: 'ja-JP', ar: 'ar-u-nu-latn' }
+/* Dates are written from these tables, not by the browser's own date
+ * formatter: Safari, Firefox and the server that prepares the pages do not
+ * agree on every language (Safari writes "22 ديسمبر، 2026" where the server
+ * writes "22 ديسمبر 2026"), and a page whose text differs from its prepared
+ * HTML is repaired on load. ('jp' is our alias for Japanese.) */
+const MONTHS: Record<'en' | 'fr' | 'ar', { short: string[]; long: string[] }> = {
+  en: {
+    short: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    long: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  },
+  fr: {
+    short: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+    long: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+  },
+  ar: {
+    short: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+    long: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  },
+}
+const monthsOf = (language: string) => MONTHS[language as 'en' | 'fr' | 'ar'] ?? MONTHS.en
+const isJapanese = (language: string) => language === 'jp' || language === 'ja'
+/* Year, month (1 to 12) and day, read from the ISO text itself so no time zone is involved. */
+const datePartsOf = (iso: string): [number, number, number] => {
+  const [year = 0, month = 1, day = 1] = iso.slice(0, 10).split('-').map(Number)
+  return [year, Math.min(12, Math.max(1, month || 1)), day || 1]
+}
 
+/** "Dec 2025", "déc. 2025", "2025年12月", "ديسمبر 2025". */
 export const formatMonthYear = (iso: string, language = 'en'): string => {
-  const date = new Date(`${iso}T00:00:00`)
+  const [year, month] = datePartsOf(iso)
+  if (isJapanese(language)) return `${year}年${month}月`
+  return `${monthsOf(language).short[month - 1]} ${year}`
+}
 
-  return date.toLocaleDateString(DATE_LOCALES[language] ?? 'en-US', { month: 'short', year: 'numeric' })
+/** "December 22, 2026", "22 décembre 2026", "2026年12月22日", "22 ديسمبر 2026". */
+export const formatLongDate = (iso: string, language = 'en'): string => {
+  const [year, month, day] = datePartsOf(iso)
+  if (isJapanese(language)) return `${year}年${month}月${day}日`
+  const name = monthsOf(language).long[month - 1]
+  return language === 'fr' || language === 'ar' ? `${day} ${name} ${year}` : `${name} ${day}, ${year}`
 }
 
 /* Date range formatting from ISO startDate / endDate. */

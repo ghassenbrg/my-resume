@@ -41,7 +41,8 @@
 </template>
 
 <script setup lang="ts">
-import { languageLocale, languagePath, languageTag } from '~/data/resume-ui'
+import { languagePath, languageTag } from '~/data/resume-ui'
+import { formatLongDate } from '~/utils/cvFormat'
 
 const { cvData, cvConfig, uiCopy, referenceDate, availableLanguages, activeLanguage } = useCvData()
 
@@ -60,12 +61,6 @@ const updated = computed(() => {
   if (!iso) {
     return null
   }
-  const label = new Date(`${iso}T00:00:00Z`).toLocaleDateString(languageLocale(activeLanguage.value), {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
-  return { iso, label }
+  return { iso, label: formatLongDate(iso, activeLanguage.value) }
 })
 </script>
