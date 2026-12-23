@@ -293,18 +293,22 @@
       "achievements": [
         "Développement d’API REST Java et d’intégrations entre services, notamment la gestion des sessions.",
         "Modernisation de services Java : résolution des problèmes de dépendances et de compatibilité, mise à jour des tests et documentation de la passation.",
-        "Conception et validation des déploiements cloud des services migrés, couvrant le réseau, la configuration des ressources et les plans de repli, avec les équipes infrastructure et sécurité.",
-        "Tests de charge des services avec k6 et JMeter, analyse des goulots d’étranglement et ajustement de la conception applicative ou de l’allocation des ressources selon les résultats.",
-        "Refonte des journaux applicatifs et de trace en sortie structurée, pour faciliter la supervision et le diagnostic des problèmes de production.",
+        "Conception et validation, pour les services migrés, des déploiements Kubernetes sur Google Cloud (réseau, configuration des ressources, plans de repli), avec les équipes infrastructure et sécurité.",
+        "Développement d’un outil de tests de charge réutilisable basé sur k6 (Go, scénarios en YAML) ; tests de charge des services avec cet outil et JMeter, analyse des goulots d’étranglement et ajustement de la conception ou des ressources.",
+        "Refonte des journaux applicatifs et de trace en sortie structurée, et migration des traces des fichiers vers Kafka, pour faciliter la supervision et le diagnostic en production.",
         "Mise en place de pipelines CI/CD et résolution des problèmes de déploiement et de connectivité avec les équipes partenaires.",
         "Automatisation des builds et des déploiements locaux, pour que chaque membre de l’équipe mette en place son environnement de développement de la même manière à chaque fois."
       ],
       "technologies": [
         "Java",
         "REST API",
+        "Kubernetes",
+        "GCP",
+        "Kafka",
         "CI/CD",
         "k6",
-        "JMeter"
+        "JMeter",
+        "Go"
       ],
       "pdf": {
         "achievements": [

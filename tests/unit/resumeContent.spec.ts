@@ -285,8 +285,8 @@ describe('the name in each language', () => {
   it('keeps the Latin spelling beside it and in the page title, for search and parsers', () => {
     for (const lang of ['jp', 'ar']) {
       expect(datasets[lang].hero.latinName).toBe(datasets.en.hero.name)
-      expect(datasets[lang].meta.title).toContain(datasets[lang].hero.name)
-      expect(datasets[lang].meta.title).toContain(datasets.en.hero.name)
+      expect(datasets[lang].meta?.title).toContain(datasets[lang].hero.name)
+      expect(datasets[lang].meta?.title).toContain(datasets.en.hero.name)
     }
   })
 })

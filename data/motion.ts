@@ -40,8 +40,8 @@ const copy: Record<MotionLanguage, MotionCopy> = {
   jp: {
     clock: {
       you: 'あなた',
-      yours: 'あなたの現地時刻',
-      showYours: 'あなたの現地時刻を表示',
+      yours: 'あなたの現地時間',
+      showYours: 'あなたの現地時間を表示',
       showThere: '{city}の時刻を表示',
       ahead: '{city} {n}時間',
     },

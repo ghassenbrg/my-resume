@@ -905,25 +905,7 @@ section:focus-visible {
 .viewer::backdrop {
   background: rgba(10, 9, 20, 0.6);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .viewer[open] {
-    animation: viewer-in 0.28s var(--settle);
-  }
-  .viewer__figure img {
-    animation: shot-in 0.32s var(--settle);
-  }
-}
-@keyframes viewer-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes shot-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-}
+/* Opening, closing and stepping are animated from motion-work.css and ScreenshotViewer.vue. */
 .viewer__inner {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;

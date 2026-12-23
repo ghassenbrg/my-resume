@@ -8,7 +8,7 @@
           <span class="fl-settle" aria-hidden="true"><AppIcon name="layers" :size="19" /></span>
           {{ bento.skills.stackFor }}
         </p>
-        <div ref="stripRef" class="sk-filter__strip" :data-pill="pill.on ? '' : undefined">
+        <div ref="stripRef" class="sk-filter__strip" :data-pill="pill.on ? '' : undefined" :style="{ '--pill-at': `${pill.at}ms` }">
           <!-- One dark pill glides to the button that is on. -->
           <span class="sk-filter__pill" :style="pillStyle" aria-hidden="true" />
           <button class="sk-filter__btn" type="button" :aria-pressed="!filter" @click="choose('', $event)">
@@ -246,7 +246,28 @@ const runSignal = () => {
 
 /* ---------- The pill under the button that is on ---------- */
 const stripRef = ref<HTMLElement | null>(null)
-const pill = reactive({ x: 0, y: 0, width: 0, height: 0, on: false })
+const pill = reactive({ x: 0, y: 0, width: 0, height: 0, on: false, at: 0 })
+/* The glide of the pill (bento-skills.css): 0.4 s on the page's "settle" curve. */
+const PILL_MS = 400
+const SETTLE = [0.2, 0.8, 0.2, 1]
+/* How long the pill needs to come within `near` pixels of a button `distance`
+ * pixels away. The chips are see-through, so the pill shows under a button's
+ * words as it arrives: the button changes to its "on" colours when the pill
+ * is half under it, which keeps the moment the words are hard to read as
+ * short as one change of colour can. */
+const pillArrival = (distance: number, near: number): number => {
+  const [x1, y1, x2, y2] = SETTLE
+  if (distance <= near) return 0
+  for (let s = 0; s <= 1; s += 0.02) {
+    const a = 3 * (1 - s) * (1 - s) * s
+    const b = 3 * (1 - s) * s * s
+    const c = s * s * s
+    if ((1 - (a * y1 + b * y2 + c)) * distance <= near) return Math.round((a * x1 + b * x2 + c) * PILL_MS)
+  }
+  return PILL_MS
+}
+/* Half of the colour change's own length (bento-skills.css), so its middle falls on that moment. */
+const HALF_CHANGE_MS = 40
 const pillStyle = computed(() => ({
   width: `${pill.width}px`,
   height: `${pill.height}px`,
@@ -320,9 +341,14 @@ onBeforeUnmount(() => {
 })
 
 const choose = (href: string, event: Event) => {
+  const button = event.currentTarget
+  // Set before the choice, so the page gets the wait and the pressed state in one update.
+  if (button instanceof HTMLElement) {
+    const distance = Math.hypot(button.offsetLeft - pill.x, button.offsetTop - pill.y)
+    pill.at = pill.on ? Math.max(0, pillArrival(distance, Math.min(button.offsetWidth, button.offsetHeight) / 2) - HALF_CHANGE_MS) : 0
+  }
   filter.value = href
   // On narrow screens the row scrolls sideways: bring the chosen button to the middle.
-  const button = event.currentTarget
   const strip = button instanceof HTMLElement ? button.parentElement : null
   if (strip && button instanceof HTMLElement && strip.scrollWidth > strip.clientWidth) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches

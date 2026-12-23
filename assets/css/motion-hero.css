@@ -230,9 +230,10 @@
   }
 
   /* ----- Inside the arriving tiles ----- */
-  /* The line is drawn from the first stop to the last, and each stop pops in. */
+  /* The line is drawn from the oldest stop (the last in the list) to the
+   * current one, and the stops pop in in that order. */
   .route::before {
-    transform-origin: top;
+    transform-origin: bottom;
     animation: var(--n-draw, none) 1.2s var(--settle) backwards;
     animation-delay: calc(var(--at, 0ms) + 380ms);
   }
@@ -256,10 +257,10 @@
       --draw-y: 1;
     }
     .route::before {
-      transform-origin: left;
+      transform-origin: right;
     }
     [dir="rtl"] .route::before {
-      transform-origin: right;
+      transform-origin: left;
     }
   }
 }
@@ -389,32 +390,34 @@ html[data-swapped] .t-id::after {
     opacity: 0;
   }
 }
-/* The traveller: one dot that leaves the first stop, rests at the second and
- * reaches the last, where a ring goes out. It is drawn as two legs, each a
- * transparent strip one stop long with the dot at its start, so `translate:
- * 100%` carries the dot exactly to the next stop at any size. */
+/* The traveller: one dot that leaves the oldest stop (the last in the list),
+ * rests at the middle one and reaches the current stop (the first), where a
+ * ring goes out. It is drawn as two legs, each a transparent strip that runs
+ * from a stop to the next one in the list, with the dot drawn at the strip's
+ * start. `translate: var(--leg)` puts the dot exactly on the next stop at any
+ * size, so each leg starts there and travels back to its own stop. */
 @keyframes route-leg-a {
   0% {
     opacity: 0;
     scale: 0.2;
-    translate: 0 0;
+    translate: var(--leg);
   }
   5% {
     opacity: 1;
     scale: 1;
   }
   13% {
-    translate: 0 0;
+    translate: var(--leg);
     animation-timing-function: var(--glide);
   }
   33% {
     opacity: 1;
-    translate: var(--leg);
+    translate: 0 0;
   }
   33.1%,
   100% {
     opacity: 0;
-    translate: var(--leg);
+    translate: 0 0;
   }
 }
 @keyframes route-leg-b {
@@ -422,25 +425,25 @@ html[data-swapped] .t-id::after {
   32.9% {
     opacity: 0;
     scale: 1;
-    translate: 0 0;
+    translate: var(--leg);
   }
   33% {
     opacity: 1;
   }
   42% {
-    translate: 0 0;
+    translate: var(--leg);
     animation-timing-function: var(--glide);
   }
   62% {
     opacity: 1;
     scale: 1;
-    translate: var(--leg);
+    translate: 0 0;
   }
   66%,
   100% {
     opacity: 0;
     scale: 0.2;
-    translate: var(--leg);
+    translate: 0 0;
   }
 }
 @keyframes route-ping {
@@ -502,23 +505,38 @@ html[data-swapped] .t-id::after {
     background: radial-gradient(circle closest-side, var(--tile-ink) 52%, transparent 58%) 0 0 / 18px 18px no-repeat;
     transform-origin: 9px 9px;
   }
-  .route li:nth-child(1):not(:last-child)::after {
+  /* First leg: from the last stop up to the middle one (the middle stop's strip).
+   * Second leg: from the middle stop to the first (the first stop's strip). */
+  .route li:nth-child(2):not(:last-child)::after {
     animation-name: route-leg-a;
   }
-  .route li:nth-child(2):not(:last-child)::after {
+  .route li:nth-child(1):not(:last-child)::after {
     animation-name: route-leg-b;
   }
-  .route li:last-child::after {
+  /* The ring on arrival, on the first stop. The stop's own ::after is its leg,
+   * so the ring belongs to the list. */
+  .route::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 0;
+    top: 3px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--tile-ink);
-    animation-name: route-ping;
+    opacity: 0;
+    pointer-events: none;
+    animation: route-ping 9s linear 2.6s infinite;
+    animation-play-state: var(--play);
   }
   @media (min-width: 721px) and (max-width: 1023.98px) {
     /* The route runs across: the legs lie down, and mirror with the page. */
     .route {
       --leg: calc(100% * var(--dir)) 0;
     }
-    .route li::after {
+    .route li::after,
+    .route::after {
       top: 0;
     }
     .route li:not(:last-child)::after {

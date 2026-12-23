@@ -190,7 +190,7 @@ const copy: Record<BentoLanguage, BentoCopy> = {
       years: 'Java開発の経験年数',
       countries: '勤務した国の数',
       products: '個人で一貫して開発した製品',
-      productsWhere: 'App Store・npm・Chromeウェブストアで公開',
+      productsWhere: 'App Store・npm・Chrome Web Storeで公開',
       seeWork: '制作物を見る',
     },
     now: {
@@ -204,7 +204,7 @@ const copy: Record<BentoLanguage, BentoCopy> = {
       timelineHint: '各区間が一つの職務で、月単位の長さで描いています。選ぶとその職務へ移動します。',
       now: '現在',
       segment: '{company}・{role}',
-      titles: '担当した職位',
+      titles: '経験した職位',
     },
     work: {
       built: '開発内容',
@@ -264,7 +264,7 @@ const copy: Record<BentoLanguage, BentoCopy> = {
       openShot: 'فتح لقطة الشاشة: {caption}',
       zoomIn: 'تكبير',
       zoomOut: 'تصغير',
-      stats: { games: 'لعبة ولغز', languages: 'لغات', together: 'للعب الثنائي على هاتف واحد' },
+      stats: { games: 'لعبة وأحجية', languages: 'لغات', together: 'للعب الثنائي على هاتف واحد' },
     },
     skills: {
       stackFor: 'أبرز تقنيات',

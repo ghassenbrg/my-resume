@@ -293,18 +293,22 @@
       "achievements": [
         "Develop Java REST APIs and service-to-service integrations, including session management.",
         "Modernized Java services: resolved dependency and compatibility issues, updated the tests, and documented the handover.",
-        "Design and validate the cloud deployments for migrated services, covering networking, resource configuration, and fallback plans, with infrastructure and security teams.",
-        "Load-test services with k6 and JMeter, investigate bottlenecks, and adjust application design or resource allocation based on the results.",
-        "Restructure application and trace logs into structured output that makes production issues easier to monitor and troubleshoot.",
+        "Design and validate Kubernetes deployments on Google Cloud for migrated services, covering networking, resource configuration, and fallback plans, with infrastructure and security teams.",
+        "Built a reusable load-testing tool on top of k6 (Go, scenarios defined in YAML), and load-test services with it and JMeter, investigating bottlenecks and adjusting application design or resource allocation based on the results.",
+        "Restructure application and trace logs into structured output, and move trace logging from files to Kafka, so production issues are easier to monitor and troubleshoot.",
         "Build CI/CD pipelines and resolve deployment and connectivity issues with partner teams.",
         "Automated local builds and deployments so teammates set up a development environment the same way every time."
       ],
       "technologies": [
         "Java",
         "REST API",
+        "Kubernetes",
+        "GCP",
+        "Kafka",
         "CI/CD",
         "k6",
-        "JMeter"
+        "JMeter",
+        "Go"
       ],
       "pdf": {
         "achievements": [

@@ -71,7 +71,8 @@
   color: var(--ink);
   font: 600 13.5px/1 var(--round);
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, transform var(--fast) var(--spring);
+  /* Short: the button the pill has just left takes its own fill back at once. */
+  transition: background-color 0.1s ease, color 0.1s ease, transform var(--fast) var(--spring);
 }
 .sk-filter__btn:has(img) {
   padding-inline-start: 8px;
@@ -100,9 +101,16 @@
 }
 .sk-filter__strip[data-pill] .sk-filter__btn[aria-pressed="true"] {
   background: transparent;
-  /* The words turn light as the pill arrives under them. */
-  transition-delay: 0s, 0.05s, 0s;
-  transition-duration: 0.2s, 0.14s, var(--fast);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The button keeps its own fill and words until the pill is half under it
+   * (`--pill-at`, worked out from the distance in SkillsSection.vue), then
+   * both change at once. Changing sooner left the words the colour of the
+   * strip, and later the colour of the pill. */
+  .sk-filter__strip[data-pill] .sk-filter__btn[aria-pressed="true"] {
+    transition-delay: var(--pill-at, 0.2s), var(--pill-at, 0.2s), 0s;
+    transition-duration: 0.08s, 0.08s, var(--fast);
+  }
 }
 .sk-filter__sep {
   width: 1.5px;

@@ -78,14 +78,16 @@
       <FukuokaClock />
     </article>
 
-    <!-- Three countries, as the stops of one line. Each stop leads to its role. -->
+    <!-- Three countries, as the stops of one line, the current one first like the
+         rest of the résumé. Each stop leads to its role. `--n` counts from the
+         oldest stop, the order the stops pop in and the dot travels. -->
     <article class="tile tile--c t-path reveal" data-tilt data-amb>
       <p class="fact">
         <span class="num">{{ places.length }}</span>
         <span class="fact__label">{{ bento.facts.countries }}</span>
       </p>
       <ol class="route">
-        <li v-for="(place, index) in places" :key="place.city" :class="{ 'is-here': place.current }" :style="{ '--n': index }">
+        <li v-for="(place, index) in route" :key="place.city" :class="{ 'is-here': place.current }" :style="{ '--n': route.length - 1 - index }">
           <a :href="`#${place.anchor}`">
             <b>{{ cityName(place.city) }}</b>
             <span>{{ countryOf(place.location) }} · <bdi>{{ place.years }}</bdi></span>
@@ -152,6 +154,8 @@ const { cvData, cvConfig, cvLink, uiCopy, activeLanguage } = useCvData()
 const { trackFollowUpClick } = useAnalytics()
 const bento = computed(() => getBentoCopy(activeLanguage.value))
 const places = usePlaces()
+/* The route card lists the places newest first. */
+const route = computed(() => [...places.value].reverse())
 
 /* The first screen answers a touch, and the dock swells under a pointer or a
  * finger. Both only add motion: the tiles and links work without them. */

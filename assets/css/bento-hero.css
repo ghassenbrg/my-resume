@@ -965,7 +965,8 @@
     margin-top: 22px;
   }
   .route::before {
-    inset-inline: 9px 16%;
+    /* From the first stop's dot to the last one's: the three stops share the width. */
+    inset-inline: 9px calc((100% - 2 * var(--route-gap)) / 3 - 9px);
     top: 8px;
     bottom: auto;
     border-inline-start: 0;
