@@ -10,15 +10,16 @@ import { displayUrl, selectPdfContent } from './resume-content.mjs'
 // Layout rules that keep the PDF readable by applicant tracking systems and
 // language models, not only by people:
 // - one column, in reading order, with real headings (tagged PDF + outline);
-// - each role is one text run (title, employer, place, dates), because a
-//   right-aligned date column is extracted out of order by some parsers;
+// - each title is followed by its dates on the same line, and the employer
+//   comes on the next line: there is no separate (right-aligned) date column,
+//   which position-based extractors return out of order;
 // - plain text only: no icons, charts, tables, or text inside images;
 // - every font is embedded with a Unicode map (the run fails on Type 3 fonts).
 const config = JSON.parse(await readFile('public/cv-config.json', 'utf8'))
 const MAX_PAGES = 2
 const escape = (value = '') => String(value).replace(/[‐-―]/g, '-').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const labels = {
-  en: { summary: 'Profile', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education', certifications: 'Certifications', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
+  en: { summary: 'Professional summary', experience: 'Professional experience', projects: 'Personal projects', skills: 'Technical skills', education: 'Education', certifications: 'Certifications', languages: 'Languages', present: 'Present', companyProjects: 'Selected company projects', technologies: 'Technologies', more: 'Other personal projects', verify: 'Oracle CertView', cv: 'CV' },
   fr: { summary: 'Profil', experience: 'Expérience professionnelle', projects: 'Projets personnels', skills: 'Compétences techniques', education: 'Formation', certifications: 'Certifications', languages: 'Langues', present: 'À ce jour', companyProjects: 'Projets d’entreprise sélectionnés', technologies: 'Technologies', more: 'Autres projets personnels', verify: 'Oracle CertView', cv: 'CV' },
   jp: { summary: '職務要約', experience: '職務経歴', projects: '個人プロジェクト', skills: '技術スキル', education: '学歴', certifications: '資格', languages: '語学', present: '現在', companyProjects: '主な業務プロジェクト', technologies: '使用技術', more: 'その他の個人プロジェクト', verify: 'Oracle CertView', cv: '職務経歴書', document: '職務経歴書', asOf: '現在' },
   ar: { summary: 'الملخص المهني', experience: 'الخبرة المهنية', projects: 'المشاريع الشخصية', skills: 'المهارات التقنية', education: 'التعليم', certifications: 'الشهادات', languages: 'اللغات', present: 'حتى الآن', companyProjects: 'مشاريع مختارة داخل الشركة', technologies: 'التقنيات', more: 'مشاريع شخصية أخرى', verify: 'Oracle CertView', cv: 'السيرة الذاتية' },
@@ -50,6 +51,8 @@ const colon = lang => ({ fr: '\u00a0: ', jp: '：' })[lang] ?? ': '
 const paren = (value, lang) => lang === 'jp' ? `（${value}）` : ` (${value})`
 // Keep a date range on one line: a line-end hyphen is dropped by dehyphenating extractors.
 const when = value => `<span class="nowrap">${escape(value)}</span>`
+// The dates of a title: a chip right after it, on the same line.
+const dates = value => ` <span class="dates">${escape(value)}</span>`
 // French: no capital after a label colon ("SalesFlow : pilotage…").
 const lead = (text, lang) => lang === 'fr' ? text.charAt(0).toLocaleLowerCase('fr') + text.slice(1) : text
 // Japanese lines break between any two characters; keep multi-word product
@@ -73,59 +76,89 @@ const fontFaces = `
 // this machine (see scripts/fonts/README.md) and Latin names stay in Inter.
 const requiredFonts = { en: [['CV Inter', 3]], fr: [['CV Inter', 3]], jp: [['CV Noto Sans JP', 2]], ar: [['CV Inter', 2], ['CV Arabic', 2]] }
 
+// The look: the site's cobalt as the one accent, a tinted name block, section
+// headings with a rule, and every role as a block a reader can spot from its
+// title, employer and dates. All of it is drawn with borders and backgrounds;
+// the text stays one column of ordinary runs in reading order.
 const styles = `${fontFaces}
   * { box-sizing: border-box; }
-  body { margin: 0; color: #23272e; font: 9pt/1.34 'CV Inter', Arial, 'Liberation Sans', sans-serif; }
+  body { margin: 0; color: #262a33; font: 8.8pt/1.32 'CV Inter', Arial, 'Liberation Sans', sans-serif; }
   h1, h2, h3, p { margin: 0; }
-  a { color: #0f6a5d; text-decoration: none; }
+  a { color: #2140d8; text-decoration: none; }
   .nowrap { white-space: nowrap; }
 
-  header { padding-bottom: 7px; border-bottom: 1.6px solid #15171c; }
-  .doc { font-size: 8.4pt; color: #5c626e; margin-bottom: 2px; }
+  /* The bar, the rail and its dots are backgrounds, never positioned boxes:
+     a positioned element is painted after the rest of the page, and its text
+     then comes last in the PDF, where order-of-drawing extractors read it. */
+  header { padding: 8px 16px 8px 20px; border-radius: 9px; background: linear-gradient(to right, #2447e6 5px, #eff2ff 5px); }
+  [dir="rtl"] header { padding: 8px 20px 8px 16px; background: linear-gradient(to left, #2447e6 5px, #eff2ff 5px); }
+  .doc { font-size: 8.4pt; color: #5a6070; margin-bottom: 2px; }
   h1 { font-size: 23pt; font-weight: 700; line-height: 1.08; letter-spacing: -0.5px; color: #15171c; }
-  .title { margin-top: 4px; font-size: 11pt; font-weight: 600; color: #0f6a5d; }
-  .contact { margin-top: 5px; font-size: 8.7pt; color: #454a54; }
-  .contact a { color: #454a54; }
+  .title { margin-top: 4px; font-size: 10.8pt; font-weight: 600; color: #2140d8; }
+  .contact { margin-top: 5px; padding-top: 5px; border-top: 0.7px solid #cdd5f3; font-size: 8.7pt; color: #3d4352; }
+  .contact a { color: #3d4352; }
 
-  h2 { margin: 8px 0 4px; padding-bottom: 2px; border-bottom: 0.6px solid #c9cdd3; font-size: 8.4pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #0f6a5d; break-after: avoid; }
-  h3 { font-size: 9.7pt; font-weight: 700; color: #15171c; }
-  h3.role { break-after: avoid; }
-  .org { font-weight: 400; color: #23272e; }
-  .org b { font-weight: 600; }
-  h3 .dates { font-weight: 400; color: #5c626e; white-space: nowrap; }
+  /* A square, the heading, then a rule to the edge: the rule is the heading's
+     background and the words sit on white over its start. */
+  h2 { margin: 7px 0 3.5px; background: linear-gradient(#cdd3e4, #cdd3e4) 0 52% / 100% 0.7px no-repeat; font-size: 8.7pt; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #2140d8; break-after: avoid; }
+  h2 span { padding-inline-end: 8px; background: #fff; }
+  h2 span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: 8px; border-radius: 2px; background: #2447e6; }
+
+  /* The dates follow their title on the same line, as a tinted chip. They are
+     not set at the right edge: text extractors that rebuild the reading order
+     from positions (Poppler) take a far-right date for a column of its own
+     and return it lines later, away from its title. The gap before the chip
+     stays under one letter height for the same reason: wider, and the same
+     extractors put the dates on a line of their own. */
+  h3.role { font-size: 9.8pt; font-weight: 700; color: #15171c; break-after: avoid; }
+  h3 .what { font-weight: 400; color: #3d4352; }
+  h3 .dates { display: inline-block; margin-inline-start: 5px; padding: 0 4px; border-radius: 4px; background: #e9edff; font-size: 0.96em; font-weight: 600; line-height: 1.32; color: #1d37b8; white-space: nowrap; }
+  .org { margin-top: 0.5px; font-size: 9.2pt; color: #3d4352; break-after: avoid; }
+  .org b { font-weight: 600; color: #2140d8; }
 
   article { margin-bottom: 5px; }
   article:last-child { margin-bottom: 0; }
   p { margin-top: 2.5px; }
-  article > h3 + p { margin-top: 2px; }
-  ul { margin: 2.5px 0 0; padding-inline-start: 13px; }
-  li { margin-bottom: 1px; break-inside: avoid; }
-  li::marker { color: #0f6a5d; }
-  .sub { margin-top: 4px; font-weight: 600; break-after: avoid; }
+  h3 + p.org { margin-top: 0.5px; }
+  /* A rail down the career: one dot per employer. Decoration only. The dot
+     is an empty inline box at the start of the first title, pulled back onto
+     the rail; it holds no text. */
+  .job { padding-inline-start: 14px; background: linear-gradient(#dde2f2, #dde2f2) 3.4px 0 / 1.3px 100% no-repeat; }
+  [dir="rtl"] .job { background-position: calc(100% - 3.4px) 0; }
+  .job > h3:first-child::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline: -13.4px 6.4px; border-radius: 50%; background: #2447e6; box-shadow: 0 0 0 1.6px #fff; }
+  ul { margin: 2.5px 0 0; padding-inline-start: 11px; }
+  li { margin-bottom: 1px; padding-inline-start: 1px; break-inside: avoid; }
+  /* A real bullet character, so list items are marked in the text layer too. */
+  li::marker { content: '\\2022\\00a0'; color: #2447e6; }
+  .sub { margin-top: 4px; font-weight: 600; color: #15171c; break-after: avoid; }
   .sub + ul { break-inside: avoid; }
-  .small { font-size: 8.3pt; color: #454a54; }
-  .small b { font-weight: 600; color: #23272e; }
+  .small { font-size: 8.3pt; color: #3d4352; }
+  .small b { font-weight: 600; color: #262a33; }
   .project { break-inside: avoid; }
   .skills { break-inside: avoid; }
-  .skills p { margin: 0 0 1.5px; }
+  .skills p { margin: 0 0 2px; }
   .skills b { font-weight: 600; color: #15171c; }
+  .fact { margin-bottom: 3px; break-inside: avoid; }
+  .fact h3.role { font-size: 9.4pt; }
   .facts p { margin: 0 0 2px; }
   .facts b { font-weight: 600; color: #15171c; }
 
   /* French runs about a tenth longer than English. */
-  body.fr { font-size: 8.5pt; }
+  body.fr { font-size: 8.4pt; line-height: 1.3; }
   body.jp { font-family: 'CV Noto Sans JP', sans-serif; font-size: 8.6pt; line-height: 1.37; }
   .jp h1 { font-size: 20pt; letter-spacing: 0; }
-  h1 .latin { margin-inline-start: 6pt; font-size: 11pt; font-weight: 500; letter-spacing: 0; color: #454a54; unicode-bidi: isolate; }
+  h1 .latin { margin-inline-start: 6pt; font-size: 11pt; font-weight: 500; letter-spacing: 0; color: #3d4352; unicode-bidi: isolate; }
   .jp h2 { font-size: 9pt; letter-spacing: 0.6px; }
-  .jp h3 { font-size: 9.3pt; }
-  .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title { font-weight: 700; }
+  .jp h3.role { font-size: 9.5pt; }
+  .jp .org b, .jp .sub, .jp .small b, .jp .skills b, .jp .facts b, .jp .title, .jp h3 .dates { font-weight: 700; }
+  .jp h3 .what, .jp h3 .dates { font-weight: 400; }
 
   /* Arabic: right to left, no letter spacing (it breaks the joins), bold instead of semibold. */
-  body.ar { font-family: 'CV Inter', 'CV Arabic', sans-serif; font-size: 8.9pt; line-height: 1.5; }
+  body.ar { font-family: 'CV Inter', 'CV Arabic', sans-serif; font-size: 8.8pt; line-height: 1.45; }
   .ar h2 { font-size: 9.6pt; letter-spacing: 0; }
-  .ar h3 { font-size: 9.6pt; }
+  .ar h3.role { font-size: 9.8pt; }
   .ar .org b, .ar .sub, .ar .small b, .ar .skills b, .ar .facts b, .ar .title { font-weight: 700; }
+  .ar h3 .dates { font-weight: 400; }
   .ar li { margin-bottom: 0.5px; }`
 
 const render = (lang, d) => {
@@ -133,20 +166,20 @@ const render = (lang, d) => {
   const content = selectPdfContent(d)
   const today = new Date()
   const asOf = lang === 'jp' ? `<div class="doc">${l.document}（${today.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}${l.asOf}）</div>` : ''
-  const header = `<header>${asOf}<h1>${escape(plainName(d.hero.name))}${d.hero.latinName ? ` <span class="latin" lang="en" dir="ltr">${escape(d.hero.latinName)}</span>` : ''}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}</div></header>`
+  const header = `<header>${asOf}<h1>${escape(plainName(d.hero.name))}${d.hero.latinName ? ` <span class="latin" lang="en" dir="ltr">${escape(d.hero.latinName)}</span>` : ''}</h1><div class="title">${escape(d.hero.title)}${d.hero.headline ? ` | ${escape(d.hero.headline)}` : ''}</div><div class="contact">${escape(d.hero.location)}${lang === 'ar' ? '<br>' : ' · '}${ltr(`${escape(config.contact.phone)} · <a href="mailto:${escape(config.contact.email)}">${escape(config.contact.email)}</a>`)}<br>${ltr(`${link(config.meta.siteUrl)} · ${link(config.social.linkedin)} · ${link(config.social.github)}`)}</div></header>`
 
   const experience = content.experience.map(e => {
-    // Title, employer and dates share one text run per official title: a
-    // right-aligned date column is extracted out of order by some parsers.
-    const org = `<span class="org"> - <b>${escape(e.company)}</b>${e.assignment ? ` · ${escape(e.assignment)}` : ''} · ${escape(e.location)}</span>`
-    const roles = e.roles.map(r => `<h3 class="role">${escape(r.position)}${org}<span class="dates"> | ${when(range(r.startDate, r.endDate, lang))}</span></h3>`).join('')
+    // One line per official title with its dates, then the employer and place
+    // on a line of their own: the two lines parsers and people both look for.
+    const org = `<p class="org"><b>${escape(e.company)}</b>${e.assignment ? ` · ${escape(e.assignment)}` : ''} · ${escape(e.location)}</p>`
+    const roles = e.roles.map(r => `<h3 class="role"><span>${escape(r.position)}</span>${dates(range(r.startDate, r.endDate, lang))}</h3>`).join('')
     const projects = e.projects.length
       ? `<p class="sub">${l.companyProjects}</p><ul>${e.projects.map(p => `<li><b>${escape(p.title)}</b>${p.period ? paren(when(p.period), lang) : ''}${colon(lang)}${escape(lead(p.outcomes.join(lang === 'jp' ? '' : ' '), lang))}</li>`).join('')}</ul>`
       : ''
     // Keep the PDF focused on the selected project evidence. The website
     // carries the full company-project list and a technology line per role;
     // here the bullets already name those technologies.
-    return `<article>${roles}<p>${escape(e.description)}</p>${bullets(e.achievements)}${projects}</article>`
+    return `<article class="job">${roles}${org}<p>${escape(e.description)}</p>${bullets(e.achievements)}${projects}</article>`
   }).join('')
 
   const skills = content.skills.map(s => `<p><b>${escape(s.category)}${colon(lang)}</b>${escape(s.names.join(sep(lang)))}</p>`).join('')
@@ -154,28 +187,28 @@ const render = (lang, d) => {
   const projects = content.featuredProjects.map(p => {
     const links = [p.link, p.repo].filter(Boolean).map(link).join(' · ')
     const techLine = `<p class="small"><b>${l.technologies}${colon(lang)}</b>${escape(p.technologies.join(sep(lang)))}${links ? ` · ${links}` : ''}</p>`
-    return `<article class="project"><h3 class="role">${escape(p.title)}<span class="org"> - ${escape([p.role, p.status].filter(Boolean).join(' · '))}</span>${p.period ? `<span class="dates"> | ${when(p.period)}</span>` : ''}</h3><p>${escape(p.summary)}</p>${bullets(p.outcomes)}${techLine}</article>`
+    return `<article class="project"><h3 class="role"><span>${escape(p.title)}<span class="what"> - ${escape([p.role, p.status].filter(Boolean).join(' · '))}</span></span>${p.period ? dates(p.period) : ''}</h3><p>${escape(p.summary)}</p>${bullets(p.outcomes)}${techLine}</article>`
   }).join('')
   // Other personal projects get one line: name, main tools and link. The website describes them.
   const otherProjects = content.otherProjects.length
     ? `<p class="small"><b>${l.more}${colon(lang)}</b>${content.otherProjects.map(p => `${escape(p.title)}${paren([escape((p.technologies ?? []).join(sep(lang))), ...[p.link, p.repo].filter(Boolean).map(link)].filter(Boolean).join(' · '), lang)}`).join(sep(lang))}</p>`
     : ''
 
-  const education = d.education.map(e => `<p><b>${escape(e.degree)}</b> · ${escape(e.institution)}${proseSep(lang)}${escape(e.location)} · ${when(e.period)}</p>`).join('')
-  const certifications = d.certifications.map(c => `<p><b>${escape(c.name)}</b> · ${escape(c.issuer)} · ${when(c.date)}${c.link ? ` · ${l.verify}${colon(lang)}${c.printLink ? `<a href="${escape(c.link)}">${escape(displayUrl(c.printLink))}</a>` : link(c.link)}` : ''}</p>`).join('')
+  const education = d.education.map(e => `<article class="fact"><h3 class="role"><span>${escape(e.degree)}</span>${dates(e.period)}</h3><p class="org">${escape(e.institution)}${proseSep(lang)}${escape(e.location)}</p></article>`).join('')
+  const certifications = d.certifications.map(c => `<article class="fact"><h3 class="role"><span>${escape(c.name)}<span class="what"> · ${escape(c.issuer)}${c.link ? ` · ${l.verify}${colon(lang)}${c.printLink ? `<a href="${escape(c.link)}">${escape(displayUrl(c.printLink))}</a>` : link(c.link)}` : ''}</span></span>${dates(c.date)}</h3></article>`).join('')
   const languages = d.languages.map(x => `${escape(x.language)}${paren(escape(x.level), lang)}`).join(proseSep(lang))
 
   // Skills come before the experience: recruiters and keyword screens read
   // the first third of page one most closely. Education, certifications and
   // languages each get their own standard heading, which parsers look for.
   const body = keep(`${header}
-    <h2>${l.summary}</h2><p>${escape(content.profile)}</p>
-    <h2>${l.skills}</h2><div class="skills">${skills}</div>
-    <h2>${l.experience}</h2>${experience}
-    <h2>${l.projects}</h2>${projects}${otherProjects}
-    <h2>${l.education}</h2><div class="facts">${education}</div>
-    <h2>${l.certifications}</h2><div class="facts">${certifications}</div>
-    <h2>${l.languages}</h2><div class="facts"><p>${languages}</p></div>`, lang)
+    <h2><span>${l.summary}</span></h2><p>${escape(content.profile)}</p>
+    <h2><span>${l.skills}</span></h2><div class="skills">${skills}</div>
+    <h2><span>${l.experience}</span></h2>${experience}
+    <h2><span>${l.projects}</span></h2>${projects}${otherProjects}
+    <h2><span>${l.education}</span></h2>${education}
+    <h2><span>${l.certifications}</span></h2>${certifications}
+    <h2><span>${l.languages}</span></h2><div class="facts"><p>${languages}</p></div>`, lang)
 
   const keywords = content.skills.flatMap(s => s.names).join(', ')
   return `<!doctype html><html lang="${htmlLang(lang)}" dir="${htmlDir(lang)}"><head><meta charset="utf-8"><title>${escape(d.hero.latinName ?? d.hero.name)} - ${escape(d.hero.title)} - ${l.cv}</title><meta name="author" content="${escape(d.hero.latinName ?? d.hero.name)}"><meta name="description" content="${escape(d.meta.description)}"><meta name="keywords" content="${escape(keywords)}"><style>${styles}</style></head><body class="${lang}">${body}</body></html>`
@@ -268,7 +301,7 @@ try {
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
       footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:7.5px;color:#676c78;text-align:center">${escape(d.hero.latinName ?? d.hero.name)} · ${escape(displayUrl(config.meta.siteUrl))} · <span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
-      margin: { top: '11mm', bottom: '12mm', left: '13mm', right: '13mm' },
+      margin: { top: '8.5mm', bottom: '10.5mm', left: '11.5mm', right: '11.5mm' },
     })
     const text = pdf.toString('latin1')
     const pages = (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length

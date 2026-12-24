@@ -156,7 +156,9 @@ describe('PDF evidence selection', () => {
     // The CV stylesheet only; the share image further down is a picture, not a document.
     const cvStyles = source.slice(source.indexOf('const styles = `'), source.indexOf('const render ='))
     expect(cvStyles.length).toBeGreaterThan(500)
-    expect(cvStyles).not.toMatch(/column-count|display:\s*(grid|flex)|float:|position:\s*absolute/)
+    // Positioned boxes are painted last, so their text lands at the end of the PDF's
+    // drawing order, which some extractors read: decoration is backgrounds only.
+    expect(cvStyles).not.toMatch(/column-count|display:\s*(grid|flex)|float:|position:\s*(absolute|relative|fixed|sticky)/)
     expect(source).not.toMatch(/<table|https?:\/\/fonts\./)
   })
 })

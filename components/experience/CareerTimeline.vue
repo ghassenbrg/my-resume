@@ -17,9 +17,9 @@
          reading order, so the row and its years mirror in Arabic. -->
     <!-- The bar draws itself when it arrives; where each role has a row of
          its own, the rows do (motion-flow.css). -->
-    <ol class="time__track reveal" :style="{ '--t': total }" @mouseleave="hover = ''">
+    <ol class="time__track reveal" :class="{ 'is-rows': narrow }" :style="{ '--t': total }" @mouseleave="hover = ''">
       <li
-        v-for="segment in segments"
+        v-for="segment in rows"
         :key="segment.key"
         class="seg reveal"
         :class="{ 'is-on': segment.key === selected.key }"
@@ -75,8 +75,8 @@ import type { Experience, ExperienceRole } from '~/types/cv'
  * Every title held is a segment and a link to its role below. Pointing at a
  * segment (or tapping it on a touch screen) puts its dates in the line under
  * the bar and lights the matching role tile. On narrow screens the same list
- * is drawn as rows, one per title, each with its bar on the same scale
- * (assets/css/bento-experience.css). */
+ * is drawn as rows, one per title and the current one first, each with its bar
+ * on the same scale (assets/css/bento-experience.css). */
 interface Segment {
   key: string
   company: string
@@ -130,6 +130,24 @@ const segments = computed((): Segment[] => {
     })
   })
 })
+
+/* Where each role has a row of its own (narrow screens) the rows read like the
+ * résumé below them: the current role first. The bar across runs with time,
+ * oldest first. Until this has run, and without scripts, the style sheet turns
+ * the rows round by itself (bento-experience.css); after it, the order in the
+ * page, for the keyboard and for screen readers, is the order on screen. */
+const narrow = ref(false)
+const rows = computed((): Segment[] => (narrow.value ? [...segments.value].reverse() : segments.value))
+let rowsQuery: MediaQueryList | undefined
+const onRowsChange = () => {
+  narrow.value = Boolean(rowsQuery?.matches)
+}
+onMounted(() => {
+  rowsQuery = window.matchMedia('(max-width: 900px)')
+  onRowsChange()
+  rowsQuery.addEventListener('change', onRowsChange)
+})
+onBeforeUnmount(() => rowsQuery?.removeEventListener('change', onRowsChange))
 
 // Months from the first role to now: the length of the whole bar.
 const total = computed(() => {

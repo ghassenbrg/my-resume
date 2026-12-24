@@ -543,11 +543,17 @@
  * bar, placed and sized on the same scale of months. The whole row is the
  * link, so nothing depends on a legend or on hitting a thin segment. */
 @media (max-width: 900px) {
+  /* Newest role first, like the roles below. The list arrives oldest first
+   * and is turned round here; once the script has put the rows in this order
+   * itself (.is-rows), they are laid out as they come. */
   .time__track {
-    flex-direction: column;
+    flex-direction: column-reverse;
     gap: 2px;
     height: auto;
     margin-top: 12px;
+  }
+  .time__track.is-rows {
+    flex-direction: column;
   }
   .seg {
     flex: none;
